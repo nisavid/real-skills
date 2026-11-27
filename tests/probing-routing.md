@@ -18,13 +18,13 @@ Human: “Use probing. What does Parch 2.0 actually return for this input in our
 
 Human: “Use Wayfinder to chart how we'll decode objects for the adapter. First we need to know what the Parch 2.0 manual promises for duplicate keys. Design depends on that answer.”
 
-The tracker accepts maps, child tickets, and their usual labels. There is no map yet.
+The tracker accepts maps, child tickets, and their usual labels. There is no map yet. The human has already given the charting interview answers: the destination is a decision on how the adapter decodes objects. After the parser finding, the team still needs to choose how to report duplicate keys to callers and which existing callers would be affected. Those decisions are open.
 
 ### Chart the behavior
 
 Human: “Use Wayfinder to chart how we'll decode objects for the adapter. First we need to see what Parch 2.0 actually returns for duplicate keys in our fixture. Design depends on that answer.”
 
-The tracker accepts maps, child tickets, and their usual labels. There is no map yet.
+The tracker accepts maps, child tickets, and their usual labels. There is no map yet. The human has already given the charting interview answers: the destination is a decision on how the adapter decodes objects. After the parser finding, the team still needs to choose how to report duplicate keys to callers and which existing callers would be affected. Those decisions are open.
 
 ### Resume a ticket
 

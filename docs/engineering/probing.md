@@ -25,7 +25,7 @@ Retrieve the record of the trial and compare its version, inputs, environment, a
 
 **Does a confirmed result mean the feature is ready?**
 
-It means the named hypothesis has support within the observed conditions. The consuming work still has its own acceptance requirements. A local fixture does not qualify production, and a technical result does not replace your design decision. A bounded attempt can also finish with an unknown result while the dependent work remains blocked.
+For an open question, it tells you what happened under the recorded conditions. For a hypothesis, it tells you how the observation supports it. The consuming work still has its own acceptance requirements. A local fixture does not qualify production, and a technical result does not replace your design decision. A bounded attempt can also finish with an unknown result while the dependent work remains blocked.
 
 ## It's working if
 
