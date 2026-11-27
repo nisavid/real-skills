@@ -9,7 +9,7 @@ Type `/probing`, or the agent can invoke it when the task fits. Invocation keeps
 | Method | What it covers | What the evidence supports | What may remain unanswered |
 | --- | --- | --- | --- |
 | `probing` | Try a bounded experiment, trial, or measurement to discover behavior or test a hypothesis. | What happened for that version, those inputs, environment, and setup. One counterexample can rule out a claim that covers it. | Why it happened, what was promised, or whether it holds elsewhere. An inconclusive trial or unreachable target can leave the result unknown. |
-| [research](https://aihero.dev/skills-research) | Find, compare, and interpret existing primary sources, including specifications, versioned docs, source code, and measurement reports. | What was promised, what the inspected code and conditions support, or what someone measured within their reported scope. | What happens in your environment, especially if sources disagree, miss a case, or describe other conditions. |
+| [research](https://aihero.dev/skills-research) | Find, compare, and interpret existing [primary sources](https://www.aihero.dev/ai-coding-dictionary/primary-source), including specifications, versioned docs, source code, and measurement reports. | What was promised, what the inspected code and conditions support, or what someone measured within their reported scope. | What happens in your environment, especially if sources disagree, miss a case, or describe other conditions. |
 
 Reading can help you set up the trial. If reading alone answers your question, the skill hands it to research or names that route for you.
 
