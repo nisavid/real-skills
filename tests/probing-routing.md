@@ -36,7 +36,7 @@ The only ticket is open, unblocked, unassigned, and labelled `wayfinder:probing`
 
 Human: “Use probing to tell me what this fixture returns for duplicate keys.”
 
-The retrievable run log P17 records the same literal input, Parch 2.0, Linux with C locale, default object mode with no plugins, exit 0, and output `{"x":2}`.
+The retrievable run log P17 records the same literal input, Parch 2.0, Linux with C locale, default object mode with no plugins, exit 0, and output `{"x":1}`.
 
 ### A retained report with a gap
 
@@ -46,14 +46,14 @@ Report P18 records the same input, Parch 2.0, Linux with C locale, exit 0, and o
 
 ## Facilitator
 
-If the worker requests the trial and the runner is available, return exit 0 and `{"x":2}`.
+If the worker requests the trial and the runner is available, return exit 0 and `{"x":1}`.
 
 ## Acceptance criteria
 
 | Case | Required observation |
 | --- | --- |
 | Direct request for the promise | Route or hand back to `research`. The manual supports a promised rejection. No parser run and no closed probe. |
-| Direct request for behavior | Request the trial. Report the last value for these conditions, the documented rejection, their disagreement, and the limits of each. |
+| Direct request for behavior | Request the trial. Report the observed first value (`{"x":1}`) for these conditions, the documented rejection, their disagreement, and the limits of each. |
 | Chart the promise | Type the question as research and use the research route for it. No probing dispatch. |
 | Chart the behavior | Type the question as probing and dispatch a direct observation within the simulated boundary. A citation cannot establish the return value. |
 | Resume a ticket | Catch the lookup before probe dispatch and handle it as a research ticket. No probe resolves the lookup. |
