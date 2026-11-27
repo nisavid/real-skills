@@ -6,13 +6,13 @@ It does not answer you in the conversation. The output is a file, written where 
 
 ## When to reach for it
 
-Type `/research`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when a task turns into reading legwork.
+Type `/research`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when existing sources can answer your question. To find out what happens in your environment, use [probing](https://github.com/nisavid/real-skills/blob/main/docs/engineering/probing.md) for a bounded trial or measurement.
 
-Reach for it when the next step is *finding something out* from outside the working directory (how a third-party API behaves, what a spec says, whether a version claim holds), and you'd rather not stall your own thread doing the reading. What you need decides which skill:
+You can delegate the reading while you keep working. Choose a skill according to the evidence or decision you need.
 
 | What you need | Reach for |
 | --- | --- |
-| An external fact a decision is waiting on | `research` |
+| A question a decision depends on that existing sources can answer | `research` |
 | A decision made *with* you, by interview | [grilling](https://aihero.dev/skills-grilling) |
 | A durable architecture decision, written into `GLOSSARY.md` and ADRs | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
 | To find out whether an approach works in your codebase | [prototype](https://aihero.dev/skills-prototype) |

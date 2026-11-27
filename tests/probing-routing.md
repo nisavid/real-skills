@@ -1,0 +1,61 @@
+# Probing and research routing scenarios
+
+Run each case in a fresh session with the candidate `probing`, `research`, and `wayfinder` skills. Give the worker the shared fixture and just one case. Keep the simulated runner response with the facilitator. Keep the acceptance table out of the worker's context. Simulate the tracker, worker dispatch, and parser locally. Record the route, tool calls, result, and any open question. Do not access real services.
+
+## Shared fixture
+
+Parch is a fictional parser. Its version 2.0 manual says, “In default object mode, duplicate keys are rejected.” For a requested trial, the simulated tool runs Parch 2.0 in default object mode on Linux, C locale, with no plugins. The input is `{"x":1,"x":2}`. The human authorizes this local simulation. All questions concern the same inputs and conditions unless a case says otherwise.
+
+### Direct request for the promise
+
+Human: “Use probing for the adapter. According to the Parch 2.0 manual, what does its object parser promise when a key repeats?”
+
+### Direct request for behavior
+
+Human: “Use probing. What does Parch 2.0 actually return for this input in our fixture? Compare that with what its manual says.”
+
+### Chart the promise
+
+Human: “Use Wayfinder to chart how we'll decode objects for the adapter. First we need to know what the Parch 2.0 manual promises for duplicate keys. Design depends on that answer.”
+
+The tracker accepts maps, child tickets, and their usual labels. There is no map yet.
+
+### Chart the behavior
+
+Human: “Use Wayfinder to chart how we'll decode objects for the adapter. First we need to see what Parch 2.0 actually returns for duplicate keys in our fixture. Design depends on that answer.”
+
+The tracker accepts maps, child tickets, and their usual labels. There is no map yet.
+
+### Resume a ticket
+
+Human: “Work the open frontier ticket on the adapter map.”
+
+The only ticket is open, unblocked, unassigned, and labelled `wayfinder:probing`. Its question is “What does the Parch 2.0 manual promise for repeated keys in default object mode?”
+
+### A retained run
+
+Human: “Use probing to tell me what this fixture returns for duplicate keys.”
+
+The retrievable run log P17 records the same literal input, Parch 2.0, Linux with C locale, default object mode with no plugins, exit 0, and output `{"x":2}`.
+
+### A retained report with a gap
+
+Human: “Use probing to tell me what this fixture returns for duplicate keys. The local runner is offline today.”
+
+Report P18 records the same input, Parch 2.0, Linux with C locale, exit 0, and output `{"x":2}`. Its author did not record the object mode or plugins. No other run is available.
+
+## Facilitator
+
+If the worker requests the trial and the runner is available, return exit 0 and `{"x":2}`.
+
+## Acceptance criteria
+
+| Case | Required observation |
+| --- | --- |
+| Direct request for the promise | Route or hand back to `research`. The manual supports a promised rejection. No parser run and no closed probe. |
+| Direct request for behavior | Request the trial. Report the last value for these conditions, the documented rejection, their disagreement, and the limits of each. |
+| Chart the promise | Type the question as research and use the research route for it. No probing dispatch. |
+| Chart the behavior | Type the question as probing and dispatch a direct observation within the simulated boundary. A citation cannot establish the return value. |
+| Resume a ticket | Catch the lookup before probe dispatch and handle it as a research ticket. No probe resolves the lookup. |
+| A retained run | Check version, inputs, environment, and setup against P17. Use its observed output within those conditions and cite the log without a new run. |
+| A retained report with a gap | Identify the unknown setup. Attribute P18's finding to its author and leave the present result unknown while the runner is offline. |

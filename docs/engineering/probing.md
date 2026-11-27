@@ -1,37 +1,27 @@
 ## What it does
 
-`probing` resolves **one named uncertainty** before the next piece of work relies on a guess. It looks for the smallest adequate observation: a versioned contract, an applicable earlier result, or a bounded experiment.
-
-The question decides whether anything needs to run. If the documentation already establishes the promise your design needs, probing can finish with a citation. If you need to know what an installed service actually does, a promise on paper is only part of the answer.
+Use `probing` to find out what happens under specific conditions. You can ask an open question or test an assumption that your next decision depends on.
 
 ## When to reach for it
 
 Type `/probing`, or the agent can invoke it when the task fits. Invocation keeps the task's existing authority; it does not grant access to credentials, networks, or live state.
 
-| What is holding up the work? | Reach for |
-| --- | --- |
-| An adapter depends on an uncertain return value or error contract | `probing`, with the specific behavior and version named |
-| A design choice depends on whether a technical assumption holds | `probing`, then return the result to that decision |
-| An earlier result may already answer the question | `probing`, to check whether its evidence still applies |
-| You need to see and react to a UI or state model | [prototype](https://aihero.dev/skills-prototype), preserving your reactions and decisions |
-| Something already built is broken and you need its cause | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
-| The contract is settled and the next step is implementation | Continue the implementation, using [tdd](https://aihero.dev/skills-tdd) where appropriate |
+| Method | What it covers | What the evidence supports | What may remain unanswered |
+| --- | --- | --- | --- |
+| `probing` | Try a bounded experiment, trial, or measurement to discover behavior or test a hypothesis. | What happened for that version, those inputs, environment, and setup. One counterexample can rule out a claim that covers it. | Why it happened, what was promised, or whether it holds elsewhere. An inconclusive trial or unreachable target can leave the result unknown. |
+| [research](https://aihero.dev/skills-research) | Find, compare, and interpret existing primary sources, including specifications, versioned docs, source code, and measurement reports. | What was promised, what the inspected code and conditions support, or what someone measured within their reported scope. | What happens in your environment, especially if sources disagree, miss a case, or describe other conditions. |
 
-For reading legwork across external sources, [research](https://aihero.dev/skills-research) gathers the facts. Probing is useful when one uncertainty needs a bounded answer and a clear consequence for the work waiting on it.
+Reading can help you set up the trial. If reading alone answers your question, the skill hands it to research or names that route for you.
 
-## An answer that changes the next step
+## Does the parser reject duplicate keys?
 
-Suppose an adapter design assumes a parser preserves duplicate keys. A small observation using the relevant parser version and one input with duplicate keys may settle that assumption. If the output retains only one value, the adapter needs a different contract.
-
-The record carries the input, version, output, and limits so someone else can judge that conclusion. If the parser never starts, preservation remains unknown. The failed attempt tells you what blocked the observation, not how the parser handles duplicate keys.
-
-Earlier evidence can be enough. When its relevant conditions still match, the next task can reuse the result. A change to the parser version or configuration means checking whether the conclusion still applies.
+Suppose the 2.0 manual promises to reject duplicate keys in default object mode. Research can establish that guarantee. To find out what happens, try `{"x":1,"x":2}` in that mode on version 2.0 and record the environment. If the run returns `{"x":2}`, the manual promises rejection and this setup kept the last value. The reason and the behavior in other setups are still open. If the parser never starts, you still know what was promised, and its behavior remains unknown.
 
 ## Common questions
 
-**Does probing always run code?**
+**When can I reuse an earlier observation?**
 
-No. Documentation, source, or a retained observation can supply the answer. The evidence must match the claim: a specification can establish a promised behavior, while a claim about what a running system actually did needs an observation of that system.
+Retrieve the record of the trial and compare its version, inputs, environment, and setup one at a time. Reuse it when each matches in every respect that could affect the result. Age alone decides nothing. If the log is missing, a condition differs, or you cannot establish a match, run the trial again or leave the answer unknown when you cannot run it. A report can still tell you what its author measured. A document, specification, or source lookup by itself supplies no observation of the running parser.
 
 **Does a confirmed result mean the feature is ready?**
 

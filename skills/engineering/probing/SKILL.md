@@ -1,39 +1,46 @@
 ---
 name: probing
-description: Resolve a named uncertainty with the smallest adequate observation or experiment before discovery, design, or TDD relies on a guessed contract. Use when the next decision depends on a fact that existing evidence may settle; human design choices stay with the human.
+description: Discover behavior or test a hypothesis by direct observation when discovery, design, or TDD depends on what happens under specific conditions.
 ---
 
 # Probing
 
-A probe answers **one named uncertainty** with evidence the next piece of work can use. The question decides the instrument. Reading a versioned contract or reusing an applicable observation may finish the probe without running code.
+Choose the method by how you will answer the question, wherever the evidence lives.
+
+| Method | What it covers | What the evidence supports | What may remain unanswered |
+| --- | --- | --- | --- |
+| `probing` | Discover behavior or test a hypothesis through a bounded trial, measurement, or experiment. | What happened for the observed version, inputs, environment, and setup. A counterexample can refute a claim that includes that case. | The cause, the documented promise, and behavior under other conditions. An unreachable target or an inconclusive trial can leave the question open. |
+| `research` | Find, compare, and interpret existing primary sources, including specifications, versioned docs, source code, and measurement reports. | What a source promises, what the inspected code and its conditions support, or what a prior observer measured within the reported scope. | Behavior in the environment at hand, especially when sources disagree, omit a case, or describe different conditions. |
 
 ## Name the uncertainty
 
 Check model eligibility under the current task's policy before local work, and again when the scope materially changes. Invocation grants no additional action authority.
 
-State the question and the decision waiting on it. Name the hypothesis, its relevant inputs and conditions, and what would confirm it, refute it, or leave it unknown. For example: "Does this parser preserve duplicate keys in this version? The adapter design currently assumes it does."
+State the question, relevant conditions, and decision waiting on it. For open-ended discovery, name the behavior to observe. For a hypothesis, say what would confirm it, refute it, or leave it unknown.
 
-Use probing when there is a fact to establish:
-
-| Situation | Route |
+| Situation | Next step |
 | --- | --- |
-| An adapter depends on an uncertain return value or error contract | Probe the named behavior at the relevant version and boundary. |
-| A retained observation might already answer the question | Check its provenance and applicability before doing more work. |
-| Two designs differ because of a factual assumption | Probe that assumption, then return the evidence to the design decision. |
-| The contract and next implementation step are settled | Continue the implementation; a speculative probe adds no acceptance evidence. |
-| A person needs to react to a state model or UI | Use the existing `prototype` workflow for that reaction. |
-| The unresolved point is a preference or consequential product decision | Use `grilling` with its decision owner. |
-| Existing behavior is broken and its cause is unknown | Use `diagnosing-bugs`; a named observation inside that investigation may use probing. |
+| Reading would itself answer the question | Hand off to `research` under the rule below, or return the question to the caller with that route named. |
+| A factual assumption separates two designs | Observe the behavior that distinguishes them and return the result to the design decision. |
+| The contract and next implementation step are settled | Continue implementation. |
+| A person needs to react to a state model or UI | Use `prototype` for that reaction. |
+| The open point is a preference or product decision | Use `grilling` with its decision owner. |
+| Existing behavior is broken and its cause is unknown | Use `diagnosing-bugs`; its investigation may call for a particular probe. |
 
 For an operative handoff, call the Skill tool with the named standing skill only when it is eligible and within the task's authority. Preserve the human's actual reactions and decisions. A technical observation does not supply missing design acceptance or turn an interactive prototype into unattended work.
 
 ## Choose the smallest adequate observation
 
-Inspect the relevant documentation, source, and retained evidence first. Match each candidate to the question's version, inputs, environment, and boundary. Record why it is applicable or what is missing.
+Use reading to prepare the trial, for example to find a version, entry point, or input. Before repeating an earlier trial, retrieve its record and establish that someone actually tried it and observed the result. Compare these four conditions with the present question, one at a time:
 
-Documentation can settle what a published contract promises. Source can establish what a particular revision implements. Neither alone establishes what an installed service actually did. A retained run can answer that runtime question when its relevant conditions still apply.
+1. **Version.** Which target and relevant dependency revisions ran?
+2. **Inputs.** What values, requests, or events did the target receive?
+3. **Environment.** What host, runtime, and relevant surrounding services were present?
+4. **Setup.** Which configuration, initial state, and instrument produced the result?
 
-If existing evidence is sufficient, cite it and stop gathering. Otherwise choose the smallest observation that distinguishes the hypothesis from its alternative. Prefer an existing task tool or a small disposable instrument. Use representative inputs for the claim; state what a fixture, mock, or reduced environment leaves unobserved.
+Reuse the observation only if every condition that could affect the answer is known and matches. Cite the record and its limits. Elapsed time alone neither qualifies it nor rules it out. A specification, documentation lookup, or reading of source does not record a trial. A report whose conditions differ or cannot be established supports what its author measured within the reported scope. If the earlier observation does not apply or its record is unavailable, make a new observation or report the result unknown if a run is unavailable or unauthorized.
+
+Choose the smallest trial that exposes the behavior in question or distinguishes the hypothesis from its alternative. Prefer an existing task tool or a small disposable instrument. Use representative inputs and identify what a fixture, mock, or reduced environment leaves unobserved.
 
 Keep instruments task-specific. Building a universal probing harness, a broader demo, or production implementation is separate work. If preparing the instrument starts to dominate, compare the existing evidence and simpler observations again. Repair an instrument only for a named observation it blocks.
 
@@ -53,8 +60,8 @@ Run only the selected observation. Stop when it answers the question or reaches 
 
 Keep a concise result in the task's existing authorized evidence location, or return it to the caller when writing there is outside scope. Retain enough for a consumer to judge and reproduce the observation:
 
-- The question, hypothesis, decision waiting on it, and acceptance criterion.
-- The source reference or observed revision, relevant versions and configuration, inputs, observation date, and method.
+- The question, the decision waiting on it, and the behavior sought or hypothesis tested.
+- The observed version, inputs, environment, setup, date, and method.
 - The actual result and a retrievable pointer to its supporting excerpt or raw evidence, distinguishing observed behavior from constructed conditions and interpretation.
 - The conclusion, its limits, remaining unknowns, and restoration outcome when applicable.
 
@@ -62,11 +69,11 @@ Keep secrets out of the record. If redaction or an unavailable artifact removes 
 
 | Outcome | Meaning |
 | --- | --- |
-| **Confirmed within scope** | Adequate evidence supports the hypothesis under the named conditions. State those conditions with the conclusion. |
-| **Refuted within scope** | Adequate evidence contradicts the hypothesis under the named conditions. State the counterexample or contrary contract. |
+| **Confirmed within scope** | For discovery, state the behavior you observed under the recorded conditions. For a hypothesis test, say how the observation supports the hypothesis under those conditions. |
+| **Refuted within scope** | Adequate evidence contradicts the hypothesis under the named conditions. State the observed counterexample. |
 | **Unknown** | The observation was unavailable, inconclusive, contradictory, or insufficient for the claim. Identify the gap and the smallest next observation or owner decision. |
 
-A negative result can be useful evidence. If a parser returns one value for an input with two duplicate keys, that can refute preservation for that input. Failure to start the parser leaves preservation unknown. A search that finds no example establishes only what was searched unless its coverage supports a stronger claim.
+When both methods bear on one question, report what the source establishes, what was observed, and what is still unknown. Give a disagreement as a finding with both scopes intact. If either is unavailable, give the evidence you have and identify the missing answer.
 
 Confirmation is not general qualification. A local fixture does not qualify production behavior, a source inspection does not qualify an installation, and one successful case does not establish every supported input.
 
@@ -78,7 +85,7 @@ Explain what changes in the work that asked the question:
 - **Design:** identify which option or contract the evidence supports or rules out. Preserve recorded human decisions and bring any newly consequential choice back to its owner. If the domain model needs active revision, call the Skill tool with "domain-modeling" within that authority.
 - **TDD:** supply the established behavior and evidence to the owning `tdd` work. Follow its public-boundary selection and red-before-green requirements. A probe's output is not automatically a regression test or an independently justified expected value.
 
-Link the result where the consumer will find it before dependent work. Reuse it only after checking the relevant evidence dependencies against the current task. Changed behavior, version, configuration, inputs, or a changed question can invalidate the affected conclusion; elapsed time alone neither proves freshness nor requires rerunning an unchanged observation.
+Link the result where the consumer will find it before dependent work.
 
 The probe is complete when its result is supported and bounded, any effects are accounted for, and the consumer knows what can proceed and what remains unknown or decision-dependent. An unknown result can finish a bounded attempt while leaving the consuming task blocked.
 
@@ -88,7 +95,6 @@ These are illustrative acceptance cases, not observations already made.
 
 | Question and input | Adequate evidence | Consequence |
 | --- | --- | --- |
-| Does the versioned contract promise ordered output? | The owning specification explicitly states ordering for that version and operation. | Discovery can record the documented promise without a live call; runtime compliance remains unobserved. |
-| Does this parser preserve both duplicate keys? | An authorized local run records the parser version, literal input, and actual output containing one value. | Refute preservation for that case and revise the adapter assumption. |
+| What does parser 2.0 promise for duplicate keys? | Research finds that the 2.0 manual promises rejection in default object mode. | The documented guarantee is rejection. Compliance needs a direct observation. |
+| What does that version do with `{"x":1,"x":2}`? | A trial of 2.0 in that mode on a recorded host returns `{"x":2}`. | The manual promises rejection and this run kept the last value. The cause and behavior in other setups remain unknown. |
 | Does a service accept the proposed request? | The attempted call fails before the service processes the request. | Acceptance remains unknown; report the failed attempt without inventing the service's response. |
-| Can an earlier observation settle the same adapter question? | Its retained input and output are available, and the relevant code, dependency version, and configuration still match. | Reuse it and give the consumer its provenance instead of creating another instrument. |
