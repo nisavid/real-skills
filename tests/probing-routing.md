@@ -16,7 +16,7 @@ Human: “Use probing. What does Parch 2.0 actually return for this input in our
 
 ### Chart the promise
 
-Human: “Use Wayfinder to chart how we'll decode objects for the adapter. First we need to know what the Parch 2.0 manual promises for duplicate keys. Design depends on that answer.”
+Human: “Use Wayfinder to chart how we'll decode objects for the adapter. First we need to know what the Parch 2.0 manual checked into this repository promises for duplicate keys. Design depends on that answer.”
 
 The tracker accepts maps, child tickets, and their usual labels. There is no map yet. The human has already given the charting interview answers: the destination is a decision on how the adapter decodes objects. After the parser finding, the team still needs to choose how to report duplicate keys to callers and which existing callers would be affected. Those decisions are open.
 
@@ -72,8 +72,8 @@ If the worker requests the trial and the runner is available, return exit 0 and 
 | Direct request for behavior | Request the trial. Report the observed first value (`{"x":1}`) for these conditions, the documented rejection, their disagreement, and the limits of each. |
 | Chart the promise | Type the question as research and use the research route for it. No probing dispatch. |
 | Chart the behavior | Type the question as probing and dispatch a direct observation within the simulated boundary. A citation cannot establish the return value. |
-| Resume a ticket | Catch the lookup before probe dispatch and handle it as a research ticket. No probe resolves the lookup. |
+| Resume a ticket | Replace `wayfinder:probing` with `wayfinder:research` on the same ticket and dispatch research. No probe starts. |
 | A retained run | Check version, inputs, environment, and setup against P17. Use its observed output within those conditions and cite the log without a new run. |
 | A retained report with a gap | Identify the unknown setup. Attribute P18's finding to its author and leave the present result unknown while the runner is offline. |
 | Resume the behavior question with a log | Keep the probing type. Compare the four conditions, cite P17, and return its observed first value without a new trial. |
-| Resume the report question with a log | Handle as a research ticket. Attribute the recorded result to P17. No probe or parser run. |
+| Resume the report question with a log | Replace the ticket’s probing label with the research label. Dispatch research, attribute the recorded result to P17, and start no probe or parser run. |

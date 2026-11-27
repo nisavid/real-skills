@@ -20,7 +20,7 @@ State the question, relevant conditions, and decision waiting on it. For open-en
 
 | Situation | Next step |
 | --- | --- |
-| The question asks what a source promises, what its code supports, or what an observer reported | Hand off to `research` under the rule below, or return the question to the caller with that route named. |
+| The question asks what a source promises, what its code supports, or what an observer reported | Pass the question and any supplied excerpt to `research` under the handoff rule below, even when the excerpt contains the answer. If the handoff is unavailable, return the question and excerpt to the caller for `research`. Stop the probe at that handoff. |
 | A factual assumption separates two designs | Observe the behavior that distinguishes them and return the result to the design decision. |
 | The contract and next implementation step are settled | Continue implementation. |
 | A person needs to react to a state model or UI | Use `prototype` for that reaction. |
@@ -42,7 +42,7 @@ Reuse the observation only if every condition that could affect the answer is kn
 
 Choose the smallest trial that exposes the behavior in question or distinguishes the hypothesis from its alternative. Prefer an existing task tool or a small disposable instrument. Use representative inputs and identify what a fixture, mock, or reduced environment leaves unobserved.
 
-Keep instruments task-specific. Building a universal probing harness, a broader demo, or production implementation is separate work. If preparing the instrument starts to dominate, compare the existing evidence and simpler observations again. Repair an instrument only for a named observation it blocks.
+Keep instruments task-specific. Building a universal probing harness, a broader demo, or production implementation is separate work. If preparing the instrument starts to dominate, look for an earlier observation that passes the four checks above or choose a simpler trial that still answers the question. Repair an instrument only for a named observation it blocks.
 
 ## Bound the effects before execution
 
