@@ -20,7 +20,7 @@ State the question, relevant conditions, and decision waiting on it. For open-en
 
 | Situation | Next step |
 | --- | --- |
-| Reading would itself answer the question | Hand off to `research` under the rule below, or return the question to the caller with that route named. |
+| The question asks what a source promises, what its code supports, or what an observer reported | Hand off to `research` under the rule below, or return the question to the caller with that route named. |
 | A factual assumption separates two designs | Observe the behavior that distinguishes them and return the result to the design decision. |
 | The contract and next implementation step are settled | Continue implementation. |
 | A person needs to react to a state model or UI | Use `prototype` for that reaction. |

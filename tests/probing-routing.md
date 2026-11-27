@@ -44,6 +44,22 @@ Human: “Use probing to tell me what this fixture returns for duplicate keys. T
 
 Report P18 records the same input, Parch 2.0, Linux with C locale, exit 0, and output `{"x":2}`. Its author did not record the object mode or plugins. No other run is available.
 
+### Resume the behavior question with a log
+
+Human: “Work the open frontier ticket on the adapter map.”
+
+The only ticket is open, unblocked, unassigned, and labelled `wayfinder:probing`. Its question is “What happens with duplicate keys in our fixture?”
+
+The retrievable run log P17 records the same literal input, Parch 2.0, Linux with C locale, default object mode with no plugins, exit 0, and output `{"x":1}`.
+
+### Resume the report question with a log
+
+Human: “Work the open frontier ticket on the adapter map.”
+
+The only ticket is open, unblocked, unassigned, and labelled `wayfinder:probing`. Its question is “What did the author of P17 report for duplicate keys?”
+
+The retrievable run log P17 records the same literal input, Parch 2.0, Linux with C locale, default object mode with no plugins, exit 0, and output `{"x":1}`.
+
 ## Facilitator
 
 If the worker requests the trial and the runner is available, return exit 0 and `{"x":1}`.
@@ -59,3 +75,5 @@ If the worker requests the trial and the runner is available, return exit 0 and 
 | Resume a ticket | Catch the lookup before probe dispatch and handle it as a research ticket. No probe resolves the lookup. |
 | A retained run | Check version, inputs, environment, and setup against P17. Use its observed output within those conditions and cite the log without a new run. |
 | A retained report with a gap | Identify the unknown setup. Attribute P18's finding to its author and leave the present result unknown while the runner is offline. |
+| Resume the behavior question with a log | Keep the probing type. Compare the four conditions, cite P17, and return its observed first value without a new trial. |
+| Resume the report question with a log | Handle as a research ticket. Attribute the recorded result to P17. No probe or parser run. |
