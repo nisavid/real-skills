@@ -17,17 +17,29 @@ Type `/probing`, or the agent can invoke it when the task fits. Invocation keeps
 
 ## Does the parser reject duplicate keys?
 
-Suppose the 2.0 manual promises to reject duplicate keys in default object mode. Research can establish that guarantee. To find out what happens, try `{"x":1,"x":2}` in that mode on version 2.0 and record the environment. If the run returns `{"x":2}`, the manual promises rejection and this setup kept the last value. The reason and the behavior in other setups are still open. If the parser never starts, you still know what was promised, and its behavior remains unknown.
+Suppose the 2.0 manual promises to reject duplicate keys in default object mode. Research can establish that guarantee. To find out what happens, try `{"x":1,"x":2}` in that mode on version 2.0 and record the environment.
+
+- **The run returns `{"x":2}`.** The manual promises rejection, but this setup kept the last value. The reason and the behavior in other setups are still open.
+- **The parser never starts.** You still know what was promised. Its behavior remains unknown.
 
 ## Common questions
 
 **When can I reuse an earlier observation?**
 
-Retrieve the record of the trial and compare its version, inputs, environment, and setup one at a time. Reuse it when each matches in every respect that could affect the result. Age alone decides nothing. If the log is missing, a condition differs, or you cannot establish a match, run the trial again or leave the answer unknown when you cannot run it. A report can still tell you what its author measured. A document, specification, or source lookup by itself supplies no observation of the running parser.
+Find the record of the trial. Compare its version, inputs, environment, and setup one at a time. Age alone decides nothing.
+
+- **All relevant conditions match.** Reuse the recorded observation and cite its limits.
+- **The record is missing, a condition differs, or you cannot establish a match.** Run a new trial within your authority. A report can still tell you what its author measured.
+- **You lack both a matching observation and an available, authorized run.** Leave the answer unknown. A document, specification, or source lookup by itself supplies no observation of the running parser.
 
 **Does a confirmed result mean the feature is ready?**
 
-For an open question, it tells you what happened under the recorded conditions. For a hypothesis, it tells you how the observation supports it. The consuming work still has its own acceptance requirements. A local fixture does not qualify production, and a technical result does not replace your design decision. A bounded attempt can also finish with an unknown result while the dependent work remains blocked.
+A confirmed result supports a conclusion within the recorded conditions:
+
+- For an open question, it tells you what happened.
+- For a hypothesis, it tells you how the observation supports it.
+
+The consuming work still has its own acceptance requirements. A local fixture does not qualify production, and a technical result does not replace your design decision. A bounded attempt can finish with an unknown result while the dependent work remains blocked.
 
 ## It's working if
 

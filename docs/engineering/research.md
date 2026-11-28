@@ -6,13 +6,14 @@ It does not answer you in the conversation. The output is a file, written where 
 
 ## When to reach for it
 
-Type `/research`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when you need to know what existing sources promise, support, or report. To find out what happens in your environment, use [probing](https://github.com/nisavid/real-skills/blob/main/docs/engineering/probing.md) for a bounded trial or measurement.
+Type `/research`, or the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) reaches for it automatically when you need to know what existing sources promise, support, or report.
 
 You can delegate the reading while you keep working. Choose a skill according to the evidence or decision you need.
 
 | What you need | Reach for |
 | --- | --- |
-| A question a decision depends on that existing sources can answer | `research` |
+| What existing sources promise, support, or report | `research` |
+| What happens under specific conditions in your environment | [probing](https://github.com/nisavid/real-skills/blob/main/docs/engineering/probing.md) for a bounded trial or measurement |
 | A decision made *with* you, by interview | [grilling](https://aihero.dev/skills-grilling) |
 | A durable architecture decision, written into `GLOSSARY.md` and ADRs | [grill-with-docs](https://aihero.dev/skills-grill-with-docs) |
 | To find out whether an approach works in your codebase | [prototype](https://aihero.dev/skills-prototype) |
