@@ -28,8 +28,8 @@ To compare the promise in the 2.0 manual with actual behavior, send the manual q
 
 Find the record of the trial. Compare its version, inputs, environment, and setup one at a time. Age alone decides nothing.
 
-- **The record shows the trial, its result, and matching conditions.** Reuse the observation and cite its limits. The trial record can supply the evidence on its own. Check further if you find a material gap, a conflict, or a specific problem with the record.
-- **The record is missing, a condition differs, or you cannot establish a match.** Run a new trial within your authority. A report can still tell you what its author measured.
+- **The record shows the trial and its result, and records a matching value for every condition that could change the answer.** Cite the observation with its limits. If the manual promises something different, report the promise and the observed behavior separately.
+- **You cannot retrieve the record, establish the trial and its result, or match a material condition.** Run a new trial within your authority. A log or measurement report can still establish what its author recorded.
 - **You lack both a matching observation and an available, authorized run.** Leave the answer unknown. A document, specification, or source lookup by itself supplies no observation of the running parser.
 
 **Does a confirmed result mean the feature is ready?**

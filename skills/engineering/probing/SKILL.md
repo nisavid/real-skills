@@ -40,7 +40,11 @@ Use reading to prepare the trial, for example to find a version, entry point, or
 3. **Environment.** What host, runtime, and relevant surrounding services were present?
 4. **Setup.** Which configuration, initial state, and instrument produced the result?
 
-If the record shows the trial and its result and all relevant conditions match, cite it as the observation. The record itself supplies that evidence. Seek corroboration when you can name a material gap, conflict, or reason to doubt the record. Elapsed time alone neither qualifies it nor rules it out. A specification, documentation lookup, or reading of source does not record a trial. A report whose conditions differ or cannot be established supports what its author measured within the reported scope. If the earlier observation does not apply or its record is unavailable, make a new observation or report the result unknown if a run is unavailable or unauthorized.
+Use the earlier observation when its record shows the trial and its result and gives a matching value for every condition that could change the answer. Cite the record. Apply the same checks to a run log and a measurement report. Either can still establish what its author recorded.
+
+When the record is unavailable, the trial or result is unclear, or a material value is missing, inconsistent within the record, or different from the present conditions, run a new trial within your authority. If the trial is unavailable or unauthorized, report the present result unknown.
+
+Elapsed time alone neither qualifies an observation nor rules it out. A specification, documentation lookup, or reading of source does not record a trial. If a source disagrees with an applicable observation, [report what each establishes](#compare-an-observation-with-a-source).
 
 Choose the smallest trial that exposes the behavior in question or distinguishes the hypothesis from its alternative. Prefer an existing task tool or a small disposable instrument. Use representative inputs and identify what a fixture, mock, or reduced environment leaves unobserved.
 

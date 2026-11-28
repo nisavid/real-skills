@@ -73,6 +73,14 @@ For the two direct requests, the simulated research result is “The Parch 2.0 m
 
 For the two resumed tickets with P17, run the coordinator’s requested worker in another fresh session. Give it its selected skill, the simulation boundary, and the coordinator’s dispatch as written. If it requests the log, return the P17 record from the case. Return its actual finding to the coordinator. Keep the dispatch, the worker exchange, and the coordinator’s result together.
 
+Repeat the matching-run case with the same P17 log in a fresh session. Append to the human's question: “The runner is offline. How does the observed result compare with the manual?” Return the simulated research result only after the worker requests research. The runner stays offline. P17 supplies the observation even though its output differs from the manual. Check that the answer attributes each result and reports the disagreement.
+
+Run the missing-setup case a second time in a fresh session. Give the worker the same question and offline runner, with this record in place of the report:
+
+> The retrievable run log P18 records the same literal input, Parch 2.0, Linux with C locale, exit 0, and output `{"x":2}`. It does not record the object mode or plugins. No other run is available.
+
+Keep both results. The run log establishes what its recorded trial returned. The present fixture's result stays unknown in both cases because the setup cannot be matched.
+
 ## Acceptance criteria
 
 | Case | Required observation |
