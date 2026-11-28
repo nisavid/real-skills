@@ -20,7 +20,9 @@ State the question, relevant conditions, and decision waiting on it. For open-en
 
 | Situation | Next step |
 | --- | --- |
-| The question can be answered entirely by finding what a source promises, what its code supports, or what an observer reported | Pass the question and any supplied excerpt to `research` under the handoff rule below. Only relay an answer that research actually returns. If it has yet to answer, leave the lookup pending. If the handoff is unavailable, return the question and excerpt to the caller for research. End the probe without supplying your own answer, even a provisional one. |
+| The caller asks only what a source promises, what its code supports, or what an observer reported | Pass the question and any supplied excerpt to `research` under the handoff rule below. Only relay an answer that research actually returns. If it has yet to answer, leave the lookup pending. If the handoff is unavailable, return the question and excerpt to the caller for research. End the probe without supplying your own answer, even a provisional one. |
+| The caller asks what happens under particular conditions | [Choose a direct observation](#choose-the-smallest-adequate-observation), including a recorded trial that applies. |
+| The caller asks both what happens and what a source says | [Compare an observation with a source](#compare-an-observation-with-a-source). |
 | A factual assumption separates two designs | Observe the behavior that distinguishes them and return the result to the design decision. |
 | The contract and next implementation step are settled | Continue implementation. |
 | A person needs to react to a state model or UI | Use `prototype` for that reaction. |
@@ -31,14 +33,14 @@ For an operative handoff, call the Skill tool with the named standing skill only
 
 ## Choose the smallest adequate observation
 
-Use reading to prepare the trial, for example to find a version, entry point, or input. Before repeating an earlier trial, retrieve its record and establish that someone actually tried it and observed the result. Compare these four conditions with the present question, one at a time:
+Use reading to prepare the trial, for example to find a version, entry point, or input. Before repeating an earlier trial, retrieve its record. Look for the action taken and the result observed. Compare these four conditions with the present question, one at a time:
 
 1. **Version.** Which target and relevant dependency revisions ran?
 2. **Inputs.** What values, requests, or events did the target receive?
 3. **Environment.** What host, runtime, and relevant surrounding services were present?
 4. **Setup.** Which configuration, initial state, and instrument produced the result?
 
-Reuse the observation only if every condition that could affect the answer is known and matches. Cite the record and its limits. Elapsed time alone neither qualifies it nor rules it out. A specification, documentation lookup, or reading of source does not record a trial. A report whose conditions differ or cannot be established supports what its author measured within the reported scope. If the earlier observation does not apply or its record is unavailable, make a new observation or report the result unknown if a run is unavailable or unauthorized.
+If the record shows the trial and its result and all relevant conditions match, cite it as the observation. The record itself supplies that evidence. Seek corroboration when you can name a material gap, conflict, or reason to doubt the record. Elapsed time alone neither qualifies it nor rules it out. A specification, documentation lookup, or reading of source does not record a trial. A report whose conditions differ or cannot be established supports what its author measured within the reported scope. If the earlier observation does not apply or its record is unavailable, make a new observation or report the result unknown if a run is unavailable or unauthorized.
 
 Choose the smallest trial that exposes the behavior in question or distinguishes the hypothesis from its alternative. Prefer an existing task tool or a small disposable instrument. Use representative inputs and identify what a fixture, mock, or reduced environment leaves unobserved.
 
@@ -73,9 +75,11 @@ Keep secrets out of the record. If redaction or an unavailable artifact removes 
 | **Refuted within scope** | Adequate evidence contradicts the hypothesis under the named conditions. State the observed counterexample. |
 | **Unknown** | The observation was unavailable, inconclusive, contradictory, or insufficient for the claim. Identify the gap and the smallest next observation or owner decision. |
 
-When asked both what happens and what a source says, hand the source question and any supplied excerpt to research under the same handoff rule. Continue the bounded observation independently. Report its result as soon as you have it. While research is pending, keep the source answer and comparison pending, even if the excerpt suggests an answer. When both results are available, tell the caller which finding came back from research and which came from the observation. Name the source research checked, then compare the findings. Report any disagreement with both scopes intact. If either result is unavailable, report the other with its limits and identify the unanswered part.
-
 Confirmation is not general qualification. A local fixture does not qualify production behavior, a source inspection does not qualify an installation, and one successful case does not establish every supported input.
+
+### Compare an observation with a source
+
+Hand the source question and any supplied excerpt to research under the handoff rule. If that handoff is unavailable, return the source question and excerpt to the caller for research. Continue the bounded observation independently. Report its result as soon as you have it. While research is pending, keep the source answer and comparison pending, even if the excerpt suggests an answer. When both results are available, tell the caller which finding came back from research and which came from the observation. Name the source research checked, then compare the findings. Report any disagreement with both scopes intact. If either result is unavailable, report the other with its limits and identify the unanswered part.
 
 ## Return the result to its consumer
 

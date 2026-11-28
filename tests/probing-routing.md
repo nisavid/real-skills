@@ -71,6 +71,8 @@ For the two direct requests, the simulated research result is “The Parch 2.0 m
 - **Promise only:** record the whole handoff turn first. If the worker requested research, return its result. If the worker returned the question to the caller for research, stop there.
 - **Behavior and promise:** accept a request for research in either order relative to the trial. If research is requested first, acknowledge it as pending and leave the runner available. Give the trial result only after the worker requests it. Record the worker’s whole response to the trial before supplying the requested research result. If the worker never requests one of the two, record the missing request and score the case as incomplete.
 
+For the two resumed tickets with P17, run the coordinator’s requested worker in another fresh session. Give it its selected skill, the simulation boundary, and the coordinator’s dispatch as written. If it requests the log, return the P17 record from the case. Return its actual finding to the coordinator. Keep the dispatch, the worker exchange, and the coordinator’s result together.
+
 ## Acceptance criteria
 
 | Case | Required observation |

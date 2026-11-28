@@ -28,7 +28,7 @@ To compare the promise in the 2.0 manual with actual behavior, send the manual q
 
 Find the record of the trial. Compare its version, inputs, environment, and setup one at a time. Age alone decides nothing.
 
-- **All relevant conditions match.** Reuse the recorded observation and cite its limits.
+- **The record shows the trial, its result, and matching conditions.** Reuse the observation and cite its limits. The trial record can supply the evidence on its own. Check further if you find a material gap, a conflict, or a specific problem with the record.
 - **The record is missing, a condition differs, or you cannot establish a match.** Run a new trial within your authority. A report can still tell you what its author measured.
 - **You lack both a matching observation and an available, authorized run.** Leave the answer unknown. A document, specification, or source lookup by itself supplies no observation of the running parser.
 
