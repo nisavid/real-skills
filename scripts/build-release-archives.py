@@ -309,6 +309,8 @@ def describe_release_line(observation, source_revision):
     ancestry_status = observation.get("merge_base_exit_status")
     if not canonical:
         failure = "origin is not the canonical repository"
+    elif ref != "refs/heads/main":
+        failure = "release-line ref is not refs/heads/main"
     elif observation.get("shallow") is not False:
         failure = "checkout is shallow or its history depth is unknown"
     elif type(fetch_status) is not int or fetch_status != 0:

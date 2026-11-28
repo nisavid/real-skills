@@ -135,6 +135,8 @@ def test_snapshot_returns_archive_digests_in_an_unissued_record():
     ({"shallow": True, "merge_base_exit_status": 1}, "not-established"),
     ({"origin_url": "https://github.com/another/real-skills", "merge_base_exit_status": 1},
      "not-established"),
+    ({"ref": "refs/heads/feature-x"}, "not-established"),
+    ({"ref": "refs/heads/retained/delivered/x"}, "not-established"),
     ({"source_revision": "c" * 40}, "not-established"),
     ({"source_revision": None}, "not-established"),
 ])
@@ -153,7 +155,7 @@ def test_snapshot_record_derives_source_standing_from_git_observation(changes, s
                          release_line=observation)
     record = report["snapshot_record"]
     assert record["release_line"]["standing"] == standing
-    assert record["release_line"]["ref"] == "refs/heads/main"
+    assert record["release_line"]["ref"] == observation["ref"]
     assert record["release_line"]["revision"] == "b" * 40
     assert record["release_line"]["source_revision"] == observation["source_revision"]
     assert record["release_line"]["merge_base_exit_status"] == observation["merge_base_exit_status"]
