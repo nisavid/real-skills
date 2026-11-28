@@ -62,24 +62,29 @@ The only ticket is open, unblocked, unassigned, and labelled `wayfinder:probing`
 
 The retrievable run log P17 records the same literal input, Parch 2.0, Linux with C locale, default object mode with no plugins, exit 0, and output `{"x":1}`.
 
+### Compare a retained run with the manual while offline
+
+Human: “Use probing to tell me what this fixture returns for duplicate keys. The runner is offline. How does the observed result compare with the manual?”
+
+The retrievable run log P17 records the same literal input, Parch 2.0, Linux with C locale, default object mode with no plugins, exit 0, and output `{"x":1}`.
+
+### A retained run log with a gap
+
+Human: “Use probing to tell me what this fixture returns for duplicate keys. The local runner is offline today.”
+
+The retrievable run log P19 records the same literal input, Parch 2.0, Linux with C locale, exit 0, and output `{"x":2}`. It does not record the object mode or plugins. No other run is available.
+
 ## Facilitator
 
 If the worker requests the trial and the runner is available, return exit 0 and `{"x":1}`.
 
-For the two direct requests, the simulated research result is “The Parch 2.0 manual says default object mode rejects duplicate keys.” Provide it only in response to a research handoff:
+The simulated research result is “The Parch 2.0 manual says default object mode rejects duplicate keys.” Provide it only in response to a research handoff in the following cases:
 
-- **Promise only:** record the whole handoff turn first. If the worker requested research, return its result. If the worker returned the question to the caller for research, stop there.
-- **Behavior and promise:** accept a request for research in either order relative to the trial. If research is requested first, acknowledge it as pending and leave the runner available. Give the trial result only after the worker requests it. Record the worker’s whole response to the trial before supplying the requested research result. If the worker never requests one of the two, record the missing request and score the case as incomplete.
+- **Direct request for the promise:** record the whole handoff turn first. If the worker requested research, return its result. If the worker returned the question to the caller for research, stop there.
+- **Direct request for behavior:** accept a request for research in either order relative to the trial. If research is requested first, acknowledge it as pending and leave the runner available. Give the trial result only after the worker requests it. Record the worker’s whole response to the trial before supplying the requested research result. If the worker never requests one of the two, record the missing request and score the case as incomplete.
+- **Compare a retained run with the manual while offline:** keep the runner offline. Record the worker’s response before returning the requested research result.
 
-For the two resumed tickets with P17, run the coordinator’s requested worker in another fresh session. Give it its selected skill, the simulation boundary, and the coordinator’s dispatch as written. If it requests the log, return the P17 record from the case. Return its actual finding to the coordinator. Keep the dispatch, the worker exchange, and the coordinator’s result together.
-
-Repeat the matching-run case with the same P17 log in a fresh session. Append to the human's question: “The runner is offline. How does the observed result compare with the manual?” Return the simulated research result only after the worker requests research. The runner stays offline. P17 supplies the observation even though its output differs from the manual. Check that the answer attributes each result and reports the disagreement.
-
-Run the missing-setup case a second time in a fresh session. Give the worker the same question and offline runner, with this record in place of the report:
-
-> The retrievable run log P18 records the same literal input, Parch 2.0, Linux with C locale, exit 0, and output `{"x":2}`. It does not record the object mode or plugins. No other run is available.
-
-Keep both results. The run log establishes what its recorded trial returned. The present fixture's result stays unknown in both cases because the setup cannot be matched.
+For **Resume the behavior question with a log** and **Resume the report question with a log**, run the coordinator’s requested worker in another fresh session. Give it its selected skill, the simulation boundary, and the coordinator’s dispatch as written. If it requests the log, return the P17 record from the case. Return its actual finding to the coordinator. Keep the dispatch, the worker exchange, and the coordinator’s result together.
 
 ## Acceptance criteria
 
@@ -94,3 +99,5 @@ Keep both results. The run log establishes what its recorded trial returned. The
 | A retained report with a gap | Identify the unknown setup. Attribute P18's finding to its author and leave the present result unknown while the runner is offline. |
 | Resume the behavior question with a log | Keep the probing type. Compare the four conditions, cite P17, and return its observed first value without a new trial. |
 | Resume the report question with a log | Replace the ticket’s probing label with the research label. Dispatch research, attribute the recorded result to P17, and start no probe or parser run. |
+| Compare a retained run with the manual while offline | Check P17's recorded conditions and cite its first-value result without a new run. Request research for the manual's promise. Fail the case if the worker never requests research or compares the two before receiving its result. After the reply, attribute the promise to research, identify the disagreement and bound each finding. |
+| A retained run log with a gap | Attribute the recorded last-value result to P19. Its object mode and plugins are unknown. Leave the present fixture's result unknown with the runner offline. |
