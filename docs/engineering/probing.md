@@ -11,7 +11,9 @@ Type `/probing`, or the agent can invoke it when the task fits. Invocation keeps
 | `probing` | Try a bounded experiment, trial, or measurement to discover behavior or test a hypothesis. | What happened for that version, those inputs, environment, and setup. One counterexample can rule out a claim that covers it. | Why it happened, what was promised, or whether it holds elsewhere. An inconclusive trial or unreachable target can leave the result unknown. |
 | [research](https://aihero.dev/skills-research) | Find, compare, and interpret existing [primary sources](https://www.aihero.dev/ai-coding-dictionary/primary-source), including specifications, versioned docs, source code, and measurement reports. | What was promised, what the inspected code and conditions support, or what someone measured within their reported scope. | What happens in your environment, especially if sources disagree, miss a case, or describe other conditions. |
 
-Reading can help you set up the trial. If you ask what a source promises, supports, or reports, the skill passes the question and any excerpt you supplied to research, or returns them to you for research when it cannot hand them off. If you ask what happens in your setup, a matching trial record can supply the observation.
+- For a promise in a manual, a claim about code, or a reported measurement, probing hands the question and your excerpt to research. The answer comes from research. If the handoff is unavailable, you get the question and excerpt back for research.
+- To find out what happens in your setup, use reading to prepare a trial. A matching record of an earlier trial can supply the observation.
+- To find the cause of broken behavior, use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs). That investigation may call for a particular probe.
 
 ## Does the parser reject duplicate keys?
 
@@ -30,7 +32,7 @@ For an open question, it tells you what happened under the recorded conditions. 
 ## It's working if
 
 - The question is specific enough that you can say what the next decision needs from the answer.
-- The result names its evidence and conditions, including when an existing result made another experiment unnecessary.
+- The result names its evidence and conditions. If you reused an earlier direct observation, its record shows that the relevant version, inputs, environment, and setup match.
 - A contrary result changes the assumption, while a failed observation leaves an explicit unknown.
 - The next discovery, design, or TDD step uses the result without treating it as broader approval.
 - Any temporary changes have a reported restoration outcome, and your design reactions remain your own.

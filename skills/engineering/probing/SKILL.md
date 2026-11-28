@@ -20,7 +20,7 @@ State the question, relevant conditions, and decision waiting on it. For open-en
 
 | Situation | Next step |
 | --- | --- |
-| The question asks what a source promises, what its code supports, or what an observer reported | Pass the question and any supplied excerpt to `research` under the handoff rule below, even when the excerpt contains the answer. If the handoff is unavailable, return the question and excerpt to the caller for `research`. Stop the probe at that handoff. |
+| The question asks what a source promises, what its code supports, or what an observer reported | Pass the question and any supplied excerpt to `research` under the handoff rule below. Only relay an answer that research actually returns. If it has yet to answer, leave the lookup pending. If the handoff is unavailable, return the question and excerpt to the caller for research. End the probe without supplying your own answer, even a provisional one. |
 | A factual assumption separates two designs | Observe the behavior that distinguishes them and return the result to the design decision. |
 | The contract and next implementation step are settled | Continue implementation. |
 | A person needs to react to a state model or UI | Use `prototype` for that reaction. |
@@ -60,7 +60,7 @@ Run only the selected observation. Stop when it answers the question or reaches 
 
 Keep a concise result in the task's existing authorized evidence location, or return it to the caller when writing there is outside scope. Retain enough for a consumer to judge and reproduce the observation:
 
-- The question, the decision waiting on it, and the behavior sought or hypothesis tested.
+- The question, the decision waiting on it, and the behavior sought. For a hypothesis test, include the hypothesis and what would confirm it, refute it, or leave it unknown.
 - The observed version, inputs, environment, setup, date, and method.
 - The actual result and a retrievable pointer to its supporting excerpt or raw evidence, distinguishing observed behavior from constructed conditions and interpretation.
 - The conclusion, its limits, remaining unknowns, and restoration outcome when applicable.
