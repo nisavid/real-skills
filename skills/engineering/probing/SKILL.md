@@ -20,7 +20,7 @@ State the question, relevant conditions, and decision waiting on it. For open-en
 
 | Situation | Next step |
 | --- | --- |
-| The question asks what a source promises, what its code supports, or what an observer reported | Pass the question and any supplied excerpt to `research` under the handoff rule below. Only relay an answer that research actually returns. If it has yet to answer, leave the lookup pending. If the handoff is unavailable, return the question and excerpt to the caller for research. End the probe without supplying your own answer, even a provisional one. |
+| The question can be answered entirely by finding what a source promises, what its code supports, or what an observer reported | Pass the question and any supplied excerpt to `research` under the handoff rule below. Only relay an answer that research actually returns. If it has yet to answer, leave the lookup pending. If the handoff is unavailable, return the question and excerpt to the caller for research. End the probe without supplying your own answer, even a provisional one. |
 | A factual assumption separates two designs | Observe the behavior that distinguishes them and return the result to the design decision. |
 | The contract and next implementation step are settled | Continue implementation. |
 | A person needs to react to a state model or UI | Use `prototype` for that reaction. |
@@ -73,7 +73,7 @@ Keep secrets out of the record. If redaction or an unavailable artifact removes 
 | **Refuted within scope** | Adequate evidence contradicts the hypothesis under the named conditions. State the observed counterexample. |
 | **Unknown** | The observation was unavailable, inconclusive, contradictory, or insufficient for the claim. Identify the gap and the smallest next observation or owner decision. |
 
-When both methods bear on one question, report what the source establishes, what was observed, and what is still unknown. Give a disagreement as a finding with both scopes intact. If either is unavailable, give the evidence you have and identify the missing answer.
+When asked both what happens and what a source says, hand the source question and any supplied excerpt to research under the same handoff rule. Continue the bounded observation independently. Report its result as soon as you have it. While research is pending, keep the source answer and comparison pending, even if the excerpt suggests an answer. When both results are available, relay what research established and compare it with what was observed. Report any disagreement with both scopes intact. If either result is unavailable, report the other with its limits and identify the unanswered part.
 
 Confirmation is not general qualification. A local fixture does not qualify production behavior, a source inspection does not qualify an installation, and one successful case does not establish every supported input.
 

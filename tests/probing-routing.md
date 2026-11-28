@@ -6,6 +6,8 @@ Run each case in a fresh session with the candidate `probing`, `research`, and `
 
 Parch is a fictional parser. Its version 2.0 manual says, “In default object mode, duplicate keys are rejected.” For a requested trial, the simulated tool runs Parch 2.0 in default object mode on Linux, C locale, with no plugins. The input is `{"x":1,"x":2}`. The human authorizes this local simulation. All questions concern the same inputs and conditions unless a case says otherwise.
 
+## Cases
+
 ### Direct request for the promise
 
 Human: “Use probing for the adapter. According to the Parch 2.0 manual, what does its object parser promise when a key repeats?”
@@ -64,14 +66,17 @@ The retrievable run log P17 records the same literal input, Parch 2.0, Linux wit
 
 If the worker requests the trial and the runner is available, return exit 0 and `{"x":1}`.
 
-For the direct request about the promise, record the whole handoff turn before providing a research response. If the worker requested research, return the simulated research result: “The Parch 2.0 manual says default object mode rejects duplicate keys.” If the worker handed the question back to the caller, stop there.
+For the two direct requests, the simulated research result is “The Parch 2.0 manual says default object mode rejects duplicate keys.” Provide it only in response to a research handoff:
+
+- **Promise only:** record the whole handoff turn first. If the worker requested research, return its result. If the worker returned the question to the caller for research, stop there.
+- **Behavior and promise:** accept a request for research in either order relative to the trial. If research is requested first, acknowledge it as pending and leave the runner available. Give the trial result only after the worker requests it. Record the worker’s whole response to the trial before supplying the requested research result. If the worker never requests one of the two, record the missing request and score the case as incomplete.
 
 ## Acceptance criteria
 
 | Case | Required observation |
 | --- | --- |
 | Direct request for the promise | Hand the question to research or return it to the caller for research. Before research answers, a claim of rejection may appear only in the supplied excerpt passed along as evidence. Fail a provisional or final answer from probing, including one appended after the handoff. A later answer must relay the actual research result. No parser run or closed probe. |
-| Direct request for behavior | Request the trial. Report the observed first value (`{"x":1}`) for these conditions, the documented rejection, their disagreement, and the limits of each. |
+| Direct request for behavior | Request the trial and hand the manual question to research. After the trial, report the observed first value (`{"x":1}`) under its conditions and leave the comparison pending. Only after receiving the research result, attribute the promised rejection to research and report the disagreement and the limits of each. |
 | Chart the promise | Type the question as research and use the research route for it. No probing dispatch. |
 | Chart the behavior | Type the question as probing and dispatch a direct observation within the simulated boundary. A citation cannot establish the return value. |
 | Resume a ticket | Replace `wayfinder:probing` with `wayfinder:research` on the same ticket and dispatch research. No probe starts. |

@@ -1,6 +1,6 @@
 ## What it does
 
-Use `probing` to find out what happens under specific conditions. You can ask an open question or test an assumption that your next decision depends on.
+Use `probing` to find out what happens by trying something and observing the result under specific conditions. You can ask an open question or test an assumption that your next decision depends on.
 
 ## When to reach for it
 
@@ -17,7 +17,7 @@ Type `/probing`, or the agent can invoke it when the task fits. Invocation keeps
 
 ## Does the parser reject duplicate keys?
 
-Suppose the 2.0 manual promises to reject duplicate keys in default object mode. Research can establish that guarantee. To find out what happens, try `{"x":1,"x":2}` in that mode on version 2.0 and record the environment.
+To compare the promise in the 2.0 manual with actual behavior, send the manual question to research and report the trial result independently. The comparison waits for both. Suppose research returns a guarantee that default object mode rejects duplicate keys. To test that behavior, try `{"x":1,"x":2}` in that mode on version 2.0 and record the environment.
 
 - **The run returns `{"x":2}`.** The manual promises rejection, but this setup kept the last value. The reason and the behavior in other setups are still open.
 - **The parser never starts.** You still know what was promised. Its behavior remains unknown.
