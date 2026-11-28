@@ -73,7 +73,7 @@ Keep secrets out of the record. If redaction or an unavailable artifact removes 
 | **Refuted within scope** | Adequate evidence contradicts the hypothesis under the named conditions. State the observed counterexample. |
 | **Unknown** | The observation was unavailable, inconclusive, contradictory, or insufficient for the claim. Identify the gap and the smallest next observation or owner decision. |
 
-When asked both what happens and what a source says, hand the source question and any supplied excerpt to research under the same handoff rule. Continue the bounded observation independently. Report its result as soon as you have it. While research is pending, keep the source answer and comparison pending, even if the excerpt suggests an answer. When both results are available, relay what research established and compare it with what was observed. Report any disagreement with both scopes intact. If either result is unavailable, report the other with its limits and identify the unanswered part.
+When asked both what happens and what a source says, hand the source question and any supplied excerpt to research under the same handoff rule. Continue the bounded observation independently. Report its result as soon as you have it. While research is pending, keep the source answer and comparison pending, even if the excerpt suggests an answer. When both results are available, tell the caller which finding came back from research and which came from the observation. Name the source research checked, then compare the findings. Report any disagreement with both scopes intact. If either result is unavailable, report the other with its limits and identify the unanswered part.
 
 Confirmation is not general qualification. A local fixture does not qualify production behavior, a source inspection does not qualify an installation, and one successful case does not establish every supported input.
 
@@ -96,5 +96,5 @@ These are illustrative acceptance cases, not observations already made.
 | Question and input | Adequate evidence | Consequence |
 | --- | --- | --- |
 | What does parser 2.0 promise for duplicate keys? | Research finds that the 2.0 manual promises rejection in default object mode. | The documented guarantee is rejection. Compliance needs a direct observation. |
-| What does that version do with `{"x":1,"x":2}`? | A trial of 2.0 in that mode on a recorded host returns `{"x":2}`. | The manual promises rejection and this run kept the last value. The cause and behavior in other setups remain unknown. |
+| What does that version do with `{"x":1,"x":2}`? | A trial of 2.0 in that mode on a recorded host returns `{"x":2}`. | Research found that the manual promises rejection. This run kept the last value. The cause and behavior in other setups remain unknown. |
 | Does a service accept the proposed request? | The attempted call fails before the service processes the request. | Acceptance remains unknown; report the failed attempt without inventing the service's response. |

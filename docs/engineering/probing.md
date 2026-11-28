@@ -19,7 +19,7 @@ Type `/probing`, or the agent can invoke it when the task fits. Invocation keeps
 
 To compare the promise in the 2.0 manual with actual behavior, send the manual question to research and report the trial result independently. The comparison waits for both. Suppose research returns a guarantee that default object mode rejects duplicate keys. To test that behavior, try `{"x":1,"x":2}` in that mode on version 2.0 and record the environment.
 
-- **The run returns `{"x":2}`.** The manual promises rejection, but this setup kept the last value. The reason and the behavior in other setups are still open.
+- **The run returns `{"x":2}`.** You can report, “Research found that the 2.0 manual promises rejection. This setup kept the last value.” The reason and the behavior in other setups are still open.
 - **The parser never starts.** You still know what was promised. Its behavior remains unknown.
 
 ## Common questions
