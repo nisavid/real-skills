@@ -87,12 +87,14 @@ def release_graph(tmp_path, monkeypatch):
     ("stale-tracking-ref", "not-established", None),
     ("colliding-tag", "on-release-line", 0),
     ("tag-without-branch", "not-established", None),
+    ("grafted-history", "off-release-line", 1),
+    ("annotated-tag-source", "not-established", None),
 ])
 def test_snapshot_release_standing_uses_fresh_git_evidence(
     release_graph, monkeypatch, tmp_path, case, standing, ancestry_status,
 ):
     checkout, remote, common, off_line, tip = release_graph
-    source = off_line if case == "off-line" else common
+    source = off_line if case in ("off-line", "grafted-history") else common
     if case == "missing-source":
         source = "f" * 40
     elif case == "fetch-failed":
@@ -113,6 +115,15 @@ def test_snapshot_release_standing_uses_fresh_git_evidence(
             source = tip
         else:
             git(remote, "update-ref", "-d", "refs/heads/main")
+    elif case == "grafted-history":
+        grafts = Path(git(checkout, "rev-parse", "--path-format=absolute", "--git-path", "info/grafts"))
+        grafts.parent.mkdir(parents=True, exist_ok=True)
+        grafts.write_text(f"{tip} {common} {off_line}\n")
+        monkeypatch.setenv("GIT_GRAFT_FILE", str(grafts))
+    elif case == "annotated-tag-source":
+        git(checkout, "tag", "-am", "Packaged source alias", "fixture-tag", common)
+        source = git(checkout, "rev-parse", "refs/tags/fixture-tag")
+        assert source != common
 
     observation = release_builder.observe_release_line(checkout, source)
     version = "1.3.5-0.snapshot.3+from.1.3.2"
@@ -122,7 +133,7 @@ def test_snapshot_release_standing_uses_fresh_git_evidence(
         raw, hashlib.sha256(raw).hexdigest(), source, "1.3.2", version,
         issued_versions={"real-skills-unleashed": []}, previous_release=None,
         channels=["private-claude"], source_review=None, release_line=observation,
-        retained_source=retained_source() if case == "off-line" else None,
+        retained_source=retained_source() if standing == "off-release-line" else None,
     )
     record = report["snapshot_record"]["release_line"]
     assert record["standing"] == standing

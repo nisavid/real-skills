@@ -2,6 +2,7 @@ import copy
 import hashlib
 import io
 import json
+import os
 import posixpath
 import re
 import stat
@@ -337,6 +338,7 @@ def observe_release_line(repo, source_revision):
 
     def git(*args):
         return subprocess.run(["git", "--no-replace-objects", "-C", repo, *args],
+                              env={**os.environ, "GIT_GRAFT_FILE": os.devnull},
                               capture_output=True, text=True, check=False)
 
     observation = {"ref": RELEASE_LINE, "source_revision": source_revision}
@@ -363,9 +365,13 @@ def observe_release_line(repo, source_revision):
         return observation
 
     observation["revision"] = tip
-    observation["merge_base_exit_status"] = git(
-        "merge-base", "--is-ancestor", source_revision, tip
-    ).returncode
+    source = git("rev-parse", "--verify", "--end-of-options", f"{source_revision}^{{commit}}")
+    if source.returncode == 0 and source.stdout.strip() != source_revision:
+        return observation
+
+    ancestry = git("merge-base", "--is-ancestor", source_revision, tip).returncode
+    if source.returncode == 0 or ancestry not in (0, 1):
+        observation["merge_base_exit_status"] = ancestry
     return observation
 
 
