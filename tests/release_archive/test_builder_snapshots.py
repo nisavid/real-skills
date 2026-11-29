@@ -9,6 +9,22 @@ from release_builder import build_snapshot
 from test_release_builder import REVISION, source_archive
 
 
+def retained_source():
+    return {
+        "ref": "refs/heads/retained/delivered/rsu-1.3.5-0.snapshot.3+from.1.3.2",
+        "landing_or_withdrawal_issue": "https://github.com/nisavid/real-skills/issues/121",
+        "github_rules": [
+            {"type": rule, "ruleset_id": 1, "ruleset_source": "nisavid/real-skills",
+             "ruleset_source_type": "Repository", "parameters": parameters}
+            for rule, parameters in (
+                ("update", {"update_allows_fetch_and_merge": False}),
+                ("deletion", None),
+                ("non_fast_forward", None),
+            )
+        ],
+    }
+
+
 def snapshot(edition, version, *, raw=None, **inputs):
     plugin = f"real-skills-{edition}"
     if raw is None:
@@ -86,6 +102,20 @@ def test_snapshot_advances_its_own_edition_and_intended_release_numerically():
     assert f"real-skills-unleashed-{version}-agent-plugins.zip" in archives
 
 
+def test_prepared_snapshot_stales_after_a_higher_sequence_on_another_lineage():
+    plugin = "real-skills-unleashed"
+    earlier = "1.3.5-0.snapshot.9+from.1.3.2"
+    later = "1.3.5-0.snapshot.10+from.rsl.1.3.4.from.1.3.2"
+    issued = ["1.3.5-0.snapshot.8+from.1.3.2"]
+
+    for version in (earlier, later):
+        _, report = snapshot("unleashed", version, issued_versions={plugin: issued})
+        assert report["snapshot_record"]["status"] == "draft"
+
+    with pytest.raises(ValueError, match="snapshot sequence must advance"):
+        snapshot("unleashed", earlier, issued_versions={plugin: [*issued, later]})
+
+
 @pytest.mark.parametrize("source_version", [
     "1.3.4+from.1.3.2",
     "1.3.5-0.snapshot.1+from.1.3.2",
@@ -127,6 +157,22 @@ def test_snapshot_returns_archive_digests_in_an_unissued_record():
     assert record["source_review"] is None
 
 
+@pytest.mark.parametrize("channel", [
+    "fixture-user", "private-claude:fixture-user", "fixture@example.invalid",
+    "private-claude/fixture-user", "",
+])
+def test_snapshot_refuses_any_channel_other_than_a_supported_kind(channel):
+    with pytest.raises(ValueError, match="channel kinds"):
+        snapshot("unleashed", "1.3.5-0.snapshot.1+from.1.3.2", channels=[channel])
+
+
+def test_snapshot_records_supported_channel_kinds():
+    channels = ["native-codex", "native-claude-code", "private-chatgpt", "private-claude",
+                "local-artifact-store"]
+    _, report = snapshot("unleashed", "1.3.5-0.snapshot.1+from.1.3.2", channels=channels)
+    assert report["snapshot_record"]["channels"] == channels
+
+
 @pytest.mark.parametrize("changes,standing", [
     ({}, "on-release-line"),
     ({"merge_base_exit_status": 1}, "off-release-line"),
@@ -151,8 +197,9 @@ def test_snapshot_record_derives_source_standing_from_git_observation(changes, s
         "source_revision": REVISION,
         **changes,
     }
+    retention = {"retained_source": retained_source()} if standing == "off-release-line" else {}
     _, report = snapshot("unleashed", "1.3.5-0.snapshot.3+from.1.3.2",
-                         release_line=observation)
+                         release_line=observation, **retention)
     record = report["snapshot_record"]
     assert record["release_line"]["standing"] == standing
     assert record["release_line"]["ref"] == observation["ref"]
@@ -163,8 +210,37 @@ def test_snapshot_record_derives_source_standing_from_git_observation(changes, s
         assert record["required_retained_ref"] == (
             "refs/heads/retained/delivered/rsu-1.3.5-0.snapshot.3+from.1.3.2"
         )
+        assert record["retained_source"] == retained_source()
     else:
         assert "required_retained_ref" not in record
+        assert "retained_source" not in record
+
+
+@pytest.mark.parametrize("change,error", [
+    (None, "retained source"),
+    ({"ref": "refs/heads/retained/delivered/other"}, "exact retained ref"),
+    ({"landing_or_withdrawal_issue": "https://example.invalid/issue/8"}, "landing or withdrawal issue"),
+    ({"github_rules": []}, "GitHub rules"),
+    ({"github_rules": retained_source()["github_rules"][:-1]}, "GitHub rules"),
+    ({"github_rules": [
+        {**rule, "ruleset_id": index}
+        for index, rule in enumerate(retained_source()["github_rules"], 1)
+    ]}, "GitHub rules"),
+])
+def test_snapshot_refuses_incomplete_off_line_record(change, error):
+    observation = {
+        "origin_url": "https://github.com/nisavid/real-skills",
+        "shallow": False,
+        "fetch_exit_status": 0,
+        "merge_base_exit_status": 1,
+        "ref": "refs/heads/main",
+        "revision": "b" * 40,
+        "source_revision": REVISION,
+    }
+    retention = None if change is None else {**retained_source(), **change}
+    with pytest.raises(ValueError, match=error):
+        snapshot("unleashed", "1.3.5-0.snapshot.3+from.1.3.2",
+                 release_line=observation, retained_source=retention)
 
 
 @pytest.mark.parametrize("previous_release", [
@@ -182,3 +258,32 @@ def test_snapshot_target_uses_the_interval_after_the_preceding_named_release():
                          previous_release="1.3.4+from.1.3.2")
     assert report["snapshot_record"]["previous_release"] == "1.3.4+from.1.3.2"
     assert report["snapshot_record"]["intended_release"] == "rsl-1.3.5+from.1.3.2"
+
+
+def semver_precedence(version):
+    """Compare SemVer precedence independently of the archive builder."""
+    number, separator, prerelease = version.split("+", 1)[0].partition("-")
+    identifiers = tuple((0, int(part)) if part.isdecimal() else (1, part)
+                        for part in prerelease.split(".")) if separator else ()
+    return tuple(map(int, number.split("."))), not separator, identifiers
+
+
+@pytest.mark.parametrize("edition,previous,core,lineage", [
+    ("leashed", "1.3.1+from.1.3.0", "1.3.2", ""),
+    ("leashed", "1.3.4+from.1.3.2", "1.3.5", "+from.1.3.2"),
+    ("unleashed", "1.3.5+from.1.3.2", "1.3.6", "+from.rsl.1.3.5.from.1.3.2"),
+])
+def test_snapshot_precedence_stays_between_releases_and_advances_within_target(
+    edition, previous, core, lineage,
+):
+    plugin = f"real-skills-{edition}"
+    earlier = f"{core}-0.snapshot.9{lineage}"
+    requested = f"{core}-0.snapshot.10{lineage}"
+    archives, report = snapshot(edition, requested, previous_release=previous,
+                                issued_versions={plugin: [earlier]})
+    with ZipFile(io.BytesIO(archives[f"{plugin}-{requested}-agent-plugins.zip"])) as archive:
+        packaged = json.loads(archive.read("plugin.json"))["version"]
+    intended = report["snapshot_record"]["intended_release"].split("-", 1)[1]
+    assert intended == f"{core}{lineage}"
+    assert (semver_precedence(previous) < semver_precedence(earlier)
+            < semver_precedence(packaged) < semver_precedence(intended))

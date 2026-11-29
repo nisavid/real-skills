@@ -2,9 +2,11 @@ import copy
 import hashlib
 import io
 import json
+import os
 import posixpath
 import re
 import stat
+import subprocess
 import tarfile
 import urllib.parse
 import zipfile
@@ -219,6 +221,15 @@ CORE = rf"{NUMERIC}\.{NUMERIC}\.{NUMERIC}"
 LINEAGE = rf"(?:\+from\.(?:rsl\.(?P<parent>{CORE})\.from\.)?(?P<upstream>{CORE}))?"
 SNAPSHOT_VERSION = re.compile(rf"(?P<core>{CORE})-0\.snapshot\.(?P<sequence>[1-9][0-9]*){LINEAGE}")
 NAMED_RELEASE_VERSION = re.compile(rf"(?P<core>{CORE}){LINEAGE}")
+RELEASE_LINE = "refs/heads/main"
+CANONICAL_ORIGINS = (
+    "https://github.com/nisavid/real-skills",
+    "git@github.com:nisavid/real-skills",
+    "ssh://git@github.com/nisavid/real-skills",
+)
+SNAPSHOT_CHANNELS = (
+    "native-codex", "native-claude-code", "private-chatgpt", "private-claude", "local-artifact-store",
+)
 
 
 def build(raw, expected_sha256, revision, base, release):
@@ -242,17 +253,19 @@ def build(raw, expected_sha256, revision, base, release):
 
 
 def build_snapshot(raw, expected_sha256, revision, base, version, *,
-                   issued_versions, previous_release, channels, source_review, release_line):
+                   issued_versions, previous_release, channels, source_review, release_line,
+                   retained_source=None):
     """Return two snapshot ZIPs and a draft issuance record as data.
 
     Supply the authoritative issued versions by plugin name, including
     withdrawn snapshots, and the preceding named package version (None only
-    if there was no named release). Channels name delivery surfaces, and
+    if there was no named release). Channels name supported delivery kinds, and
     source_review identifies the source review or is None when there is none.
-    Supply the release-line observation from Git before preparing the draft
-    record. This function reserves no version, writes no files, and exposes
-    no artifact. It stamps the requested version into the generated archives
-    and retains the agreed original source version in provenance.
+    Supply the evidence from observe_release_line and, for off-line source,
+    the exact retained ref, landing or withdrawal issue, and GitHub rules.
+    This function reserves no version, writes no files, and exposes no artifact.
+    It stamps the requested version into the generated archives and keeps
+    the agreed original source version in provenance.
     """
     require(re.fullmatch(CORE, base), "invalid base version")
     match = SNAPSHOT_VERSION.fullmatch(version)
@@ -264,8 +277,8 @@ def build_snapshot(raw, expected_sha256, revision, base, version, *,
         require(version_core(previous["core"]) < version_core(match["core"]),
                 "snapshot target must advance beyond the preceding named release")
     require(isinstance(channels, (list, tuple)) and channels
-            and all(isinstance(channel, str) and channel.strip() for channel in channels),
-            "snapshot requires named delivery channels")
+            and all(channel in SNAPSHOT_CHANNELS for channel in channels),
+            "snapshot requires supported delivery channel kinds")
     require(source_review is None or (isinstance(source_review, str) and source_review.strip()),
             "snapshot source review must name the review or be None")
     source_standing = describe_release_line(release_line, revision)
@@ -281,8 +294,85 @@ def build_snapshot(raw, expected_sha256, revision, base, version, *,
         "release_line": source_standing,
     })
     if source_standing["standing"] == "off-release-line":
-        record["required_retained_ref"] = f"refs/heads/retained/delivered/{record['identifier']}"
+        ref = f"refs/heads/retained/delivered/{record['identifier']}"
+        record["required_retained_ref"] = ref
+        record["retained_source"] = describe_retained_source(retained_source, ref)
     return archives, report
+
+
+def describe_retained_source(evidence, ref):
+    require(isinstance(evidence, dict), "snapshot requires retained source evidence for off-line source")
+    require(evidence.get("ref") == ref, "snapshot requires evidence for its exact retained ref")
+    issue = evidence.get("landing_or_withdrawal_issue")
+    require(isinstance(issue, str) and re.fullmatch(
+        r"https://github\.com/nisavid/real-skills/issues/[1-9][0-9]*", issue
+    ), "snapshot requires a Real Skills landing or withdrawal issue URL")
+
+    rules = evidence.get("github_rules")
+    require(isinstance(rules, list) and all(isinstance(rule, dict) for rule in rules),
+            "snapshot requires GitHub rules for the retained ref")
+    required = {"update", "deletion", "non_fast_forward"}
+    by_ruleset = {}
+    for rule in rules:
+        ruleset = rule.get("ruleset_id")
+        kind = rule.get("type")
+        if (type(ruleset) is not int or rule.get("ruleset_source") != "nisavid/real-skills"
+                or rule.get("ruleset_source_type") != "Repository"
+                or kind not in ("update", "deletion", "non_fast_forward")):
+            continue
+        if kind == "update" and rule.get("parameters") != {"update_allows_fetch_and_merge": False}:
+            continue
+        by_ruleset.setdefault(ruleset, set()).add(kind)
+    require(required in by_ruleset.values(), "GitHub rules do not show the retained ref protections")
+    return {"ref": ref, "landing_or_withdrawal_issue": issue, "github_rules": copy.deepcopy(rules)}
+
+
+def is_canonical_origin(url):
+    return isinstance(url, str) and url.removesuffix(".git") in CANONICAL_ORIGINS
+
+
+def observe_release_line(repo, source_revision):
+    """Collect Git evidence for a source commit and the freshly fetched canonical main."""
+    require(isinstance(source_revision, str) and re.fullmatch(r"[0-9a-f]{40}", source_revision),
+            "source standing requires a full source commit ID")
+
+    def git(*args):
+        return subprocess.run(["git", "--no-replace-objects", "-C", repo, *args],
+                              env={**os.environ, "GIT_GRAFT_FILE": os.devnull},
+                              capture_output=True, text=True, check=False)
+
+    observation = {"ref": RELEASE_LINE, "source_revision": source_revision}
+    origin = git("remote", "get-url", "origin")
+    if origin.returncode != 0 or not is_canonical_origin(origin.stdout.strip()):
+        return observation
+    observation["origin_url"] = origin.stdout.strip()
+
+    depth = git("rev-parse", "--is-shallow-repository")
+    if depth.returncode != 0 or depth.stdout.strip() != "false":
+        return observation
+    observation["shallow"] = False
+
+    fetch = git("fetch", "--no-tags", "origin", RELEASE_LINE)
+    observation["fetch_exit_status"] = fetch.returncode
+    if fetch.returncode != 0:
+        return observation
+
+    tracking = git("rev-parse", "--verify", "refs/remotes/origin/main^{commit}")
+    fetched = git("rev-parse", "--verify", "FETCH_HEAD^{commit}")
+    tip = tracking.stdout.strip()
+    if (tracking.returncode != 0 or fetched.returncode != 0
+            or not re.fullmatch(r"[0-9a-f]{40}", tip) or tip != fetched.stdout.strip()):
+        return observation
+
+    observation["revision"] = tip
+    source = git("rev-parse", "--verify", "--end-of-options", f"{source_revision}^{{commit}}")
+    if source.returncode == 0 and source.stdout.strip() != source_revision:
+        return observation
+
+    ancestry = git("merge-base", "--is-ancestor", source_revision, tip).returncode
+    if source.returncode == 0 or ancestry not in (0, 1):
+        observation["merge_base_exit_status"] = ancestry
+    return observation
 
 
 def describe_release_line(observation, source_revision):
@@ -295,21 +385,15 @@ def describe_release_line(observation, source_revision):
     ref = observation.get("ref")
     require(isinstance(ref, str) and ref.startswith("refs/heads/") and len(ref) > len("refs/heads/"),
             "snapshot requires a full release-line branch ref")
-    origin = observation.get("origin_url")
-    canonical = isinstance(origin, str) and origin.removesuffix(".git") in (
-        "https://github.com/nisavid/real-skills",
-        "git@github.com:nisavid/real-skills",
-        "ssh://git@github.com/nisavid/real-skills",
-    )
     revision = observation.get("revision")
     full_revision = isinstance(revision, str) and re.fullmatch(r"[0-9a-f]{40}", revision)
     observed_source = observation.get("source_revision")
     full_source = isinstance(observed_source, str) and re.fullmatch(r"[0-9a-f]{40}", observed_source)
     fetch_status = observation.get("fetch_exit_status")
     ancestry_status = observation.get("merge_base_exit_status")
-    if not canonical:
+    if not is_canonical_origin(observation.get("origin_url")):
         failure = "origin is not the canonical repository"
-    elif ref != "refs/heads/main":
+    elif ref != RELEASE_LINE:
         failure = "release-line ref is not refs/heads/main"
     elif observation.get("shallow") is not False:
         failure = "checkout is shallow or its history depth is unknown"

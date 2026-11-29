@@ -2,27 +2,29 @@
 
 Use this procedure when preparing the portable agent-plugins and Claude release ZIPs. For native repository packaging, use [the native package procedure](plugin-packaging.md). Ordinary skill use does not invoke either release build.
 
-## Inputs
+Gather the shared inputs below. Then follow [Build a named release](#build-a-named-release) for a release or [Prepare a test snapshot](#prepare-a-test-snapshot) for a test build.
 
-This procedure produces release ZIPs for either `real-skills-leashed` or `real-skills-unleashed`, selected by the release source. Use a reviewed source checkout of the selected edition for the preparation steps. Pin its source revision independently of the reviewed procedure and builder revision. The checkout containing the procedure and builder need not be the selected edition.
+## Shared inputs
 
-Before editing the source version, read `package.json`, `.claude-plugin/plugin.json`, and `.codex-plugin/plugin.json` in the selected source checkout. This procedure supports object-valued package and plugin manifests; the builder does not provide whole-manifest schema validation. Require all three `name` fields to match and be either `real-skills-leashed` or `real-skills-unleashed`. Require the native manifest's `interface` to be an object. When the Claude manifest declares an `icon`, require it and the native interface's `logo` and `composerIcon` to agree on the same valid asset path in that source checkout. Complete absence is allowed; partial or inconsistent icon references stop preparation.
+This procedure produces ZIPs for either `real-skills-leashed` or `real-skills-unleashed`, selected by the source. Pin the source revision independently of the reviewed procedure and builder revision. The checkout containing the procedure and builder need not be the selected edition.
+
+Read `package.json`, `.claude-plugin/plugin.json`, and `.codex-plugin/plugin.json` in the selected source checkout. Require object-valued manifests, matching `version` fields, and matching `name` fields of either `real-skills-leashed` or `real-skills-unleashed`. Require the native manifest's `interface` to be an object. When the Claude manifest declares an `icon`, require it and the native interface's `logo` and `composerIcon` to agree on the same valid asset path in that source checkout. Complete absence is allowed. Partial or inconsistent icon references stop preparation.
 
 Load this procedure and `scripts/build-release-archives.py` from their reviewed procedure revision. Record that revision separately from the pinned source commit: the source commit supplies package data, while the procedure revision supplies the builder and instructions. Preserve the reviewed builder bytes. Its `build(raw, expected_sha256, revision, base, release)` boundary requires Python 3 and PyYAML; record the actual Python, PyYAML, Git, and gzip versions used.
 
-Select a full, lowercase, 40-character Git source commit, its expected source-tar SHA-256, and the incorporated upstream base version `M.m.U`. Verify the upstream release tag and commit independently, then account for every difference between that tagged source and the candidate, including the approved fork changes; ancestry alone does not establish this provenance. The builder cannot establish it from the supplied base alone. Both native source manifests and `package.json` must agree on the allocated full release version, which differs from the upstream base.
+Select a full, lowercase, 40-character Git source commit, its expected source-tar SHA-256, and the incorporated upstream base version `M.m.U`. Verify the upstream release tag and commit independently, then account for every difference between that tagged source and the candidate, including the approved fork changes. The supplied base and ancestry cannot establish that provenance.
 
-Allocate one release version for both archives and all supported surfaces: `M.m.P+from.M.m.U`. For the same major/minor line, set `P` to one more than the greater of the highest previously exposed fork patch in that line and `U`. For a new higher major/minor line with no exposed fork release, use `U + 1`. Check the release and account records for previously exposed versions, retain the evidence, and stop if that inventory or the upstream baseline is uncertain. The builder checks the supplied base and release relationship; it cannot establish the highest previously exposed fork patch. Reuse the allocated version across formats and surfaces; a consumer-specific exception requires evidence that the uniform version cannot work. The release version must already be present in the reviewed source commit and is retained in generated artifacts; it does not assert an independent downstream major/minor compatibility policy.
-
-In the selected edition's source checkout, before freezing the release source, write the allocated full release version to `package.json`, run `node scripts/sync-plugin-version.mjs` to synchronize the Claude manifest, and run `npm run build-plugin-package` to regenerate the Codex manifest. Verify that all three versions equal the allocation, retain the promoted skill bytes and invocation settings, and run the native package procedure. Commit and independently review the resulting release candidate before using it as the source commit. For Leashed, do not advance `stable-vanilla-plus` to the candidate until the GitHub release and archive checks are complete; then point it at that same reviewed commit. Qualify repository-marketplace installation and updates separately for each selected harness.
-
-Use a gzip-compressed Git tar with root `real-skills-<full SHA>/` and `tar.umask=0022`. The builder also accepts historical inputs rooted at `mattpocock-skills-<full SHA>/`. Every member must share one of these roots and the selected full source commit. Bind the expected hash to the exact input bytes; changing the prefix changes that hash. Retain historical tar bytes and their recorded hashes for replay. A hash alone does not prove Git origin.
+Use a gzip-compressed Git tar with root `real-skills-<full SHA>/` and `tar.umask=0022`. The builder also accepts historical inputs rooted at `mattpocock-skills-<full SHA>/`. Every member must share one of these roots and the selected full source commit. Bind the expected hash to the exact input bytes. Changing the prefix changes that hash. Retain historical tar bytes and their recorded hashes for replay. Establish Git origin separately.
 
 Treat manifests, skills, supporting files, and license text as data. Execute only the reviewed builder and verification tools. Preserve upstream skill bytes and invocation settings.
 
-When changing the manual archive builder or its tests, install pytest and PyYAML and run the relevant builder tests in `tests/release_archive`; a failure blocks use of that changed builder.
+When changing the manual archive builder or its tests, install pytest and PyYAML and run the relevant builder tests in `tests/release_archive`. Require the tests to pass before using the changed builder.
 
-## Build
+## Build a named release
+
+Allocate one release version for both archives and all supported surfaces using `M.m.P+from.M.m.U`. For the same major/minor line, set `P` to one more than the greater of the highest previously exposed fork patch in that line and `U`. For a new higher major/minor line with no exposed fork release, use `U + 1`. Check the release and account records for previously exposed versions, retain the evidence, and stop if that inventory or the upstream baseline is uncertain. The builder checks the supplied base and release relationship. Establish the highest previously exposed fork patch from the records. Reuse the allocated version across formats and surfaces. A consumer-specific exception requires evidence that the uniform version cannot work. The release version must already be present in the reviewed source commit and is retained in generated artifacts. Determine downstream compatibility separately.
+
+In the selected edition's source checkout, before freezing the release source, write the allocated full release version to `package.json`, run `node scripts/sync-plugin-version.mjs` to synchronize the Claude manifest, and run `npm run build-plugin-package` to regenerate the Codex manifest. Verify that all three versions equal the allocation, retain the promoted skill bytes and invocation settings, and run the native package procedure. Commit and independently review the resulting release candidate before using it as the source commit. For [Leashed], point `stable-vanilla-plus` at that same reviewed commit after the GitHub release and archive checks are complete. Qualify repository-marketplace installation and updates separately for each selected harness.
 
 Run the following Bash block from the checkout containing the reviewed procedure and builder. Supply the five required environment variables named below. To replay a retained tar, also set `SOURCE_TAR` to its absolute path; the block copies those bytes into the new output directory. With `SOURCE_TAR` unset or empty, it generates a tar with the canonical `real-skills-<full SHA>/` root. `OUTPUT_DIR` must name a new directory outside the checkout; keep the source commit available in this checkout's Git object database. Set `SOURCE_SHA256` from the retained, independently identified source tar, rather than deriving it inside this invocation. If preparing that tar for the first time, generate it with the same Git archive and gzip command, record its hash and source provenance, and use those fixed bytes for verification.
 
@@ -87,6 +89,116 @@ cmp -- "$output/first/report.json" "$output/second/report.json"
 
 Each run starts a separate Python process from the same copied or generated input and checks it against the externally supplied `SOURCE_SHA256`. Require both to succeed and their ZIPs and reports to match byte for byte. The builder's own repeated encoding check is additional evidence, not the second build. A hash mismatch or any validation failure stops this candidate; resolve the input or projection issue before rebuilding.
 
+## Prepare a test snapshot
+
+For a test build, use the intended release's numeric core with `-0.snapshot.<N>` before its lineage. A version with no lineage uses `<core>-0.snapshot.<N>`. With one upstream baseline it uses `<core>-0.snapshot.<N>+from.<upstream>`. An [Unleashed] version based on a [Leashed] parent uses `<core>-0.snapshot.<N>+from.rsl.<Leashed-core>.from.<upstream>`. `N` is a positive integer with no leading zero. Use the requested sequence and the issued-version history for the edition from the maintained private issuance record, including withdrawn versions. The home of this record is still pending confirmation. A newly issued snapshot sorts above the preceding release and earlier snapshots of its edition and target, and below its intended release. Lineage has no effect on precedence.
+
+Use the reviewed builder and the same hash-bound tar and tool evidence as for a release. The source manifests and package metadata must agree on their existing version. The builder stamps the requested snapshot identity into both ZIP formats and records the original source version in provenance.
+
+Use a trusted, full checkout of the fork with exclusive custody of its Git state. Set `SOURCE_CHECKOUT` to that checkout and `RELEASE_LINE_OBSERVATION` to a new JSON file in the preparation tree. From the reviewed builder checkout, collect the observation once for the pinned `SOURCE_COMMIT`:
+
+```sh
+python3 - "$SOURCE_CHECKOUT" "$SOURCE_COMMIT" "$RELEASE_LINE_OBSERVATION" <<'PYTHON'
+import json
+import pathlib
+import runpy
+import sys
+
+checkout, revision, destination = sys.argv[1:]
+builder = runpy.run_path("scripts/build-release-archives.py")
+observation = builder["observe_release_line"](checkout, revision)
+with pathlib.Path(destination).open("x", encoding="utf-8") as stream:
+    json.dump(observation, stream, indent=2)
+    stream.write("\n")
+print(builder["describe_release_line"](observation, revision)["standing"])
+PYTHON
+```
+
+The builder fetches canonical `main`, checks that the fetched commit matches `origin/main`, and runs `git merge-base --is-ancestor` against that fixed commit. A result of 0 establishes that the source is on the release line. A result of 1 establishes that it is off the line. A failed fetch, shallow checkout, noncanonical origin, unavailable fetched tip, or any other ancestry result leaves standing unestablished. Establish standing before deciding whether the source can be exposed.
+
+For source off the line, set `LANDING_OR_WITHDRAWAL_ISSUE` to the applicable Real Skills Issue URL. Set `RETAINED_REF` to `refs/heads/retained/delivered/<identifier>`, where `<identifier>` is the edition prefix `rsl-` or `rsu-` followed by the snapshot version. Set `RETAINED_SOURCE_EVIDENCE` to a new JSON file in the preparation tree. Capture the exact requested ref and GitHub rules together before any separately authorized push:
+
+```sh
+python3 - "$RETAINED_REF" "$LANDING_OR_WITHDRAWAL_ISSUE" "$RETAINED_SOURCE_EVIDENCE" <<'PYTHON'
+import json
+import pathlib
+import subprocess
+import sys
+from urllib.parse import quote
+
+ref, issue, destination = sys.argv[1:]
+prefix = "refs/heads/retained/delivered/"
+identifier = ref.removeprefix(prefix)
+if identifier == ref or not identifier or "/" in identifier:
+    raise SystemExit("expected one delivered snapshot ref")
+branch = quote(ref.removeprefix("refs/heads/"), safe="")
+rules = subprocess.check_output(
+    ["gh", "api", "--hostname", "github.com", "--method", "GET",
+     f"repos/nisavid/real-skills/rules/branches/{branch}"],
+    text=True,
+)
+evidence = {"ref": ref, "landing_or_withdrawal_issue": issue, "github_rules": json.loads(rules)}
+with pathlib.Path(destination).open("x", encoding="utf-8") as stream:
+    json.dump(evidence, stream, indent=2)
+    stream.write("\n")
+PYTHON
+```
+
+Use the resulting observation file as written. Confirm the applicable repository ruleset has no bypass actors and restricts updates, deletion, and force pushes. Keep the rules read before the push as evidence. [Protected-place decision](https://github.com/nisavid/real-skills/issues/133)
+
+Set `SNAPSHOT_INPUT` to the path of a JSON file containing these inputs:
+
+- `issued_versions` maps each plugin name to its list of issued snapshot versions from the maintained private issuance record.
+- `previous_release` is the exact recorded package version of the edition's greatest previously exposed named release by numeric core. Use the release and account records described in [Build a named release](#build-a-named-release). Include withdrawn named releases. Exclude unexposed drafts, snapshots, and test builds exposed under mistaken named versions. Use `null` only when the records establish that the edition has no previously exposed named release. Stop if the records are unavailable or leave the inventory or greatest version uncertain.
+- `channels` lists intended delivery kinds using `native-codex`, `native-claude-code`, `private-chatgpt`, `private-claude`, or `local-artifact-store`.
+- `source_review` identifies the source review evidence using [the shared guidance](https://github.com/nisavid/provingkit/issues/1142), or is `null` when there is no review.
+
+Set `SOURCE_TAR` to the fixed gzip tar and `SNAPSHOT_VERSION` to the requested version. Set `SNAPSHOT_BUILD_DIR` to a new directory inside the preparation tree. Pass the collected `RETAINED_SOURCE_EVIDENCE` file for source off the line. Leave that variable unset for other source. Invoke the snapshot entry point from the reviewed builder checkout:
+
+```sh
+python3 - "$SOURCE_TAR" "$SOURCE_SHA256" "$SOURCE_COMMIT" "$BASE_VERSION" "$SNAPSHOT_VERSION" \
+    "$SNAPSHOT_INPUT" "$RELEASE_LINE_OBSERVATION" "${RETAINED_SOURCE_EVIDENCE:-}" \
+    "$SNAPSHOT_BUILD_DIR" <<'PYTHON'
+import json
+import pathlib
+import runpy
+import sys
+
+source, digest, revision, base, version, inputs, observation, retained, destination = sys.argv[1:]
+builder = runpy.run_path("scripts/build-release-archives.py")
+options = json.loads(pathlib.Path(inputs).read_text(encoding="utf-8"))
+release_line = json.loads(pathlib.Path(observation).read_text(encoding="utf-8"))
+retained_source = json.loads(pathlib.Path(retained).read_text(encoding="utf-8")) if retained else None
+archives, report = builder["build_snapshot"](
+    pathlib.Path(source).read_bytes(), digest, revision, base, version, release_line=release_line,
+    retained_source=retained_source, **options,
+)
+root = pathlib.Path(destination)
+root.mkdir()
+for name, content in archives.items():
+    with (root / name).open("xb") as stream:
+        stream.write(content)
+with (root / "report.json").open("x", encoding="utf-8") as stream:
+    json.dump(report, stream, ensure_ascii=False, sort_keys=True, indent=2)
+    stream.write("\n")
+PYTHON
+```
+
+Verify the two ZIPs and `snapshot_record` in the report inside the preparation tree. Repeat the build with the same observation and inputs in a separate output directory and compare the archives byte for byte.
+
+### Before the first copy
+
+Require established release-line standing. For source off the line, keep the landing or withdrawal Issue, the exact kept ref, and GitHub's rules read before push.
+
+1. Confirm the home of the maintained private issuance record and that it is available. Stop before first exposure if its home is unconfirmed or the record is unavailable. Take exclusive custody for the plugin name and the intended release's numeric major, minor, and patch. Resolve any pending first transfer for that key before reading issuance history. If the recorded bytes are confirmed exposed, record the binding as issued. Record a failed transfer only if no first exposure occurred and the transfer can no longer expose the bytes. Preserve the original binding in either case. If neither outcome is established, leave the transfer pending and stop. The pending record keeps this hold across sessions.
+2. Reread issuance history for that key and compare sequences across all lineage spellings. Refuse first exposure if the draft no longer advances the last issued snapshot or would bind a previously recorded identity to different source or bytes. Reread the release and account records using the same scope and stop conditions as for `previous_release`. Repeat this reread immediately before the first transfer and after any wait. Refuse first exposure if any included named release has a numeric core at or above the intended release's. Recompute `previous_release` from the reread, using `null` only when the scoped records establish that the edition has no previously exposed named release, and require an exact match with the draft. If custody lapses or becomes uncertain, restart at step 1 and repeat the checks before transferring. Any retry of a confirmed failed first transfer must use the original binding and pass the current first-exposure checks. Coordination with named-release publication while a transfer is pending belongs to [the release pipeline](https://github.com/nisavid/real-skills/issues/56).
+3. For source off the line, confirm from a current read that [Issue #133 records protection](https://github.com/nisavid/real-skills/issues/133). Read the effective GitHub rules for the exact kept ref and the applicable repository ruleset. Confirm that updates, deletion, and force pushes are still restricted and that the ruleset has no bypass actors. Read the canonical remote and verify that the exact ref points to the packaged source commit. Stop unless all these checks pass. Repeat all of these reads if there is a wait before the first transfer. After loss of custody, restart at step 1.
+4. Persist the full snapshot and intended release identifiers, including lineage, with the source revision, both ZIP digests, channel kinds, source review status, standing, and retained-source evidence where applicable. Mark the first transfer pending before any bytes leave the build tree, including a copy to a local store or cache. Keep custody through the handoff and resolve its outcome using step 1. Preserve the pending status if a session ends or the transfer's effect is uncertain.
+
+An already exposed snapshot may be redelivered with its recorded identity, source, and bytes without moving the last issued position. A snapshot with no source review goes only to its recorded channels.
+
+Each installation needs Ivan's separate authorization. State the source review status in the request, including when there is no source review. Branch pushes and consumer qualification follow their own procedures.
+
 ## Verify against Git
 
 Compare the ZIPs directly with the source commit, independently of the builder's report and tar reader. Read the commit's manifests and blobs with Git object commands, such as `git ls-tree -r -z` and `git cat-file blob`. Derive the selected inventory from that tree and require agreement between the Claude manifest, the native manifest, and every promoted skill root. Account for every selected file, including supporting files, and for `LICENSE`. Reject selected links, special entries, nested skills, duplicate destination names, and unexpected archive members. Git archive attributes can omit or substitute content; a successful tar build does not replace this comparison.
@@ -98,7 +210,7 @@ Require ZIP member bytes and Unix modes to match the Git blobs: Git mode `100644
 
 For each archive that declares an icon, perform and record the light- and dark-background appearance check in the native package procedure, identifying the source revision, archive format, and observed surface or preview method. Record provider rendering as unobserved when no authorized provider observation is available; an archive or local preview alone does not establish it.
 
-Generated manifest and provenance files have mode `0644`. Review the generated manifests against their source JSON: the builder's fixed fork repository URL is a deliberate transform; the name must equal the selected source name; the release version must agree with the source; the portable manifest omits Claude's `skills`, adds the schema URL, and copies the native `interface` into `extensions.com.openai.interface`. The Claude manifest copies `displayName` from the native interface. Other Claude fields remain as the builder defines. Verify `RELEASE.json` identifies the source commit, source hash, fork source version, upstream base and release versions, format, manifest transform, and complete selected-file mapping with hashes and modes. Verify its license hash. These records describe the transformation; the direct Git comparison establishes content preservation.
+Generated manifest and provenance files have mode `0644`. Compare the generated manifests with their source JSON. Expect the builder's fixed fork repository URL and the selected source name. For a release, the version must match the source. For a snapshot, both archive manifests must carry the requested snapshot version while `RELEASE.json` retains the original source version. The portable manifest omits Claude's `skills`, adds the schema URL, and copies the native `interface` into `extensions.com.openai.interface`. The Claude manifest copies `displayName` from the native interface. Other Claude fields remain as the builder defines. Verify `RELEASE.json` identifies the source commit, source hash, fork source version, upstream base and artifact versions, format, manifest transform, and complete selected-file mapping with hashes and modes. Verify its license hash. Use the direct Git comparison to establish content preservation.
 
 ## Evidence and gates
 
@@ -123,6 +235,8 @@ Known so far:
 - **Codex:** not checked. Whether Codex reserves any of these names, or resolves a plugin-qualified skill name, has not been observed.
 
 ## Check provenance in CI
+
+Use this job for named releases. Its verifier refuses snapshot versions.
 
 The provenance job supports `real-skills-leashed` and `real-skills-unleashed`. Run **Release archive provenance** manually on the default branch for one reviewed, repository-reachable release source. Supply its full commit ID, independently retained source-tar SHA-256, the verified upstream release commit and base version, and the already allocated release version. Verify upstream tag resolution and account for the fork changes before dispatch. The job checks ancestry and version consistency using those inputs. The job has read-only repository access and requires no provider credentials. It runs one candidate at a time on Linux with a ten-minute timeout.
 
