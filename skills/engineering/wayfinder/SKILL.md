@@ -53,7 +53,7 @@ The map is an **index**, not a store. It lists the decisions made and points at 
 
 **Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** Resolve the tracker instructions through the project's `AGENTS.md` or `CLAUDE.md` pointer and read the "Wayfinding operations" section before ticket operations. Follow project policy for creation, labels, assignees, state, and relationships. If setup is missing, return the draft and identify the missing policy; call the Skill tool with "setup-matt-pocock-skills" when governing instructions permit, otherwise tell the user to run `/setup-matt-pocock-skills`. A local-markdown tracker is an available representation only when the project or human has selected it, not permission to choose a new destination.
 
-Wayfinder owns two classification axes: **map structure** and **decision type**. Call the Skill tool with "issue-composition" and follow it before interpreting local ticket headers for selection or writing to the tracker. Apply its legacy header rule before any local lifecycle write, including direct closure. Other workflows own the other axes; preserve them.
+Wayfinder owns two classification axes: **map structure** and **decision type**. Call the Skill tool with "issue-composition" and follow it before deciding or reporting eligibility from local ticket headers or writing to the tracker. Apply its legacy header rule before any local lifecycle write, including direct closure. Other workflows own the other axes; preserve them.
 
 ### The map body
 

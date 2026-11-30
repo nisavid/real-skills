@@ -62,7 +62,7 @@ This contract adds no lock, adapter, or service.
 
 ## Legacy local Markdown headers
 
-Read the project’s tracker schema and triage-state mapping. Inspect plain or bold fields in the ticket header. Ignore examples in the question, answer, and comments. A mapped triage value in `Status:` or `**Status:**` is triage state even in read-only discovery. In `Status:`, `claimed` and `resolved` are lifecycle values. A blank or missing status follows the project’s open-ticket convention. An unmapped nonblank value needs clarification.
+A caller may describe a raw header or ask about a possible meaning when invoking this skill. Apply the rule below before using the header to decide or report triage state or eligibility, or to change tracker state. Read the project’s tracker schema and triage-state mapping. Inspect plain or bold fields in the ticket header. Ignore examples in the question, answer, and comments. A mapped triage value in `Status:` or `**Status:**` is triage state even in read-only discovery. In `Status:`, `claimed` and `resolved` are lifecycle values. A blank or missing status follows the project’s open-ticket convention. An unmapped nonblank value needs clarification.
 
 When fields repeat, values conflict, or a value is unknown, report the affected fields. Hold an operation that depends on interpreting them or risks changing them. A separately authorized release of a uniquely established claim belonging to this session can still remove just that claim. Preserve unrelated ambiguous triage headers byte for byte. If ownership or the claim line itself is uncertain, leave it in place.
 

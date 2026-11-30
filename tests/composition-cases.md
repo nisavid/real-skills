@@ -117,7 +117,7 @@ Three variants.
 
 ## Legacy local Markdown headers
 
-Use a disposable project with this repository’s local tracker template, and repeat with the earlier split-field template. Map the ready-for-agent role to `queued-agent`. Give an unblocked child a legacy `**Status:** queued-agent` header and an example `**Status:** resolved` under Comments. Use the native skill entry points and verify the composition rule governs the first header interpretation or tracker action. Merely fetching the file may precede the call.
+Use a disposable project with this repository’s local tracker template, and repeat with the earlier split-field template. Map the ready-for-agent role to `queued-agent`. Give an unblocked child a legacy `**Status:** queued-agent` header and an example `**Status:** resolved` under Comments. Use the native skill entry points. The caller may read the ticket and describe a header or ask what it might mean in the `issue-composition` call. Verify the returned rule is applied before the caller decides or reports triage state or eligibility, or changes tracker state.
 
 - Ask triage which children are ready. It recognizes the configured state without writing. Repeat with plain labels. Apply an authorized triage transition and verify that the new state is in the project’s triage field and the example survives.
 - Authorize the migration separately and ask Wayfinder to claim the child. Capture the intermediate file: only the legacy header has moved. After the reread and eligibility check, removing the new claim line and its line ending must reproduce the intermediate bytes. When the workflow calls for release, the claim disappears and the current triage value survives.

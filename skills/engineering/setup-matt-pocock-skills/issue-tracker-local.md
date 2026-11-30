@@ -8,7 +8,7 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - The spec is `.scratch/<feature-slug>/spec.md`
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Triage state is recorded as a `Triage:` line near the top of each issue file (see `triage-labels.md` for the role strings). A `Status:` line is reserved for a Wayfinder claim or resolution, so the two never share a line
-- For older tickets with triage state in `Status:`, apply the `issue-composition` skill’s “Legacy local Markdown headers” rule before interpreting triage state, selecting a claimable child, or writing its status. Any separately authorized migration precedes the constrained Claim or Resolve below.
+- For older tickets with triage state in `Status:`, apply the `issue-composition` skill’s “Legacy local Markdown headers” rule before deciding or reporting the ticket’s triage state or eligibility, or changing tracker state. Any separately authorized migration precedes the constrained Claim or Resolve below.
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
 
 ## When a skill says "publish to the issue tracker"
