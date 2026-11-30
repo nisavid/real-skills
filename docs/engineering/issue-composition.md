@@ -4,7 +4,7 @@
 
 It never decides what an issue should be. [triage](https://aihero.dev/skills-triage) decides work kind and triage state, and [wayfinder](https://aihero.dev/skills-wayfinder) decides map structure and decision type. This skill only says how their writes combine, so a Wayfinder map can also be a triaged bug, and a triage pass leaves the map's claim, blockers, and decision type where they were.
 
-On a local Markdown tracker, a ticket can still carry its triage state in an older `Status:` header. Triage recognizes that value during discovery. If the tracker now uses separate fields, a claim can proceed once any required migration to `Triage:` is authorized and verified. The original tracker’s limits on what Claim or Resolve can change still apply.
+On a local Markdown tracker, a ticket can still carry its triage state in an older `Status:` header. Triage recognizes that value during discovery. If the tracker now uses separate fields, a claim can proceed once any required migration to the project’s triage header (normally `Triage:`) is authorized and verified. The original tracker’s limits on what Claim or Resolve can change still apply.
 
 ## When to reach for it
 
