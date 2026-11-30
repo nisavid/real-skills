@@ -4,6 +4,8 @@
 
 It never decides what an issue should be. [triage](https://aihero.dev/skills-triage) decides work kind and triage state, and [wayfinder](https://aihero.dev/skills-wayfinder) decides map structure and decision type. This skill only says how their writes combine, so a Wayfinder map can also be a triaged bug, and a triage pass leaves the map's claim, blockers, and decision type where they were.
 
+On a local Markdown tracker, a ticket can still carry its triage state in an older `Status:` header. Triage recognizes that value during discovery. If the tracker now uses separate fields, a claim can proceed once any required migration to `Triage:` is authorized and verified. The original tracker’s limits on what Claim or Resolve can change still apply.
+
 ## When to reach for it
 
 Type `/issue-composition`, or let the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) invoke it. Most of the time you won't call it yourself: `wayfinder`, `triage`, [to-spec](https://aihero.dev/skills-to-spec) and [to-tickets](https://aihero.dev/skills-to-tickets) load it before they write to the tracker. Invoking it grants no permission to write anything.

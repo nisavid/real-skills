@@ -60,6 +60,15 @@ When the basis of the decision changes:
 
 This contract adds no lock, adapter, or service.
 
+## Legacy local Markdown headers
+
+Use the project’s tracker schema and triage-state mapping when interpreting local ticket metadata. A configured triage value in `Status:` or `**Status:**` is triage state, including during read-only discovery. The corresponding `Triage:` labels can also be plain or bold. Inspect header fields only; examples in the question, answer, or comments are not ticket state. `claimed` and `resolved` in `Status:` are lifecycle values. If a field repeats, has an unknown value, or the two fields disagree about triage, report the ambiguity and leave the affected ticket unchanged.
+
+- **Separate fields.** Before an authorized triage change or a Wayfinder operation would write the status of a ticket carrying legacy triage, move that value to `Triage:`. Rename the legacy header in place if the destination is absent. If it is blank, fill the existing header in its current format; if it already holds the same value, keep it. In both cases remove the redundant legacy header. Preserve the state, label formatting, and unrelated bytes. Read-only discovery makes no edits.
+- **Project-owned shared field.** Where policy still stores triage in `Status:`, triage may apply its permitted transitions there. Hold a lifecycle write that would displace a triage state or leave it in an unsupported field. Preserve an occupied claim or resolution on a triage write. Moving or removing a redundant header requires authority for that edit.
+- **Check the proposed operation.** An older tracker’s status-and-blocker Frontier scan yields candidates. Before reporting a candidate eligible, apply the header check to its prospective claim under the current grant. When migration is forbidden or unavailable, report the child as held outside the actionable frontier, keep its dependents blocked and continue with an eligible independent child. For a closure blocked on migration, stop before its associated answer or map writes.
+- **Preserve the operation’s edit limits.** If a one-line Claim or a Resolve that protects `Triage:` requires migration, first make the separately authorized migration, verify the saved bytes, then reread the ticket and recheck eligibility. Apply the original operation under its own policy. A one-line claim changes only the status line and its line ending. A later release of that claim preserves the migrated state and intervening edits. Without authority for the needed migration, leave the affected records intact.
+
 ## Issue bodies
 
 - **One writer per body.** Two writers editing different sections can erase each other's work when both submit the entire body, so the unit is the whole body, not a section. Wayfinder's map-body rule (under The map body) names the editor of a map body, which includes a promoted ticket's body; for a map body, a claim does not.
