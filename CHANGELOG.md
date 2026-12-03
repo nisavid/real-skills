@@ -6,8 +6,9 @@
 
 ### Unreleased
 
+- Preserve existing skill installations when `link-skills.sh` encounters a name conflict. [#162](https://github.com/nisavid/real-skills/pull/162)
 - Add `probing` to answer questions by trying things and observing what happens. Wayfinder gains a ticket type for probes. [#131](https://github.com/nisavid/real-skills/pull/131)
-- Keep skills that call each other within the same active provider during implementation. [#132](https://github.com/nisavid/real-skills/pull/132)
+- Make `implement` and `implement-spec` call the Real Skills `code-review` skill. [#132](https://github.com/nisavid/real-skills/pull/132)
 - Add the Wayfinder package icon and preserve existing Codex manifests if generation fails. [#64](https://github.com/nisavid/real-skills/pull/64), [#77](https://github.com/nisavid/real-skills/pull/77)
 - Check archive provenance in CI and support rebuilding from retained source archives. [#103](https://github.com/nisavid/real-skills/pull/103), [#113](https://github.com/nisavid/real-skills/pull/113)
 - Prepare inspect-only checks for Wayfinder tracker labels. [#70](https://github.com/nisavid/real-skills/issues/70)
@@ -17,7 +18,7 @@
 
 - Release Real Skills [Leashed] under its own plugin ID, with ChatGPT and Claude archives and installation guides. [#63](https://github.com/nisavid/real-skills/pull/63), [#76](https://github.com/nisavid/real-skills/pull/76)
 - Update to Matt Pocock’s upstream 1.3.2. [#51](https://github.com/nisavid/real-skills/pull/51)
-- Ask before adding environment variables when the project already loads an environment file. [#40](https://github.com/nisavid/real-skills/pull/40)
+- Ask users to confirm the wizard’s destinations and who can read the existing environment file before writing. [#40](https://github.com/nisavid/real-skills/pull/40)
 - Build reproducible ChatGPT and Claude plugin archives. [#36](https://github.com/nisavid/real-skills/pull/36)
 - Bound review delegation to one coordinator and one reviewer per axis. [#22](https://github.com/nisavid/real-skills/pull/22)
 - Block Git commands when the optional Claude Code guardrail cannot evaluate them. [#17](https://github.com/nisavid/real-skills/pull/17)
