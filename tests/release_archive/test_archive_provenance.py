@@ -290,6 +290,18 @@ def test_verifier_accepts_distinct_icon_candidate_and_rejects_symlink_sidecar(tm
             verify_archive(str(repo), rev, digest, "1.3.2", "1.3.4+from.1.3.2", fmt, archive)
         sidecar = repo / "assets/icon-placements.json"
         sidecar.unlink()
+        sidecar.mkdir()
+        (sidecar / "entry").write_text("invalid")
+        native_path = repo / ".codex-plugin/plugin.json"
+        native = json.loads(native_path.read_text())
+        native["interface"]["composerIcon"] = native["interface"]["logo"]
+        native_path.write_text(json.dumps(native))
+        subprocess.run(["git", "-C", str(repo), "add", "assets/icon-placements.json", ".codex-plugin/plugin.json"], check=True)
+        tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
+        with pytest.raises(ValueError, match="invalid icon placements"):
+            verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "agent-plugins", archive)
+        subprocess.run(["git", "-C", str(repo), "reset", "--hard", rev], check=True, capture_output=True)
+        sidecar.unlink()
         os.symlink('{"composerIcon":"./assets/windflower-wake.svg"}', sidecar)
         subprocess.run(["git", "-C", str(repo), "add", "assets/icon-placements.json"], check=True)
         tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()

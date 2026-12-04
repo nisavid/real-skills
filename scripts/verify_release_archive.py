@@ -107,9 +107,8 @@ def selected_files(repo, source, roots, asset, extra=()):
 def verify_archive(repo, source, source_sha256, base, release, fmt, path):
     name, claude, interface, native_digest, roots = manifests(repo, source, release)
     icon = claude.get("icon")
-    paths = {row.split(b"\t", 1)[1].decode() for row in git(repo, "ls-tree", "-rz", source).split(b"\0") if row}
     placement_path = "assets/icon-placements.json"
-    has_placements = placement_path in paths
+    has_placements = bool(git(repo, "ls-tree", source, "--", placement_path))
     composer = icon
     if has_placements:
         metadata = git(repo, "ls-tree", source, "--", placement_path).split(b"\t", 1)[0].decode().split()

@@ -356,6 +356,7 @@ test("build rejects invalid or missing selected composer artwork", async (t) => 
     f.manifest.icon = "./assets/nocturne.svg";
     f.put(".claude-plugin/plugin.json", JSON.stringify(f.manifest));
     f.put("assets/nocturne.svg", "<svg/>");
+    f.put("assets/ICON-CREDITS.md", "Credit");
     f.put("assets/icon-placements.json", JSON.stringify({composerIcon: value}));
     assert.notEqual(f.run().status, 0);
   });
