@@ -288,6 +288,16 @@ def test_verifier_accepts_distinct_icon_candidate_and_rejects_symlink_sidecar(tm
             archive = tmp_path / name
             archive.write_bytes(archives[name])
             verify_archive(str(repo), rev, digest, "1.3.2", "1.3.4+from.1.3.2", fmt, archive)
+        composer_path = repo / "assets/windflower-wake.svg"
+        for kind in ("missing", "symlink"):
+            subprocess.run(["git", "-C", str(repo), "rm", "assets/windflower-wake.svg"], check=True, capture_output=True)
+            if kind == "symlink":
+                os.symlink("windflower-nocturne.svg", composer_path)
+                subprocess.run(["git", "-C", str(repo), "add", "assets/windflower-wake.svg"], check=True)
+            tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
+            with pytest.raises(ValueError, match="invalid composer artwork"):
+                verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "claude", archive)
+            subprocess.run(["git", "-C", str(repo), "reset", "--hard", rev], check=True, capture_output=True)
         sidecar = repo / "assets/icon-placements.json"
         sidecar.unlink()
         sidecar.mkdir()

@@ -125,6 +125,9 @@ def verify_archive(repo, source, source_sha256, base, release, fmt, path):
     else:
         require(not has_placements and "logo" not in interface and "composerIcon" not in interface,
                 "source icon references disagree")
+    if has_placements:
+        composer_entry = git(repo, "ls-tree", source, "--", composer.removeprefix("./")).split(b"\t", 1)[0].decode().split()
+        require(len(composer_entry) == 3 and composer_entry[0] in ("100644", "100755") and composer_entry[1] == "blob", "invalid composer artwork")
     asset = icon.removeprefix("./") if icon else None
     portable = fmt == "agent-plugins"
     extra = (["assets/ICON-CREDITS.md"] + ([composer.removeprefix("./")] if portable else [])) if has_placements else []
