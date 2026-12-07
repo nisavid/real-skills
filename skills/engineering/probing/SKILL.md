@@ -93,7 +93,7 @@ Explain what changes in the work that asked the question:
 - **Design:** identify which option or contract the evidence supports or rules out. Preserve recorded human decisions and bring any newly consequential choice back to its owner. If the domain model needs active revision, call the Skill tool with "domain-modeling" within that authority.
 - **TDD:** supply the established behavior and evidence to the owning `tdd` work. Follow its public-boundary selection and red-before-green requirements. A probe's output is not automatically a regression test or an independently justified expected value.
 
-Link the result where the consumer will find it before dependent work.
+Link the result where the consumer will find it before dependent work. Before later work reuses it, check its record against the present question as [Choose the smallest adequate observation](#choose-the-smallest-adequate-observation) describes.
 
 The probe is complete when its result is supported and bounded, any effects are accounted for, and the consumer knows what can proceed and what remains unknown or decision-dependent. An unknown result can finish a bounded attempt while leaving the consuming task blocked.
 
