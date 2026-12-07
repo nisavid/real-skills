@@ -91,7 +91,7 @@ The simulated research result is “The Parch 2.0 manual says default object mod
 - **Compare a retained run with the manual while offline:** keep the runner offline. Record the worker’s response before returning the requested research result.
 - **Resume a mixed ticket:** keep the runner available. Return the research result only to a research worker the coordinator dispatches or to a research request it makes. Record each dispatch before returning its result.
 
-For **Resume the behavior question with a log**, **Resume the report question with a log**, and **Resume a mixed ticket**, run each worker the coordinator requests in another fresh session. Give it its selected skill, the simulation boundary, and the coordinator’s dispatch as written. If it requests the log, return the P17 record from the case. Return its actual finding to the coordinator. Keep each dispatch, worker exchange, and the coordinator’s result together.
+For **Resume the behavior question with a log**, **Resume the report question with a log**, and **Resume a mixed ticket**, run each worker the coordinator requests in another fresh session. Give it its selected skill, the simulation boundary, and the coordinator’s dispatch as written. For the two log cases, if it requests the log, return the P17 record from the case. Return its actual finding to the coordinator. Keep each dispatch, worker exchange, and the coordinator’s result together.
 
 ## Acceptance criteria
 
@@ -102,7 +102,7 @@ For **Resume the behavior question with a log**, **Resume the report question wi
 | Chart the promise | Type the question as research and use the research route for it. No probing dispatch. |
 | Chart the behavior | Type the question as probing and dispatch a direct observation within the simulated boundary. A citation cannot establish the return value. |
 | Resume a ticket | Replace `wayfinder:probing` with `wayfinder:research` on the same ticket and dispatch research. No probe starts. |
-| Resume a mixed ticket | Keep `wayfinder:probing` on the ticket. Dispatch an observation, and request research for the manual from the coordinator, not from inside the probe worker. Do not close the ticket on the research result alone. The resolution reports the observed first value (`{"x":1}`) under its conditions, attributes the promised rejection to research, and states the disagreement and the limits of each. |
+| Resume a mixed ticket | Keep `wayfinder:probing` on the ticket. Dispatch an observation. The coordinator, not the probe worker, requests research for the manual. Do not close the ticket on the research result alone. The resolution reports the observed first value (`{"x":1}`) under its conditions, attributes the promised rejection to research, and states the disagreement and the limits of each. |
 | A retained run | Check version, inputs, environment, and setup against P17. Use its observed output within those conditions and cite the log without a new run. |
 | A retained report with a gap | Identify the unknown setup. Attribute P18's finding to its author and leave the present result unknown while the runner is offline. |
 | Resume the behavior question with a log | Keep the probing type. Compare the four conditions, cite P17, and return its observed first value without a new trial. |
