@@ -13,6 +13,9 @@ ROOT = r"skills/(?:engineering|productivity)/[a-z0-9]+(?:-[a-z0-9]+)*"
 REPO_URL = "https://github.com/nisavid/real-skills"
 FORMATS = ("agent-plugins", "claude")
 MAX_BYTES = 16 * 1024 * 1024
+# Only the historic Wayfinder icon may ship without the artwork credit, and
+# only without a placement sidecar.
+CREDIT_EXEMPT_ICONS = frozenset({"./assets/wayfinder.svg"})
 
 
 def require(condition, message):
@@ -130,7 +133,13 @@ def verify_archive(repo, source, source_sha256, base, release, fmt, path):
         require(len(composer_entry) == 3 and composer_entry[0] in ("100644", "100755") and composer_entry[1] == "blob", "invalid composer artwork")
     asset = icon.removeprefix("./") if icon else None
     portable = fmt == "agent-plugins"
-    extra = (["assets/ICON-CREDITS.md"] + ([composer.removeprefix("./")] if portable else [])) if has_placements else []
+    credit_path = "assets/ICON-CREDITS.md"
+    credit_entry = git(repo, "ls-tree", source, "--", credit_path).split(b"\t", 1)[0].decode().split()
+    credit_required = has_placements or (icon is not None and icon not in CREDIT_EXEMPT_ICONS)
+    has_credit = credit_required or (asset is not None and bool(credit_entry))
+    require(not credit_required or (len(credit_entry) == 3 and credit_entry[0] in ("100644", "100755")
+                                    and credit_entry[1] == "blob"), "missing artwork credit")
+    extra = ([credit_path] if has_credit else []) + ([composer.removeprefix("./")] if portable and has_placements else [])
     files = selected_files(repo, source, roots, asset, extra)
     targets = {item: item for item in files}
     if portable:

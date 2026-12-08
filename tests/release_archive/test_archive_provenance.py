@@ -266,28 +266,75 @@ def test_portable_support_file_bytes_are_verified(candidate, completed, tmp_path
     assert "archive member differs from Git projection" in result.stderr
 
 
-def test_verifier_accepts_distinct_icon_candidate_and_rejects_symlink_sidecar(tmp_path):
-    import gzip
-    import importlib.util
-    import os
+RELEASE_ARGS = ("1.3.2", "1.3.4+from.1.3.2")
+WINDFLOWER = "./assets/windflower-nocturne.svg"
 
+
+def clone_repo(tmp_path):
     repo = tmp_path / "repo"
     subprocess.run(["git", "clone", "--shared", str(REPO), str(repo)], check=True, capture_output=True)
-    rev = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
-    raw = gzip.compress(subprocess.check_output(["git", "-C", str(repo), "-c", "tar.umask=0022", "archive", "--format=tar", f"--prefix=real-skills-{rev}/", rev]), mtime=0)
-    digest = hashlib.sha256(raw).hexdigest()
-    spec = importlib.util.spec_from_file_location("icon_builder", REPO / "scripts/build-release-archives.py")
+    return repo
+
+
+def write_tree(repo):
+    return subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
+
+
+def source_tarball(repo, revision):
+    """Return the gzip source tarball of revision and its SHA-256."""
+    import gzip
+
+    raw = gzip.compress(subprocess.check_output(
+        ["git", "-C", str(repo), "-c", "tar.umask=0022", "archive", "--format=tar",
+         f"--prefix=real-skills-{revision}/", revision]), mtime=0)
+    return raw, hashlib.sha256(raw).hexdigest()
+
+
+def load_builder(name):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(name, REPO / "scripts/build-release-archives.py")
     builder = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(builder)
+    return builder
+
+
+def point_icons(repo, icon):
+    """Point the Claude icon and both native icon references at icon, and stage both manifests."""
+    claude_path = repo / ".claude-plugin/plugin.json"
+    claude = json.loads(claude_path.read_text())
+    claude["icon"] = icon
+    claude_path.write_text(json.dumps(claude))
+    native_path = repo / ".codex-plugin/plugin.json"
+    native = json.loads(native_path.read_text())
+    native["interface"]["logo"] = native["interface"]["composerIcon"] = icon
+    native_path.write_text(json.dumps(native))
+    subprocess.run(["git", "-C", str(repo), "add", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"],
+                   check=True)
+
+
+def write_archives(tmp_path, archives):
+    paths = {}
+    for fmt in ("agent-plugins", "claude"):
+        name = f"real-skills-leashed-1.3.4+from.1.3.2-{fmt}.zip"
+        paths[fmt] = tmp_path / name
+        paths[fmt].write_bytes(archives[name])
+    return paths
+
+
+def test_verifier_accepts_distinct_icon_candidate_and_rejects_symlink_sidecar(tmp_path):
+    import os
+
+    repo = clone_repo(tmp_path)
+    rev = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
+    raw, digest = source_tarball(repo, rev)
+    builder = load_builder("icon_builder")
     sys.path.insert(0, str(REPO / "scripts"))
     try:
         from verify_release_archive import verify_archive
-        archives, _ = builder.build(raw, digest, rev, "1.3.2", "1.3.4+from.1.3.2")
-        for fmt in ("agent-plugins", "claude"):
-            name = f"real-skills-leashed-1.3.4+from.1.3.2-{fmt}.zip"
-            archive = tmp_path / name
-            archive.write_bytes(archives[name])
-            verify_archive(str(repo), rev, digest, "1.3.2", "1.3.4+from.1.3.2", fmt, archive)
+        archives, _ = builder.build(raw, digest, rev, *RELEASE_ARGS)
+        for fmt, archive in write_archives(tmp_path, archives).items():
+            verify_archive(str(repo), rev, digest, *RELEASE_ARGS, fmt, archive)
         composer_path = repo / "assets/windflower-wake.svg"
         for kind in ("missing", "symlink"):
             subprocess.run(["git", "-C", str(repo), "rm", "assets/windflower-wake.svg"], check=True, capture_output=True)
@@ -296,7 +343,7 @@ def test_verifier_accepts_distinct_icon_candidate_and_rejects_symlink_sidecar(tm
                 subprocess.run(["git", "-C", str(repo), "add", "assets/windflower-wake.svg"], check=True)
             tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
             with pytest.raises(ValueError, match="invalid composer artwork"):
-                verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "claude", archive)
+                verify_archive(str(repo), tree, digest, *RELEASE_ARGS, "claude", archive)
             subprocess.run(["git", "-C", str(repo), "reset", "--hard", rev], check=True, capture_output=True)
         sidecar = repo / "assets/icon-placements.json"
         sidecar.unlink()
@@ -309,24 +356,107 @@ def test_verifier_accepts_distinct_icon_candidate_and_rejects_symlink_sidecar(tm
         subprocess.run(["git", "-C", str(repo), "add", "assets/icon-placements.json", ".codex-plugin/plugin.json"], check=True)
         tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
         with pytest.raises(ValueError, match="invalid icon placements"):
-            verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "agent-plugins", archive)
+            verify_archive(str(repo), tree, digest, *RELEASE_ARGS, "agent-plugins", archive)
         subprocess.run(["git", "-C", str(repo), "reset", "--hard", rev], check=True, capture_output=True)
         sidecar.unlink()
         os.symlink('{"composerIcon":"./assets/windflower-wake.svg"}', sidecar)
         subprocess.run(["git", "-C", str(repo), "add", "assets/icon-placements.json"], check=True)
         tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
         with pytest.raises(ValueError, match="invalid icon placements"):
-            verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "agent-plugins", archive)
+            verify_archive(str(repo), tree, digest, *RELEASE_ARGS, "agent-plugins", archive)
         subprocess.run(["git", "-C", str(repo), "reset", "--hard", rev], check=True, capture_output=True)
         sidecar.write_text('{"composerIcon":"./assets/windflower-nocturne.svg"}')
         subprocess.run(["git", "-C", str(repo), "add", "assets/icon-placements.json"], check=True)
         tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
         with pytest.raises(ValueError, match="source icon references disagree"):
-            verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "agent-plugins", archive)
+            verify_archive(str(repo), tree, digest, *RELEASE_ARGS, "agent-plugins", archive)
         subprocess.run(["git", "-C", str(repo), "reset", "--hard", rev], check=True, capture_output=True)
         subprocess.run(["git", "-C", str(repo), "rm", "assets/ICON-CREDITS.md"], check=True, capture_output=True)
         tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
-        with pytest.raises(ValueError, match="missing license or icon"):
-            verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "agent-plugins", archive)
+        with pytest.raises(ValueError, match="missing artwork credit"):
+            verify_archive(str(repo), tree, digest, *RELEASE_ARGS, "agent-plugins", archive)
+    finally:
+        sys.path.pop(0)
+
+
+def test_verifier_requires_credit_without_placement_sidecar(tmp_path):
+    repo = clone_repo(tmp_path)
+    subprocess.run(["git", "-C", str(repo), "rm", "assets/icon-placements.json"], check=True, capture_output=True)
+    point_icons(repo, WINDFLOWER)
+    tree = write_tree(repo)
+    raw, digest = source_tarball(repo, tree)
+    builder = load_builder("credit_builder")
+    credit = subprocess.check_output(["git", "-C", str(repo), "cat-file", "blob", f"{tree}:assets/ICON-CREDITS.md"])
+    sys.path.insert(0, str(REPO / "scripts"))
+    try:
+        from verify_release_archive import verify_archive
+        archives, _ = builder.build(raw, digest, tree, *RELEASE_ARGS)
+        for fmt, archive in write_archives(tmp_path, archives).items():
+            with ZipFile(archive) as built:
+                assert built.read("assets/ICON-CREDITS.md") == credit
+                mapping = json.loads(built.read("RELEASE.json"))["source_mapping"]
+                assert {"source": "assets/ICON-CREDITS.md", "archive": "assets/ICON-CREDITS.md",
+                        "sha256": hashlib.sha256(credit).hexdigest(), "mode": "0o644"} in mapping
+            verify_archive(str(repo), tree, digest, *RELEASE_ARGS, fmt, archive)
+            for change, message in (("missing", "missing or unexpected archive members"),
+                                    ("unmapped", "archive member differs from Git projection")):
+                mutated = tmp_path / f"{change}-{archive.name}"
+                with ZipFile(archive) as built, ZipFile(mutated, "w") as output:
+                    for item in built.infolist():
+                        data = built.read(item)
+                        if item.filename == "assets/ICON-CREDITS.md" and change == "missing":
+                            continue
+                        if item.filename == "RELEASE.json" and change == "unmapped":
+                            release = json.loads(data)
+                            release["source_mapping"] = [row for row in release["source_mapping"]
+                                                         if row["source"] != "assets/ICON-CREDITS.md"]
+                            data = json.dumps(release).encode()
+                        output.writestr(item, data)
+                with pytest.raises(ValueError, match=message):
+                    verify_archive(str(repo), tree, digest, *RELEASE_ARGS, fmt, mutated)
+    finally:
+        sys.path.pop(0)
+
+
+def test_non_wayfinder_icon_without_credit_is_rejected(tmp_path):
+    repo = clone_repo(tmp_path)
+    subprocess.run(["git", "-C", str(repo), "rm", "assets/icon-placements.json", "assets/ICON-CREDITS.md"],
+                   check=True, capture_output=True)
+    point_icons(repo, WINDFLOWER)
+    tree = write_tree(repo)
+    raw, digest = source_tarball(repo, tree)
+    builder = load_builder("creditless_builder")
+    with pytest.raises(ValueError, match="missing artwork credit"):
+        builder.build(raw, digest, tree, *RELEASE_ARGS)
+    # Build the credit-less ZIPs a builder without the requirement would produce.
+    builder.CREDIT_EXEMPT_ICONS = builder.CREDIT_EXEMPT_ICONS | {WINDFLOWER}
+    archives, _ = builder.build(raw, digest, tree, *RELEASE_ARGS)
+    sys.path.insert(0, str(REPO / "scripts"))
+    try:
+        from verify_release_archive import verify_archive
+        for fmt, archive in write_archives(tmp_path, archives).items():
+            with ZipFile(archive) as built:
+                assert "assets/ICON-CREDITS.md" not in built.namelist()
+            with pytest.raises(ValueError, match="missing artwork credit"):
+                verify_archive(str(repo), tree, digest, *RELEASE_ARGS, fmt, archive)
+    finally:
+        sys.path.pop(0)
+
+
+def test_wayfinder_icon_without_credit_verifies(tmp_path):
+    repo = clone_repo(tmp_path)
+    subprocess.run(["git", "-C", str(repo), "rm", "assets/icon-placements.json", "assets/ICON-CREDITS.md"],
+                   check=True, capture_output=True)
+    point_icons(repo, "./assets/wayfinder.svg")
+    tree = write_tree(repo)
+    raw, digest = source_tarball(repo, tree)
+    archives, _ = load_builder("wayfinder_builder").build(raw, digest, tree, *RELEASE_ARGS)
+    sys.path.insert(0, str(REPO / "scripts"))
+    try:
+        from verify_release_archive import verify_archive
+        for fmt, archive in write_archives(tmp_path, archives).items():
+            with ZipFile(archive) as built:
+                assert "assets/ICON-CREDITS.md" not in built.namelist()
+            verify_archive(str(repo), tree, digest, *RELEASE_ARGS, fmt, archive)
     finally:
         sys.path.pop(0)
