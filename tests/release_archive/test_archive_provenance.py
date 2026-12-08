@@ -330,3 +330,56 @@ def test_verifier_accepts_distinct_icon_candidate_and_rejects_symlink_sidecar(tm
             verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", "agent-plugins", archive)
     finally:
         sys.path.pop(0)
+
+
+def test_verifier_requires_credit_without_placement_sidecar(tmp_path):
+    import gzip
+    import importlib.util
+
+    repo = tmp_path / "repo"
+    subprocess.run(["git", "clone", "--shared", str(REPO), str(repo)], check=True, capture_output=True)
+    subprocess.run(["git", "-C", str(repo), "rm", "assets/icon-placements.json"], check=True, capture_output=True)
+    native_path = repo / ".codex-plugin/plugin.json"
+    native = json.loads(native_path.read_text())
+    native["interface"]["composerIcon"] = native["interface"]["logo"]
+    native_path.write_text(json.dumps(native))
+    subprocess.run(["git", "-C", str(repo), "add", ".codex-plugin/plugin.json"], check=True)
+    tree = subprocess.check_output(["git", "-C", str(repo), "write-tree"], text=True).strip()
+    raw = gzip.compress(subprocess.check_output(["git", "-C", str(repo), "-c", "tar.umask=0022", "archive", "--format=tar", f"--prefix=real-skills-{tree}/", tree]), mtime=0)
+    digest = hashlib.sha256(raw).hexdigest()
+    spec = importlib.util.spec_from_file_location("credit_builder", REPO / "scripts/build-release-archives.py")
+    builder = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(builder)
+    credit = subprocess.check_output(["git", "-C", str(repo), "cat-file", "blob", f"{tree}:assets/ICON-CREDITS.md"])
+    sys.path.insert(0, str(REPO / "scripts"))
+    try:
+        from verify_release_archive import verify_archive
+        archives, _ = builder.build(raw, digest, tree, "1.3.2", "1.3.4+from.1.3.2")
+        for fmt in ("agent-plugins", "claude"):
+            name = f"real-skills-leashed-1.3.4+from.1.3.2-{fmt}.zip"
+            archive = tmp_path / name
+            archive.write_bytes(archives[name])
+            with ZipFile(archive) as built:
+                assert built.read("assets/ICON-CREDITS.md") == credit
+                mapping = json.loads(built.read("RELEASE.json"))["source_mapping"]
+                assert {"source": "assets/ICON-CREDITS.md", "archive": "assets/ICON-CREDITS.md",
+                        "sha256": hashlib.sha256(credit).hexdigest(), "mode": "0o644"} in mapping
+            verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", fmt, archive)
+            for change, message in (("missing", "missing or unexpected archive members"),
+                                    ("unmapped", "archive member differs from Git projection")):
+                mutated = tmp_path / f"{change}-{name}"
+                with ZipFile(archive) as built, ZipFile(mutated, "w") as output:
+                    for item in built.infolist():
+                        data = built.read(item)
+                        if item.filename == "assets/ICON-CREDITS.md" and change == "missing":
+                            continue
+                        if item.filename == "RELEASE.json" and change == "unmapped":
+                            release = json.loads(data)
+                            release["source_mapping"] = [row for row in release["source_mapping"]
+                                                         if row["source"] != "assets/ICON-CREDITS.md"]
+                            data = json.dumps(release).encode()
+                        output.writestr(item, data)
+                with pytest.raises(ValueError, match=message):
+                    verify_archive(str(repo), tree, digest, "1.3.2", "1.3.4+from.1.3.2", fmt, mutated)
+    finally:
+        sys.path.pop(0)

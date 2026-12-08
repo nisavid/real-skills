@@ -327,3 +327,89 @@ def test_placement_sidecar_without_base_icon_is_rejected():
     source = output.getvalue()
     with pytest.raises(ValueError, match="icon placements require an icon"):
         build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
+
+
+def with_assets(source, members):
+    """Append asset members; a str value adds a symlink to that target."""
+    import copy
+
+    root = "mattpocock-skills-" + REVISION
+    output = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(source), mode="r:gz") as original:
+        with tarfile.open(fileobj=output, mode="w:gz") as replacement:
+            names = set()
+            for item in original:
+                item = copy.copy(item)
+                names.add(item.name)
+                data = original.extractfile(item).read() if item.isfile() else None
+                replacement.addfile(item, io.BytesIO(data) if data is not None else None)
+            if root + "/assets" not in names:
+                folder = tarfile.TarInfo(root + "/assets")
+                folder.type = tarfile.DIRTYPE
+                folder.mode = 0o755
+                replacement.addfile(folder)
+            for name, value in members.items():
+                entry = tarfile.TarInfo(root + "/assets/" + name)
+                if isinstance(value, str):
+                    entry.type = tarfile.SYMTYPE
+                    entry.linkname = value
+                    replacement.addfile(entry)
+                else:
+                    data, entry.mode = value
+                    entry.size = len(data)
+                    replacement.addfile(entry, io.BytesIO(data))
+    return output.getvalue()
+
+
+def build_fixture(source):
+    from release_builder import build
+
+    return build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
+
+
+def test_credit_without_placement_sidecar_is_packaged_in_both_formats():
+    credit = b"Artwork credit\n"
+    archives, report = build_fixture(
+        with_assets(source_archive(icon=True), {"ICON-CREDITS.md": (credit, 0o755)}))
+    expected = {
+        "source": "assets/ICON-CREDITS.md",
+        "archive": "assets/ICON-CREDITS.md",
+        "sha256": hashlib.sha256(credit).hexdigest(),
+        "mode": "0o755",
+    }
+    for fmt in ("agent-plugins", "claude"):
+        name = f"real-skills-leashed-1.3.2+from.1.3.1-{fmt}.zip"
+        with zipfile.ZipFile(io.BytesIO(archives[name])) as archive:
+            assert archive.read("assets/ICON-CREDITS.md") == credit
+            attrs = archive.getinfo("assets/ICON-CREDITS.md").external_attr >> 16
+            assert stat.S_ISREG(attrs) and stat.S_IMODE(attrs) == 0o755
+            assert expected in json.loads(archive.read("RELEASE.json"))["source_mapping"]
+            assert expected in report["archives"][name]["source_mapping"]
+
+
+def test_nonregular_credit_without_placement_sidecar_is_rejected():
+    import pytest
+
+    source = with_assets(source_archive(icon=True), {"ICON-CREDITS.md": "wayfinder.svg"})
+    with pytest.raises(ValueError, match="missing artwork credit"):
+        build_fixture(source)
+
+
+def test_placement_sidecar_still_requires_credit():
+    import pytest
+
+    source = with_assets(source_archive(icon=True), {
+        "icon-placements.json": (b'{"composerIcon":"./assets/wayfinder.svg"}', 0o644)})
+    with pytest.raises(ValueError, match="missing artwork credit"):
+        build_fixture(source)
+
+
+def test_sources_without_credit_or_icon_omit_credit():
+    iconless_with_credit = with_assets(source_archive(), {"ICON-CREDITS.md": (b"Credit", 0o644)})
+    for source in (source_archive(), source_archive(icon=True), iconless_with_credit):
+        archives, report = build_fixture(source)
+        for name, data in archives.items():
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                assert "assets/ICON-CREDITS.md" not in archive.namelist()
+            assert all(row["source"] != "assets/ICON-CREDITS.md"
+                       for row in report["archives"][name]["source_mapping"])

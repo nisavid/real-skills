@@ -336,6 +336,10 @@ def build(raw, expected_sha256, revision, base, release):
             placements = unique_json(source["assets/icon-placements.json"][0])
             require(isinstance(placements, dict) and set(placements) == {"composerIcon"}, "invalid icon placements")
             composer = placements["composerIcon"]
+        # The credit travels with distributed artwork whenever the source has one;
+        # a placement sidecar additionally makes it mandatory.
+        has_credit = "assets/icon-placements.json" in types or "assets/ICON-CREDITS.md" in types
+        if has_credit:
             require(types.get("assets/ICON-CREDITS.md") in (tarfile.REGTYPE, tarfile.AREGTYPE) and "assets/ICON-CREDITS.md" in source, "missing artwork credit")
         require(native["interface"].get("logo") == icon_path
                 and native["interface"].get("composerIcon") == composer
@@ -391,14 +395,13 @@ def build(raw, expected_sha256, revision, base, release):
             require(asset not in files, "destination collision")
             files[asset] = source[asset]
             mapping[asset] = asset
-            if "assets/icon-placements.json" in types:
-                extra = ["assets/ICON-CREDITS.md"]
-                if format_name == "agent-plugins" and composer[2:] != asset:
-                    extra.append(composer[2:])
-                for path in extra:
-                    require(path not in files, "destination collision")
-                    files[path] = source[path]
-                    mapping[path] = path
+            extra = ["assets/ICON-CREDITS.md"] if has_credit else []
+            if format_name == "agent-plugins" and composer[2:] != asset:
+                extra.append(composer[2:])
+            for path in extra:
+                require(path not in files, "destination collision")
+                files[path] = source[path]
+                mapping[path] = path
         files[manifest_path] = (json_bytes(manifest), 0o644)
         provenance = {
             "source_revision": revision,
