@@ -51,7 +51,8 @@ def source_archive(source_version="1.3.2+from.1.3.1", native_version=None, icon=
     if native_version is not None:
         native["version"] = native_version
     if icon:
-        manifest["icon"] = "./assets/wayfinder.svg"
+        # True selects the historic Wayfinder icon; a string selects that icon path.
+        manifest["icon"] = icon if isinstance(icon, str) else "./assets/wayfinder.svg"
         native["interface"].update({"logo": manifest["icon"], "composerIcon": manifest["icon"]})
     files = {
         ".claude-plugin/plugin.json": (json.dumps(manifest).encode(), 0o644),
@@ -66,7 +67,7 @@ def source_archive(source_version="1.3.2+from.1.3.1", native_version=None, icon=
         "skills/productivity/beta/assets/data.bin": (BETA_DATA, 0o644),
     }
     if icon:
-        files["assets/wayfinder.svg"] = (b'<svg xmlns="http://www.w3.org/2000/svg"/>', 0o644)
+        files[manifest["icon"][2:]] = (b'<svg xmlns="http://www.w3.org/2000/svg"/>', 0o644)
     if root is None:
         root = "mattpocock-skills-" + REVISION
     directories = {root}
@@ -361,16 +362,19 @@ def with_assets(source, members):
     return output.getvalue()
 
 
-def build_fixture(source):
+def build_source(source):
     from release_builder import build
 
     return build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
 
 
+WINDFLOWER = "./assets/windflower-nocturne.svg"
+
+
 def test_credit_without_placement_sidecar_is_packaged_in_both_formats():
     credit = b"Artwork credit\n"
-    archives, report = build_fixture(
-        with_assets(source_archive(icon=True), {"ICON-CREDITS.md": (credit, 0o755)}))
+    archives, report = build_source(
+        with_assets(source_archive(icon=WINDFLOWER), {"ICON-CREDITS.md": (credit, 0o755)}))
     expected = {
         "source": "assets/ICON-CREDITS.md",
         "archive": "assets/ICON-CREDITS.md",
@@ -387,12 +391,28 @@ def test_credit_without_placement_sidecar_is_packaged_in_both_formats():
             assert expected in report["archives"][name]["source_mapping"]
 
 
+def test_wayfinder_credit_is_packaged_when_present():
+    credit = b"Artwork credit\n"
+    archives, _report = build_source(
+        with_assets(source_archive(icon=True), {"ICON-CREDITS.md": (credit, 0o644)}))
+    for data in archives.values():
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            assert archive.read("assets/ICON-CREDITS.md") == credit
+
+
+def test_non_wayfinder_icon_without_credit_is_rejected():
+    import pytest
+
+    with pytest.raises(ValueError, match="missing artwork credit"):
+        build_source(source_archive(icon=WINDFLOWER))
+
+
 def test_nonregular_credit_without_placement_sidecar_is_rejected():
     import pytest
 
     source = with_assets(source_archive(icon=True), {"ICON-CREDITS.md": "wayfinder.svg"})
     with pytest.raises(ValueError, match="missing artwork credit"):
-        build_fixture(source)
+        build_source(source)
 
 
 def test_placement_sidecar_still_requires_credit():
@@ -401,13 +421,13 @@ def test_placement_sidecar_still_requires_credit():
     source = with_assets(source_archive(icon=True), {
         "icon-placements.json": (b'{"composerIcon":"./assets/wayfinder.svg"}', 0o644)})
     with pytest.raises(ValueError, match="missing artwork credit"):
-        build_fixture(source)
+        build_source(source)
 
 
 def test_sources_without_credit_or_icon_omit_credit():
     iconless_with_credit = with_assets(source_archive(), {"ICON-CREDITS.md": (b"Credit", 0o644)})
     for source in (source_archive(), source_archive(icon=True), iconless_with_credit):
-        archives, report = build_fixture(source)
+        archives, report = build_source(source)
         for name, data in archives.items():
             with zipfile.ZipFile(io.BytesIO(data)) as archive:
                 assert "assets/ICON-CREDITS.md" not in archive.namelist()
