@@ -14,6 +14,13 @@ import zipfile
 import yaml
 
 
+# The artwork credit travels with every declared icon. The historic Wayfinder
+# icon predates the credit file, so it alone may ship without one, and only
+# when no placement sidecar is present. Any other icon fails closed.
+CREDIT = "assets/ICON-CREDITS.md"
+CREDIT_EXEMPT_ICONS = frozenset({"./assets/wayfinder.svg"})
+
+
 def require(condition, message):
     if not condition:
         raise ValueError(message)
@@ -555,6 +562,7 @@ def _build(raw, expected_sha256, revision, base, release, *, snapshot=None):
             "missing or non-object native interface")
     icon_path = claude.get("icon")
     if "icon" not in claude:
+        require("assets/icon-placements.json" not in types, "icon placements require an icon")
         require("logo" not in native["interface"] and "composerIcon" not in native["interface"],
                 "native icon references disagree")
     else:
@@ -565,9 +573,23 @@ def _build(raw, expected_sha256, revision, base, release, *, snapshot=None):
         require(types.get("assets") == tarfile.DIRTYPE, "invalid icon directory")
         require(types.get(asset) in (tarfile.REGTYPE, tarfile.AREGTYPE) and asset in source,
                 "missing or nonregular icon")
+        composer = icon_path
+        if "assets/icon-placements.json" in types:
+            require(types.get("assets/icon-placements.json") in (tarfile.REGTYPE, tarfile.AREGTYPE) and "assets/icon-placements.json" in source, "invalid icon placements")
+            placements = unique_json(source["assets/icon-placements.json"][0])
+            require(isinstance(placements, dict) and set(placements) == {"composerIcon"}, "invalid icon placements")
+            composer = placements["composerIcon"]
         require(native["interface"].get("logo") == icon_path
-                and native["interface"].get("composerIcon") == icon_path,
+                and native["interface"].get("composerIcon") == composer
+                and isinstance(composer, str)
+                and re.fullmatch(r"\./assets/[a-zA-Z0-9_-]+\.(?:svg|png|jpg|jpeg|webp)", composer)
+                and composer[2:] in source and types.get(composer[2:]) in (tarfile.REGTYPE, tarfile.AREGTYPE),
                 "native icon references disagree")
+        credit_required = "assets/icon-placements.json" in types or icon_path not in CREDIT_EXEMPT_ICONS
+        has_credit = credit_required or CREDIT in types
+        if has_credit:
+            require(types.get(CREDIT) in (tarfile.REGTYPE, tarfile.AREGTYPE) and CREDIT in source,
+                    "missing artwork credit")
     portable = {k: copy.deepcopy(v) for k, v in claude.items() if k not in ("skills", "icon")}
     portable["$schema"] = "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json"
     portable["extensions"] = {"com.openai": {"interface": copy.deepcopy(native["interface"])}}
@@ -624,6 +646,14 @@ def _build(raw, expected_sha256, revision, base, release, *, snapshot=None):
             require(asset not in files, "destination collision")
             files[asset] = source[asset]
             mapping[asset] = asset
+            extra = [CREDIT] if has_credit else []
+            if ("assets/icon-placements.json" in types and format_name == "agent-plugins"
+                    and composer[2:] != asset):
+                extra.append(composer[2:])
+            for path in extra:
+                require(path not in files, "destination collision")
+                files[path] = source[path]
+                mapping[path] = path
         files[manifest_path] = (json_bytes(manifest), 0o644)
         provenance = {
             "source_revision": revision,

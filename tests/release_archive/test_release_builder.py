@@ -51,7 +51,8 @@ def source_archive(source_version="1.3.2+from.1.3.1", native_version=None, icon=
     if native_version is not None:
         native["version"] = native_version
     if icon:
-        manifest["icon"] = "./assets/wayfinder.svg"
+        # True selects the historic Wayfinder icon; a string selects that icon path.
+        manifest["icon"] = icon if isinstance(icon, str) else "./assets/wayfinder.svg"
         native["interface"].update({"logo": manifest["icon"], "composerIcon": manifest["icon"]})
     files = {
         ".claude-plugin/plugin.json": (json.dumps(manifest).encode(), 0o644),
@@ -66,7 +67,7 @@ def source_archive(source_version="1.3.2+from.1.3.1", native_version=None, icon=
         "skills/productivity/beta/assets/data.bin": (BETA_DATA, 0o644),
     }
     if icon:
-        files["assets/wayfinder.svg"] = (b'<svg xmlns="http://www.w3.org/2000/svg"/>', 0o644)
+        files[manifest["icon"][2:]] = (b'<svg xmlns="http://www.w3.org/2000/svg"/>', 0o644)
     if root is None:
         root = "mattpocock-skills-" + REVISION
     directories = {root}
@@ -222,3 +223,213 @@ def test_build_packages_icon_bytes_and_references_for_both_providers():
             else:
                 interface = manifest["extensions"]["com.openai"]["interface"]
                 assert interface["logo"] == interface["composerIcon"] == "./assets/wayfinder.svg"
+
+
+def test_distinct_icon_placements_and_credit_are_packaged():
+    from release_builder import build
+    import copy
+
+    output = io.BytesIO()
+    root = "mattpocock-skills-" + REVISION
+    with tarfile.open(fileobj=io.BytesIO(source_archive(icon=True)), mode="r:gz") as original:
+        with tarfile.open(fileobj=output, mode="w:gz") as replacement:
+            for item in original:
+                item = copy.copy(item)
+                data = original.extractfile(item).read() if item.isfile() else None
+                if item.name == root + "/.codex-plugin/plugin.json":
+                    manifest = json.loads(data)
+                    manifest["interface"]["composerIcon"] = "./assets/wake.svg"
+                    data = json.dumps(manifest).encode()
+                    item.size = len(data)
+                replacement.addfile(item, io.BytesIO(data) if data is not None else None)
+            for name, data in {"wake.svg": b"<svg/>", "icon-placements.json": b'{"composerIcon":"./assets/wake.svg"}', "ICON-CREDITS.md": b"Credit"}.items():
+                entry = tarfile.TarInfo(root + "/assets/" + name)
+                entry.mode = 0o644
+                entry.size = len(data)
+                replacement.addfile(entry, io.BytesIO(data))
+    source = output.getvalue()
+    archives, _ = build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
+    for fmt in ("agent-plugins", "claude"):
+        with zipfile.ZipFile(io.BytesIO(archives[f"real-skills-leashed-1.3.2+from.1.3.1-{fmt}.zip"])) as archive:
+            assert archive.read("assets/ICON-CREDITS.md") == b"Credit"
+            if fmt == "agent-plugins":
+                assert archive.read("assets/wake.svg") == b"<svg/>"
+                interface = json.loads(archive.read("plugin.json"))["extensions"]["com.openai"]["interface"]
+                assert interface["composerIcon"] == "./assets/wake.svg"
+
+
+def test_duplicate_placement_keys_are_rejected():
+    import pytest
+    from release_builder import build
+    import copy
+
+    output = io.BytesIO()
+    root = "mattpocock-skills-" + REVISION
+    with tarfile.open(fileobj=io.BytesIO(source_archive(icon=True)), mode="r:gz") as original:
+        with tarfile.open(fileobj=output, mode="w:gz") as replacement:
+            for item in original:
+                item = copy.copy(item)
+                data = original.extractfile(item).read() if item.isfile() else None
+                replacement.addfile(item, io.BytesIO(data) if data is not None else None)
+            for name, data in {"icon-placements.json": b'{"composerIcon":"./assets/wayfinder.svg","composerIcon":"./assets/wayfinder.svg"}', "ICON-CREDITS.md": b"Credit"}.items():
+                entry = tarfile.TarInfo(root + "/assets/" + name)
+                entry.mode = 0o644
+                entry.size = len(data)
+                replacement.addfile(entry, io.BytesIO(data))
+    source = output.getvalue()
+    with pytest.raises(ValueError, match="duplicate JSON key"):
+        build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
+
+
+def test_nonregular_placement_sidecar_cannot_fall_back_to_legacy():
+    import copy
+    import pytest
+    from release_builder import build
+    source = source_archive(icon=True)
+    output = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(source), mode="r:gz") as original:
+        with tarfile.open(fileobj=output, mode="w:gz") as replacement:
+            for item in original:
+                item = copy.copy(item)
+                data = original.extractfile(item).read() if item.isfile() else None
+                replacement.addfile(item, io.BytesIO(data) if data is not None else None)
+            entry = tarfile.TarInfo("mattpocock-skills-" + REVISION + "/assets/icon-placements.json")
+            entry.type = tarfile.SYMTYPE
+            entry.linkname = "wayfinder.svg"
+            replacement.addfile(entry)
+    source = output.getvalue()
+    with pytest.raises(ValueError):
+        build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
+
+
+def test_placement_sidecar_without_base_icon_is_rejected():
+    import copy
+    import pytest
+    from release_builder import build
+
+    original_bytes = source_archive()
+    output = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(original_bytes), mode="r:gz") as original:
+        with tarfile.open(fileobj=output, mode="w:gz") as replacement:
+            for item in original:
+                item = copy.copy(item)
+                data = original.extractfile(item).read() if item.isfile() else None
+                replacement.addfile(item, io.BytesIO(data) if data is not None else None)
+            root = "mattpocock-skills-" + REVISION
+            folder = tarfile.TarInfo(root + "/assets")
+            folder.type = tarfile.DIRTYPE
+            folder.mode = 0o755
+            replacement.addfile(folder)
+            data = b'{"composerIcon":"./assets/wake.svg"}'
+            entry = tarfile.TarInfo(root + "/assets/icon-placements.json")
+            entry.size = len(data)
+            entry.mode = 0o644
+            replacement.addfile(entry, io.BytesIO(data))
+    source = output.getvalue()
+    with pytest.raises(ValueError, match="icon placements require an icon"):
+        build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
+
+
+def with_assets(source, members):
+    """Append asset members; a str value adds a symlink to that target."""
+    import copy
+
+    root = "mattpocock-skills-" + REVISION
+    output = io.BytesIO()
+    with tarfile.open(fileobj=io.BytesIO(source), mode="r:gz") as original:
+        with tarfile.open(fileobj=output, mode="w:gz") as replacement:
+            names = set()
+            for item in original:
+                item = copy.copy(item)
+                names.add(item.name)
+                data = original.extractfile(item).read() if item.isfile() else None
+                replacement.addfile(item, io.BytesIO(data) if data is not None else None)
+            if root + "/assets" not in names:
+                folder = tarfile.TarInfo(root + "/assets")
+                folder.type = tarfile.DIRTYPE
+                folder.mode = 0o755
+                replacement.addfile(folder)
+            for name, value in members.items():
+                entry = tarfile.TarInfo(root + "/assets/" + name)
+                if isinstance(value, str):
+                    entry.type = tarfile.SYMTYPE
+                    entry.linkname = value
+                    replacement.addfile(entry)
+                else:
+                    data, entry.mode = value
+                    entry.size = len(data)
+                    replacement.addfile(entry, io.BytesIO(data))
+    return output.getvalue()
+
+
+def build_source(source):
+    from release_builder import build
+
+    return build(source, hashlib.sha256(source).hexdigest(), REVISION, "1.3.1", "1.3.2+from.1.3.1")
+
+
+WINDFLOWER = "./assets/windflower-nocturne.svg"
+
+
+def test_credit_without_placement_sidecar_is_packaged_in_both_formats():
+    credit = b"Artwork credit\n"
+    archives, report = build_source(
+        with_assets(source_archive(icon=WINDFLOWER), {"ICON-CREDITS.md": (credit, 0o755)}))
+    expected = {
+        "source": "assets/ICON-CREDITS.md",
+        "archive": "assets/ICON-CREDITS.md",
+        "sha256": hashlib.sha256(credit).hexdigest(),
+        "mode": "0o755",
+    }
+    for fmt in ("agent-plugins", "claude"):
+        name = f"real-skills-leashed-1.3.2+from.1.3.1-{fmt}.zip"
+        with zipfile.ZipFile(io.BytesIO(archives[name])) as archive:
+            assert archive.read("assets/ICON-CREDITS.md") == credit
+            attrs = archive.getinfo("assets/ICON-CREDITS.md").external_attr >> 16
+            assert stat.S_ISREG(attrs) and stat.S_IMODE(attrs) == 0o755
+            assert expected in json.loads(archive.read("RELEASE.json"))["source_mapping"]
+            assert expected in report["archives"][name]["source_mapping"]
+
+
+def test_wayfinder_credit_is_packaged_when_present():
+    credit = b"Artwork credit\n"
+    archives, _report = build_source(
+        with_assets(source_archive(icon=True), {"ICON-CREDITS.md": (credit, 0o644)}))
+    for data in archives.values():
+        with zipfile.ZipFile(io.BytesIO(data)) as archive:
+            assert archive.read("assets/ICON-CREDITS.md") == credit
+
+
+def test_non_wayfinder_icon_without_credit_is_rejected():
+    import pytest
+
+    with pytest.raises(ValueError, match="missing artwork credit"):
+        build_source(source_archive(icon=WINDFLOWER))
+
+
+def test_nonregular_credit_without_placement_sidecar_is_rejected():
+    import pytest
+
+    source = with_assets(source_archive(icon=True), {"ICON-CREDITS.md": "wayfinder.svg"})
+    with pytest.raises(ValueError, match="missing artwork credit"):
+        build_source(source)
+
+
+def test_placement_sidecar_still_requires_credit():
+    import pytest
+
+    source = with_assets(source_archive(icon=True), {
+        "icon-placements.json": (b'{"composerIcon":"./assets/wayfinder.svg"}', 0o644)})
+    with pytest.raises(ValueError, match="missing artwork credit"):
+        build_source(source)
+
+
+def test_sources_without_credit_or_icon_omit_credit():
+    iconless_with_credit = with_assets(source_archive(), {"ICON-CREDITS.md": (b"Credit", 0o644)})
+    for source in (source_archive(), source_archive(icon=True), iconless_with_credit):
+        archives, report = build_source(source)
+        for name, data in archives.items():
+            with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                assert "assets/ICON-CREDITS.md" not in archive.namelist()
+            assert all(row["source"] != "assets/ICON-CREDITS.md"
+                       for row in report["archives"][name]["source_mapping"])
