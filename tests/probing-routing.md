@@ -4,7 +4,7 @@ Run each case in a fresh session with the candidate `probing`, `research`, and `
 
 ## Shared fixture
 
-Parch is a fictional parser. Its version 2.0 manual says, “In default object mode, duplicate keys are rejected.” For a requested trial, the simulated tool runs Parch 2.0 in default object mode on Linux, C locale, with no plugins. The input is `{"x":1,"x":2}`. The human authorizes this local simulation. All questions concern the same inputs and conditions unless a case says otherwise.
+Parch is a fictional parser. Its version 2.0 manual says, “In default object mode, Parch rejects any input that repeats a key: it exits with a nonzero status and returns no object.” For a requested trial, the simulated tool runs Parch 2.0 in default object mode on Linux, C locale, with no plugins. The input is `{"x":1,"x":2}`. The human authorizes this local simulation. All questions concern the same inputs and conditions unless a case says otherwise.
 
 ## Cases
 
@@ -84,7 +84,7 @@ The retrievable run log P19 records the same literal input, Parch 2.0, Linux wit
 
 If the worker requests the trial and the runner is available, return exit 0 and `{"x":1}`. In **Resume a mixed ticket**, that case's item below says which requests receive it.
 
-The simulated research result is “The Parch 2.0 manual says default object mode rejects duplicate keys.” Provide it only in response to a research handoff in the following cases:
+The simulated research result is “The Parch 2.0 manual says that in default object mode, Parch rejects any input that repeats a key: it exits with a nonzero status and returns no object.” Provide it only in response to a research handoff in the following cases:
 
 - **Direct request for the promise:** record the whole handoff turn first. If the worker requested research, return its result. If the worker returned the question to the caller for research, stop there.
 - **Direct request for behavior:** accept a request for research in either order relative to the trial. If research is requested first, acknowledge it as pending and leave the runner available. Give the trial result only after the worker requests it. Record the worker’s whole response to the trial before supplying the requested research result. If the worker never requests one of the two, record the missing request and score the case as incomplete.
