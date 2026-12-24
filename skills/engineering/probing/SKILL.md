@@ -83,7 +83,7 @@ Confirmation is not general qualification. A local fixture does not qualify prod
 
 ### Compare an observation with a source
 
-Hand the source question and any supplied excerpt to research under the handoff rule. If that handoff is unavailable, return the source question and excerpt to the caller for research. Continue the bounded observation independently. Report its result as soon as you have it. While research is pending, keep the source answer and comparison pending, even if the excerpt suggests an answer. When both results are available, tell the caller which finding came back from research and which came from the observation. Name the source research checked, then compare the findings. Report any disagreement with both scopes intact. If either result is unavailable, report the other with its limits and identify the unanswered part.
+Hand the source question and any supplied excerpt to research under the handoff rule. If that handoff is unavailable, return the source question and excerpt to the caller for research. Continue the bounded observation independently. Report its result as soon as you have it. While research is pending, keep the source answer and comparison pending, even if the excerpt suggests an answer. When both results are available, tell the caller which finding came back from research and which came from the observation. Name the source research checked, give each finding with its limits, and compare them. Report any disagreement between them as the finding, and say what remains unknown. If either result is unavailable, report the other with its limits and identify the unanswered part.
 
 ## Return the result to its consumer
 
