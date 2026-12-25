@@ -8,7 +8,11 @@
   "plugins": [
     {
       "name": "real-skills-leashed",
-      "source": "./",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/nisavid/real-skills",
+        "sha": "c63cbf7f7ceb578eb3d55950cf6bb18bad7f680b"
+      },
       "description": "A lightly revised and repackaged fork of Matt Pocock's Skills for Real Engineers.",
       "category": "engineering",
       "keywords": [

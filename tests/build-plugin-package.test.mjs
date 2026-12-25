@@ -222,6 +222,111 @@ test("catalogs must resolve the native repository root and retain the plugin ide
   });
 });
 
+const catalogPaths = [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"];
+const [leashedPin, unleashedPin, otherPin] = ["1", "2", "3"].map((digit) => digit.repeat(40));
+
+function pinnedEntry(name, sha) {
+  return { name, source: { source: "url", url: "https://github.com/nisavid/real-skills", sha } };
+}
+
+function pinnedCatalog(...plugins) {
+  return { name: "real-skills", plugins: plugins.length ? plugins : [pinnedEntry("real-skills-leashed", leashedPin)] };
+}
+
+function putCatalogs(f, claude, codex = claude) {
+  for (const [index, catalog] of [claude, codex].entries()) f.put(catalogPaths[index], JSON.stringify(catalog));
+}
+
+test("build and check accept catalogs that pin one or more editions to full commit IDs", async (t) => {
+  const leashed = pinnedEntry("real-skills-leashed", leashedPin);
+  const unleashed = pinnedEntry("real-skills-unleashed", unleashedPin);
+  const cases = {
+    "the edition built here": [pinnedCatalog(leashed)],
+    "only the other edition": [pinnedCatalog(unleashed)],
+    "both editions": [pinnedCatalog(leashed, unleashed)],
+    "both editions in a different order per catalog": [pinnedCatalog(leashed, unleashed), pinnedCatalog(unleashed, leashed)],
+  };
+  for (const [name, catalogs] of Object.entries(cases)) await t.test(name, (t) => {
+    const f = fixture(t);
+    putCatalogs(f, ...catalogs);
+    for (const args of [[], ["--check"]]) {
+      const result = f.run(...args);
+      assert.equal(result.status, 0, result.stderr);
+    }
+  });
+});
+
+test("build and check reject catalog pins that are not one full commit ID, without writes", async (t) => {
+  const url = "https://github.com/nisavid/real-skills";
+  const sources = {
+    "branch as ref": { source: "url", url, ref: "main" },
+    "release tag as ref": { source: "url", url, ref: "refs/tags/v1.3.4+from.1.3.2" },
+    "commit ID as ref": { source: "url", url, ref: leashedPin },
+    "commit ID beside a ref": { source: "url", url, ref: "main", sha: leashedPin },
+    "no selector": { source: "url", url },
+    "branch name as sha": { source: "url", url, sha: "main" },
+    "abbreviated sha": { source: "url", url, sha: leashedPin.slice(0, 7) },
+    "uppercase sha": { source: "url", url, sha: "A".repeat(40) },
+    "sha with a trailing newline": { source: "url", url, sha: `${leashedPin}\n` },
+    "sha in an array": { source: "url", url, sha: [leashedPin] },
+    "null sha": { source: "url", url, sha: null },
+  };
+  for (const [name, source] of Object.entries(sources)) await t.test(name, (t) => {
+    const catalog = pinnedCatalog({ name: "real-skills-leashed", source });
+    assertCatalogsRejected(t, /Marketplace must select/, catalog);
+  });
+});
+
+test("build and check reject invalid or disagreeing pinned catalogs, without writes", async (t) => {
+  const leashed = pinnedEntry("real-skills-leashed", leashedPin);
+  const unleashed = pinnedEntry("real-skills-unleashed", unleashedPin);
+  const moving = { ...unleashed, source: { source: "url", url: unleashed.source.url, ref: "main" } };
+  const local = (source, ...others) => ({ name: "real-skills", plugins: [{ name: "real-skills-leashed", source }, ...others] });
+  const invalid = /Marketplace must select/;
+  const disagree = /Marketplace catalogs disagree/;
+  const cases = {
+    "no entries": [invalid, { name: "real-skills", plugins: [] }],
+    "entries that are not a list": [invalid, { name: "real-skills", plugins: {} }],
+    "null entry": [invalid, pinnedCatalog(null)],
+    "different marketplace name": [invalid, { ...pinnedCatalog(), name: "other-marketplace" }],
+    "unknown edition": [invalid, pinnedCatalog(leashed, pinnedEntry("real-skills-other", unleashedPin))],
+    "repeated edition": [invalid, pinnedCatalog(leashed, pinnedEntry("real-skills-leashed", unleashedPin))],
+    "one commit for both editions": [invalid, pinnedCatalog(leashed, pinnedEntry("real-skills-unleashed", leashedPin))],
+    "moving ref beside a valid pin": [invalid, pinnedCatalog(leashed, moving)],
+    "moving ref beside the repository root": [invalid, local("./", moving), local({ source: "local", path: "./" }, moving)],
+    "different repository": [invalid, pinnedCatalog({ ...leashed, source: { ...leashed.source, url: "https://example.invalid/real-skills" } })],
+    "additional source selector": [invalid, pinnedCatalog({ ...leashed, source: { ...leashed.source, path: "./other-plugin" } })],
+    "different pins for one edition": [disagree, pinnedCatalog(leashed), pinnedCatalog(pinnedEntry("real-skills-leashed", otherPin))],
+    "an edition in one catalog only": [disagree, pinnedCatalog(leashed, unleashed), pinnedCatalog(leashed)],
+    "pinned Claude catalog and local Codex catalog": [disagree, pinnedCatalog(leashed), local({ source: "local", path: "./" })],
+    "local Claude catalog and pinned Codex catalog": [disagree, local("./"), pinnedCatalog(leashed)],
+  };
+  for (const [name, [message, ...catalogs]] of Object.entries(cases)) await t.test(name, (t) => {
+    assertCatalogsRejected(t, message, ...catalogs);
+  });
+});
+
+function assertCatalogsRejected(t, message, ...catalogs) {
+  const f = fixture(t);
+  assert.equal(f.run().status, 0);
+  putCatalogs(f, ...catalogs);
+  const before = snapshot(f.root);
+  for (const args of [[], ["--check"]]) {
+    const result = f.run(...args);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+    assert.deepEqual(snapshot(f.root), before);
+  }
+}
+
+test("the repository catalogs pin every edition they offer instead of offering the branch tip", () => {
+  for (const path of catalogPaths) {
+    const { plugins } = JSON.parse(readFileSync(join(repo, path), "utf8"));
+    assert.ok(plugins.length > 0, path);
+    for (const { name, source } of plugins) assert.match(String(source.sha), /^[0-9a-f]{40}$/, `${path}: ${name}`);
+  }
+});
+
 test("recursive native roots reject hidden extra skills and symlinked source or output paths", async (t) => {
   const cases = {
     "nested skill": (f) => f.put("skills/engineering/tdd/references/hidden/SKILL.md", "extra skill\n"),

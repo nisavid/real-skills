@@ -77,17 +77,32 @@ for (const path of selected) {
   requirePath(`${root}/agents/openai.yaml`, false);
   validateSkillTree(root, root);
 }
+const editions = new Set(["real-skills-leashed", "real-skills-unleashed"]);
+const catalogSelections = new Set();
 for (const [path, source] of [
   [".claude-plugin/marketplace.json", "claude"],
   [".agents/plugins/marketplace.json", "codex"],
 ]) {
   const catalog = JSON.parse(readFileSync(join(repo, path)));
-  const plugins = catalog.plugins?.filter((plugin) => plugin.name === manifest.name);
-  const route = plugins?.[0]?.source;
-  if (plugins?.length !== 1 || (source === "claude" ? route !== "./" : route?.source !== "local" || route?.path !== "./")) {
-    throw new Error(`Marketplace must select the native repository root for ${manifest.name}: ${path}`);
+  const plugins = Array.isArray(catalog?.plugins) ? catalog.plugins : [];
+  const route = plugins[0]?.source;
+  const local = plugins.length === 1 && plugins[0]?.name === manifest.name &&
+    (source === "claude" ? route === "./" : route?.source === "local" && route.path === "./");
+  const pins = new Map(plugins.map((plugin) => [plugin?.name, plugin?.source?.sha]));
+  // Clients document `ref` as a branch or tag, so only `sha` pins a commit.
+  const pinned = catalog?.name === "real-skills" && plugins.length > 0 &&
+    pins.size === plugins.length && new Set(pins.values()).size === plugins.length &&
+    plugins.every((plugin) => {
+      const pin = plugin?.source;
+      return editions.has(plugin?.name) && pin?.source === "url" && pin.url === "https://github.com/nisavid/real-skills" &&
+        typeof pin.sha === "string" && /^[0-9a-f]{40}$/.test(pin.sha) && Object.keys(pin).length === 3;
+    });
+  if (!local && !pinned) {
+    throw new Error(`Marketplace must select the native repository root for ${manifest.name}, or pin each edition it lists to a full commit ID in sha: ${path}`);
   }
+  catalogSelections.add(local ? "local" : JSON.stringify([...pins].sort()));
 }
+if (catalogSelections.size !== 1) throw new Error("Marketplace catalogs disagree on local routing or edition pins.");
 try {
   lstatSync(join(repo, "plugin.json"));
   throw new Error("Root plugin.json would override native discovery. Use the native manifests.");

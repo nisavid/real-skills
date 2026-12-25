@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
-import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { createInterface } from "node:readline";
@@ -71,10 +71,22 @@ function assertPromotedSkills(plugin, root) {
 }
 
 test("Codex discovers exactly the promoted original bucketed skills with no long description", { timeout: 65_000 }, async (t) => {
-  const { plugin, userAgent } = await readPlugin(repo);
+  // The repository catalog pins a release, so a local catalog selects this checkout's package.
+  const root = mkdtempSync(join(tmpdir(), "codex-package-copy-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  for (const path of [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "assets", "skills"]) {
+    cpSync(join(repo, path), join(root, path), { recursive: true, verbatimSymlinks: true });
+  }
+  putLocalCatalog(root);
+  const { plugin, userAgent } = await readPlugin(root);
   t.diagnostic(`Native loader: ${userAgent}`);
-  assertPromotedSkills(plugin, repo);
+  assertPromotedSkills(plugin, root);
 });
+
+function putLocalCatalog(root) {
+  mkdirSync(join(root, ".agents/plugins"), { recursive: true });
+  writeFileSync(join(root, ".agents/plugins/marketplace.json"), JSON.stringify({ name: "fixture", plugins: [{ name: "real-skills-leashed", source: { source: "local", path: "./" } }] }));
+}
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "codex-plugin-fixture-"));
@@ -83,7 +95,7 @@ function fixture(t) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), bytes);
   }
-  put(".agents/plugins/marketplace.json", JSON.stringify({ name: "fixture", plugins: [{ name: "real-skills-leashed", source: { source: "local", path: "./" } }] }));
+  putLocalCatalog(root);
   for (const [bucket, name] of [["engineering", "alpha"], ["productivity", "beta"], ["misc", "unpromoted"]]) {
     put(`skills/${bucket}/${name}/SKILL.md`, `---\nname: ${name}\ndescription: A compatibility control.\n---\n# ${name}\n`);
   }
