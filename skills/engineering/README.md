@@ -20,7 +20,7 @@ You or the agent can invoke these skills when the task fits. Invocation does not
 - **[wayfinder](./wayfinder/SKILL.md)**: Assess intake and keep the route current before work and after changes or returns; chart a shared decision map where warranted.
 - **[retro](./retro/SKILL.md)**: Suggest improvements to the coding agent's environment (navigation, automated checks, coding standards, steering files, tooling) after a session, most severe first.
 - **[prototype](./prototype/SKILL.md)**: Build a throwaway prototype to answer a design question: a single shareable HTML file for state/logic, or several toggleable UI variations.
-- **[probing](./probing/SKILL.md)**: Settle a named factual uncertainty with the smallest adequate evidence and apply the result to discovery, design, or TDD.
+- **[probing](./probing/SKILL.md)**: Discover behavior or test a hypothesis through direct observation and return the result to discovery, design, or TDD.
 - **[diagnosing-bugs](./diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
 - **[research](./research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in the repo, run as a background agent.
 - **[tdd](./tdd/SKILL.md)**: Build one test-first vertical slice at a time, with a quick refactor after each RED and each GREEN.

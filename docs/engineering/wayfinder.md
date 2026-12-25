@@ -47,15 +47,20 @@ Each decision ticket has one of five Wayfinder types:
 
 | Type | Mode | What resolves it |
 | --- | --- | --- |
-| `research` | Agent | A fact outside the working directory, gathered through [research](https://aihero.dev/skills-research). Charting starts research subagents in parallel on their own `research/<name>` branches. |
+| `research` | Agent | An answer from existing sources, gathered through [research](https://aihero.dev/skills-research). Charting starts research subagents in parallel on their own `research/<name>` branches. |
 | `prototype` | With the human | A cheap, isolated artifact made through [prototype](https://aihero.dev/skills-prototype) when talking cannot settle a design question. The ticket links the artifact, and the human decides what it establishes. |
 | `grilling` | With the human | A live exchange using [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) in a fresh session. This is the default for a question conversation can settle. |
 | `task` | Either | An observed prerequisite result that a decision needs. Work outside planning scope goes to a separately authorized workflow or the human. |
-| `probing` | Agent | One bounded observation that answers the ticket's question. If the observation only informs a human choice, the ticket stays `grilling`. |
+| `probing` | Agent | One bounded observation, or a matching earlier trial, that answers what happens under the given conditions. If the observation only informs a human choice, the ticket stays `grilling`. |
 
 The charting session claims each eligible, unblocked probing ticket before dispatching a [probing](https://github.com/nisavid/real-skills/blob/main/docs/engineering/probing.md) subagent with a fresh context window. Independent probes can run in parallel after a check for shared resources or interference. The charting session records the delivered observation on the ticket and closes it whether the outcome is confirmed, refuted, or unknown. If the worker returns no result, the session records the failed attempt and leaves the ticket open.
 
 If a permitted measurement needs access, a blocking `task` ticket tracks that access. If the measurement itself needs effects outside planning scope, the blocking task tracks the measurement and goes to a separately authorized workflow. When the task closes, read its resolution. Granted access lets the probe run. A returned measurement resolves the probing ticket directly, without dispatching a probe. Record a refusal as unknown and close the probing ticket. If the prerequisite is still owed, create a replacement blocker. If the map no longer needs the observation, close it as out of scope.
+
+A probing ticket that involves a source follows one of two routes:
+
+- **It asks only what a source promises, what its code supports, or what an observer reported.** Wayfinder changes its label to `wayfinder:research` and dispatches research instead.
+- **It asks both what happens and what a source says.** The ticket keeps its probing label and gets its own research worker for the source question. It closes only once both parts are recorded and its resolution says which came from research and which from the observation, states any disagreement, gives the limits of each, and says what remains unknown. A refused observation counts as the unknown part. This rule takes precedence over the closing rules above.
 
 Whenever a session leaves open a probing ticket it claimed, it records any blocker and releases its claim. An unblocked ticket returns to the frontier. A blocked ticket waits until its prerequisite closes.
 

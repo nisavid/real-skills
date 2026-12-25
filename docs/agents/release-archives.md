@@ -249,7 +249,7 @@ python scripts/check-release-archive-provenance.py build \
   --release "$RELEASE_VERSION" --output "$OUTPUT_DIR"
 ```
 
-The runner retains the historical `mattpocock-skills-<full SHA>/` tar recipe required by its pinned builder and source hashes. For this runner, identify and hash the source tar using that recipe; the manual build block above generates a different prefix when no `SOURCE_TAR` is supplied. Updating this manual builder does not update the runner's pinned builder or hashes.
+The runner generates its source tar with the historical `mattpocock-skills-<full SHA>/` root. Its pinned builder accepts either root, but source hashes recorded for this runner depend on the historical one. For this runner, identify and hash the source tar using that root; the manual build block above generates a different prefix when no `SOURCE_TAR` is supplied. Updating this manual builder does not update the runner's pinned builder or hashes.
 
 The runner executes the pinned archive builder in two separate Python processes. Its independent verifier derives both expected ZIPs' contents from the source Git tree. It checks the complete layouts, selected bytes and modes, generated manifests, provenance, and declared icon bytes. It checks Wayfinder asset derivation when the source declares the Wayfinder SVG. To check one existing ZIP against the same source binding, use the `verify` subcommand with `--format agent-plugins` or `--format claude` and `--archive PATH` in place of `--output`.
 
