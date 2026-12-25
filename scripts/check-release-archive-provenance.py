@@ -17,11 +17,13 @@ from verify_release_archive import (
 )
 
 HERE = Path(__file__).resolve().parent
-BUILDER_REVISION = "d955a868321ec41fef6464576b88073f66fc1208"
+# This commit is on `unleashed`: the builder on `main` packages only Leashed,
+# and this runner qualifies both editions. Move the three pins together.
+BUILDER_REVISION = "c8332ef4c0e86f954e8e5afc6c4910ebbc2d137d"
 BUILDER_PATH = "scripts/build-release-archives.py"
-BUILDER_SHA256 = "7cc513b8b445158432c5a7d2489d35d9f54526c34623d81cca14155412f0bd15"
+BUILDER_SHA256 = "e8dcaeaf37c54e8f1d4eb6b7835b14a6b114d3b31f3404f9abf8bb4643c392fd"
 PROCEDURE_PATH = "docs/agents/release-archives.md"
-PROCEDURE_SHA256 = "92b446861bc62704d692e93a18bb0cade07a7b5e8a09fabedc1af223d611338c"
+PROCEDURE_SHA256 = "08eb5b44908c1f7293600b202a04827c9a9c771c5e64a7a188026b7fb9ceb319"
 CHECKER = HERE / "build-wayfinder-icon.py"
 
 BUILD = """
