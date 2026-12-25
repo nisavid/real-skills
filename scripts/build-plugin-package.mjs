@@ -43,8 +43,15 @@ if (requirePath("assets/icon-placements.json", false, true)) {
   requirePath("assets/ICON-CREDITS.md", false);
   composerIcon = placements.composerIcon;
 }
-const { version } = JSON.parse(readFileSync(join(repo, "package.json")));
-if (manifest.name !== "real-skills-leashed" || manifest.version !== version) throw new Error("Source plugin identity or version does not match package.json.");
+const { name: packageName = "real-skills-leashed", version } = JSON.parse(readFileSync(join(repo, "package.json")));
+const variants = new Map([
+  ["real-skills-leashed", { displayName: "Real Skills [Leashed]" }],
+  ["real-skills-unleashed", { displayName: "Real Skills [Unleashed]" }],
+]);
+const variant = variants.get(manifest.name);
+if (variant === undefined || manifest.name !== packageName || manifest.version !== version) {
+  throw new Error("Source plugin identity or version does not match package.json.");
+}
 if (!Array.isArray(manifest.skills) || !manifest.skills.length) throw new Error("Source manifest must list promoted skills.");
 const selected = new Set();
 const names = new Set();
@@ -77,17 +84,34 @@ for (const path of selected) {
   requirePath(`${root}/agents/openai.yaml`, false);
   validateSkillTree(root, root);
 }
+const catalogSelections = new Set();
 for (const [path, source] of [
   [".claude-plugin/marketplace.json", "claude"],
   [".agents/plugins/marketplace.json", "codex"],
 ]) {
   const catalog = JSON.parse(readFileSync(join(repo, path)));
-  const plugins = catalog.plugins?.filter((plugin) => plugin.name === manifest.name);
-  const route = plugins?.[0]?.source;
-  if (plugins?.length !== 1 || (source === "claude" ? route !== "./" : route?.source !== "local" || route?.path !== "./")) {
-    throw new Error(`Marketplace must select the native repository root for ${manifest.name}: ${path}`);
+  const plugins = catalog?.plugins;
+  if (!Array.isArray(plugins)) throw new Error(`Invalid marketplace plugins: ${path}`);
+  const route = plugins[0]?.source;
+  const local = plugins.length === 1 && plugins[0]?.name === manifest.name &&
+    (source === "claude" ? route === "./" : route?.source === "local" && route.path === "./");
+  const shared = catalog.name === "real-skills" && plugins.length === variants.size &&
+    new Set(plugins.map((plugin) => plugin?.source?.ref)).size === variants.size &&
+    [...variants.keys()].every((name) => {
+      const route = plugins.find((plugin) => plugin?.name === name)?.source;
+      return route?.source === "url" && route.url === "https://github.com/nisavid/real-skills" &&
+        typeof route.ref === "string" &&
+        (/^[0-9a-f]{40}$/.test(route.ref) || /^refs\/tags\/v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\+from\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/.test(route.ref)) &&
+        Object.keys(route).length === 3;
+    });
+  if (!local && !shared) {
+    throw new Error(`Marketplace must select the native root or the two shared variant sources: ${path}`);
   }
+  const selection = local ? "local" : JSON.stringify([...variants.keys()].map((name) =>
+    plugins.find((plugin) => plugin.name === name).source.ref));
+  catalogSelections.add(selection);
 }
+if (catalogSelections.size !== 1) throw new Error("Marketplace catalogs disagree on local routing or shared variant refs.");
 try {
   lstatSync(join(repo, "plugin.json"));
   throw new Error("Root plugin.json would override native discovery. Use the native manifests.");
@@ -97,7 +121,7 @@ try {
 const expected = Buffer.from(JSON.stringify({
   ...manifest,
   interface: {
-    displayName: "Real Skills [Leashed]",
+    displayName: variant.displayName,
     shortDescription: "Skills by Matt Pocock",
     developerName: "Ivan D Vasin",
     category: "Developer Tools",

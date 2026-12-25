@@ -4,12 +4,33 @@
     "name": "Ivan D Vasin",
     "url": "https://github.com/nisavid"
   },
-  "description": "A lightly revised and repackaged fork of Matt Pocock's Skills for Real Engineers.",
+  "description": "A revised and repackaged fork of Matt Pocock's Skills for Real Engineers, in two editions: Leashed keeps upstream's invocation rules, and Unleashed lets agents, not only users, invoke every skill.",
   "plugins": [
     {
       "name": "real-skills-leashed",
-      "source": "./",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/nisavid/real-skills",
+        "ref": "c63cbf7f7ceb578eb3d55950cf6bb18bad7f680b"
+      },
       "description": "A lightly revised and repackaged fork of Matt Pocock's Skills for Real Engineers.",
+      "category": "engineering",
+      "keywords": [
+        "engineering",
+        "skills",
+        "tdd",
+        "code-review",
+        "grilling"
+      ]
+    },
+    {
+      "name": "real-skills-unleashed",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/nisavid/real-skills",
+        "ref": "6570c605645e2f14e5dcd7ab0ed27054691b77ef"
+      },
+      "description": "A revised and repackaged fork of Matt Pocock's Skills for Real Engineers that lets agents, not only users, invoke every skill.",
       "category": "engineering",
       "keywords": [
         "engineering",

@@ -76,6 +76,14 @@ def test_does_not_overwrite_incomplete_run(candidate, tmp_path):
     assert not (output / "receipt.json").exists()
 
 
+def test_release_only_provenance_refuses_snapshot_before_producing_output(candidate, tmp_path):
+    output = tmp_path / "snapshot"
+    result = invoke(candidate, output, "--release", "1.3.5-0.snapshot.1+from.1.3.2")
+    assert result.returncode != 0
+    assert "invalid base or release version" in result.stderr
+    assert not output.exists()
+
+
 def test_unchanged_archive_passes_direct_verification(candidate, completed):
     assert verify(candidate, completed / f"real-skills-leashed-1.3.4+from.1.3.2-claude.zip").returncode == 0
 
@@ -269,11 +277,14 @@ def test_portable_support_file_bytes_are_verified(candidate, completed, tmp_path
 RELEASE_ARGS = ("1.3.2", "1.3.4+from.1.3.2")
 WINDFLOWER = "./assets/windflower-nocturne.svg"
 WINDFLOWER_COMPOSER = "./assets/windflower-wake.svg"
+LEASHED_ICON_SOURCE = "3095a0674e0d49c07d43c8350230073eab2f8ec0"
 
 
 def clone_repo(tmp_path):
     repo = tmp_path / "repo"
     subprocess.run(["git", "clone", "--shared", str(REPO), str(repo)], check=True, capture_output=True)
+    # Pin a Leashed source that packages Windflower with a placement sidecar, because Unleashed declares no icon.
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "--detach", LEASHED_ICON_SOURCE], check=True, capture_output=True)
     return repo
 
 
