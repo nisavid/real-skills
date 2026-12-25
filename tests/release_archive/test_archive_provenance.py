@@ -268,6 +268,7 @@ def test_portable_support_file_bytes_are_verified(candidate, completed, tmp_path
 
 RELEASE_ARGS = ("1.3.2", "1.3.4+from.1.3.2")
 WINDFLOWER = "./assets/windflower-nocturne.svg"
+WINDFLOWER_COMPOSER = "./assets/windflower-wake.svg"
 
 
 def clone_repo(tmp_path):
@@ -299,15 +300,17 @@ def load_builder(name):
     return builder
 
 
-def point_icons(repo, icon):
-    """Point the Claude icon and both native icon references at icon, and stage both manifests."""
+def point_icons(repo, icon, composer=None):
+    """Point the Claude icon and native logo at icon and the native composer icon at composer
+    (icon by default), and stage both manifests."""
     claude_path = repo / ".claude-plugin/plugin.json"
     claude = json.loads(claude_path.read_text())
     claude["icon"] = icon
     claude_path.write_text(json.dumps(claude))
     native_path = repo / ".codex-plugin/plugin.json"
     native = json.loads(native_path.read_text())
-    native["interface"]["logo"] = native["interface"]["composerIcon"] = icon
+    native["interface"]["logo"] = icon
+    native["interface"]["composerIcon"] = composer or icon
     native_path.write_text(json.dumps(native))
     subprocess.run(["git", "-C", str(repo), "add", ".claude-plugin/plugin.json", ".codex-plugin/plugin.json"],
                    check=True)
@@ -460,3 +463,28 @@ def test_wayfinder_icon_without_credit_verifies(tmp_path):
             verify_archive(str(repo), tree, digest, *RELEASE_ARGS, fmt, archive)
     finally:
         sys.path.pop(0)
+
+
+@pytest.mark.parametrize("sidecar", [True, False], ids=["sidecar", "no-sidecar"])
+def test_provenance_run_qualifies_icon_source_with_credit(tmp_path, sidecar):
+    repo = clone_repo(tmp_path)
+    placements = repo / "assets/icon-placements.json"
+    paths = [".claude-plugin/plugin.json", ".codex-plugin/plugin.json", "assets/icon-placements.json"]
+    if sidecar:
+        point_icons(repo, WINDFLOWER, WINDFLOWER_COMPOSER)
+        placements.write_text(json.dumps({"composerIcon": WINDFLOWER_COMPOSER}))
+    else:
+        point_icons(repo, WINDFLOWER)
+        placements.unlink()
+    revision, digest = commit_candidate(repo, *paths)
+    output = tmp_path / "result"
+    process = invoke((repo, digest), output, "--source", revision)
+    assert process.returncode == 0, process.stderr
+    receipt = json.loads((output / "receipt.json").read_bytes())
+    assert receipt["status"] == "passed"
+    artwork = {WINDFLOWER[2:], "assets/ICON-CREDITS.md"}
+    for fmt in ("agent-plugins", "claude"):
+        assert receipt["archives"][fmt]["icon"] == WINDFLOWER[2:]
+        expected = artwork | ({WINDFLOWER_COMPOSER[2:]} if sidecar and fmt == "agent-plugins" else set())
+        with ZipFile(output / f"real-skills-leashed-1.3.4+from.1.3.2-{fmt}.zip") as archive:
+            assert {name for name in archive.namelist() if name.startswith("assets/")} == expected
