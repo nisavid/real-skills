@@ -8,9 +8,11 @@ One install story, one wording. `README.md`, `.changeset/*`, and every page unde
 
 **ChatGPT**
 
-1. Open your profile menu, then choose **Settings** and **Plugins**.
-2. Choose **Browse directory**, **Add**, and **Upload plugin archive**.
-3. Select the Agent Plugins ZIP, choose **Add plugin**, then **Install plugin**.
+1. Open **Plugins** in ChatGPT on the web.
+2. Select **Add ZIP file**.
+3. Choose the Agent Plugins ZIP.
+
+This works when the upload option is available to you. In a managed workspace, you also need upload permission. These steps come from OpenAI's [Plugins in ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) page, and this project has not checked them in ChatGPT.
 
 **Claude**
 
