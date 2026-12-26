@@ -20,7 +20,7 @@
 <p align="center">
   <a href="https://github.com/nisavid/real-skills/releases"><img alt="[Leashed] available for ChatGPT and Claude" src="https://img.shields.io/badge/%5BLeashed%5D-ChatGPT%20%2B%20Claude-24664a"></a>
   &nbsp;
-  <a href="https://github.com/nisavid/real-skills/issues/200"><img alt="[Unleashed] is in qualification" src="https://img.shields.io/badge/%5BUnleashed%5D-In%20qualification-88500d"></a>
+  <a href="https://github.com/nisavid/real-skills/issues/152"><img alt="[Unleashed] is in qualification" src="https://img.shields.io/badge/%5BUnleashed%5D-In%20qualification-88500d"></a>
 </p>
 
 Real Skills is an independent fork of [Matt Pocock's Skills for Real Engineers](https://github.com/mattpocock/skills), which we keep packaged and installable. Beyond that, we're adding workflows where the collection has gaps and refining how they fit together as your agent takes a task from first question through planning, implementation, and follow-up. You keep the decisions that matter, and the collection keeps its [MIT license](LICENSE).
@@ -49,7 +49,7 @@ The plugin IDs are `real-skills-leashed` and `real-skills-unleashed`. Skills cal
 
 **Claude**
 
-1. Open your profile menu, then choose **Settings**, **Customize**, and **Plugins**.
+1. Select **Plugins** in the sidebar. If your sidebar shows **Customize**, select it, then **Plugins**.
 2. Choose **Add**, then **Upload plugin**.
 3. Select the Claude ZIP and choose **Upload**.
 
