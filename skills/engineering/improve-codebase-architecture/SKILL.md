@@ -63,6 +63,8 @@ Verify the affected behavior and owning checks on the resulting candidate. Keep 
 
 Return the final candidate **and its assessment** for independent review through the governing workflow. When that review reads Git HEAD, checkpoint the task-owned refactor changes first and verify HEAD contains the candidate being judged. Checkpoint subsequent corrections before re-review as well; a checkpoint grants no publication authority, and review remains before push. Review must cover the recommendation strengths, scope, behavior preservation, and final changes. Follow the standing review and adjudication policy; the author cannot declare its own assessment clean. A no-op assessment also requires independent clean review.
 
+Where the governing workflow's review is this collection's own `code-review` skill, call the Skill tool with that skill. Where it was installed as a plugin, use the plugin-qualified name this skill was loaded under (`<plugin>:code-review`). A harness built-in that shares the bare name is a different review and does not satisfy this step.
+
 If review requires a fix, return to implementation and verification, then independently review the changed candidate and affected assessment. A stalled loop reports its actual cause; a round count does not establish completion.
 
 Only after independent clean review, record the completed baseline **before processing the clean-review event from that review**. The event then finds no nontrivial change since that completed baseline and meets the existing exception. Reconcile overlapping events against candidate identity and covered scope; an event for wider or changed work needs its own assessment. Do not recursively invoke this mode inside a review.
