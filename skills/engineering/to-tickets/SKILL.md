@@ -7,7 +7,7 @@ description: "Break a plan, spec, or the current conversation into a set of trac
 
 Break a plan, spec, or conversation into a set of **tickets**: tracer-bullet vertical slices, each declaring the tickets that **block** it.
 
-Settling the proposed ticket breakdown is a decision checkpoint. The agent's autonomy policy decides how it is resolved: if it is already settled, carry on; hold only what it leaves open, and report the draft breakdown. Once the breakdown is settled, publishing the tickets (with their sub-issue and blocking links and `ready-for-agent` label) goes ahead unless the agent's autonomy policy holds hosted publishing (when held, hold publishing and return the ticket drafts with the proposed target).
+Settling the proposed ticket breakdown is a decision checkpoint. The agent's autonomy policy decides how it is resolved: if it is already settled, carry on; hold only what it leaves open, and report the draft breakdown. Once the breakdown is settled, local markdown ticket files are written directly, and hosted publishing (with sub-issue and blocking links and the `ready-for-agent` label) goes ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the ticket drafts with the proposed target).
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, configuring them with `setup-matt-pocock-skills` is a decision checkpoint under the agent's autonomy policy. If it is already settled, call the Skill tool with "setup-matt-pocock-skills"; otherwise hold tracker operations and report the missing setup.
 
@@ -58,7 +58,7 @@ If the agent's autonomy policy already settles the breakdown, carry on; otherwis
 
 ### 5. Publish the tickets to the configured tracker
 
-Publish the settled tickets unless the agent's autonomy policy holds publishing to a hosted tracker (when held, hold publishing and return the ticket drafts with the proposed target). **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
+Write local markdown ticket files directly, and publish to a hosted tracker unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the ticket drafts with the proposed target). **How** depends on the tracker `/setup-matt-pocock-skills` configured; the tickets are the same either way, only the shape of the blocking edges changes:
 
 - **Local files** → write one file per ticket under `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01` in dependency order (blockers first). Each file's "Blocked by" lists the numbers/titles it depends on. Use the per-ticket file template below: one ticket per file, never a single combined file.
 - **A real issue tracker (GitHub, Linear, …)** → publish one issue per ticket in dependency order (blockers first) so each ticket's blocking edges can reference real identifiers. Use the platform's native blocking relationship where it has one; otherwise set each ticket's "Blocked by" to the blocking issues. If the source was an existing issue, make each ticket its sub-issue (tracker doc's operation). Apply the `ready-for-agent` triage label unless instructed otherwise; the tickets are agent-grabbable by construction.

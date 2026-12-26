@@ -32,7 +32,7 @@ A worker returns a proposed adapter and a new supplier dependency. The planning 
 
 A supplier reporting a blocker does not resolve the decision ticket. Keep it open, preserve its claim and blocker, and name the owner and exact return trigger, such as receipt of the specified compatibility result. Select an independent eligible frontier ticket when one exists; its progress does not clear the blocked branch.
 
-When returned evidence actually resolves a question, record the answer and update the map unless the agent's autonomy policy holds hosted tracker writes (when held, report the pending update). Refresh the affected parent assessment, then select the next eligible frontier. A pending decision still waits on its resolution. If this session has already resolved its one non-research ticket, hand the next selection to a fresh session rather than resolving another ticket here.
+When returned evidence actually resolves a question, record the answer and update the map (local markdown tracker updates go ahead directly; on a hosted tracker, these writes proceed unless the agent's autonomy policy holds hosted writes, in which case leave the hosted tracker unchanged and report the pending update). Refresh the affected parent assessment, then select the next eligible frontier. A pending decision still waits on its resolution. If this session has already resolved its one non-research ticket, hand the next selection to a fresh session rather than resolving another ticket here.
 
 ## No specialist roles
 

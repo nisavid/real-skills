@@ -6,7 +6,7 @@ It does not interview you. Apart from settling the test seams during the run, th
 
 ## When to reach for it
 
-Type `/to-spec`, or the agent can invoke it when the task fits. Configuring missing tracker setup and settling the proposed test seams are decision checkpoints resolved under the agent's autonomy policy (carry on if already settled; hold only what it leaves open while returning the missing setup or proposed seams). Once seams are settled, publishing and labeling the spec go ahead unless the agent's autonomy policy holds hosted publishing (when held, return the draft with its proposed target).
+Type `/to-spec`, or the agent can invoke it when the task fits. Configuring missing tracker setup and settling the proposed test seams are decision checkpoints resolved under the agent's autonomy policy (carry on if already settled; hold only what it leaves open while returning the missing setup or proposed seams). Once seams are settled, local markdown tracker files are written directly, and hosted publishing and labeling go ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the draft with its proposed target).
 
 Reach for it when the build is too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session) and must be split across several. That is the whole trigger:
 
