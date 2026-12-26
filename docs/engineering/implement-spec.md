@@ -78,7 +78,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - All merged work lands on one integration branch, and a PR exists only if the tracker closes work through PRs or one was requested.
-- Landed tickets are resolved, except hosted tickets covered by an open PR (which stay open until it merges), and any open push, PR, or hosted closure checkpoint is listed as a pending operation.
+- Landed tickets are resolved, except hosted tickets that stay open because an open PR covers them, a push or PR checkpoint they wait on is still open, or their hosted closure checkpoint is still open; for open checkpoints, the run lists the pending operations and the tickets waiting on them.
 
 ## Where it fits
 
