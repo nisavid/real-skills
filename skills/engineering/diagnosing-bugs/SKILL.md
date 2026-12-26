@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-Invocation grants no authority, so reuse an applicable user grant for reproducing the bug in the target environment (including credentials, requests, captures, and load), changing the worktree, instrumenting, testing, fixing, cleaning up, or recording the cause in a commit or PR, and report the proposed operation and target and ask before acting outside that grant.
+Reproducing the bug in the target environment (naming the target, requests, load, captures, and credentials or data touched), editing or instrumenting the worktree, running tests or fixes, cleaning up, and recording the cause in a commit or PR are decision checkpoints. Reproducing or fixing locally does not resolve committing or opening a PR. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and report the proposed operation, target, and what is waiting.
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
 
@@ -15,7 +15,7 @@ When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear me
 
 This skill has you show commands, outputs and captured artifacts. **Redact every secret first**: write `<REDACTED>` in its place. Build loops against env vars, so the credential stays in the environment rather than in what you show. Captured artifacts carry auth headers: quote only the lines that carry the signal.
 
-If the redacted output is not enough to diagnose the bug, say so and ask the user.
+If the redacted output is not enough to diagnose the bug, say what signal is missing and hold rather than exposing secrets.
 
 ## Phase 1: Build a feedback loop
 
@@ -54,7 +54,7 @@ The goal is not a clean repro but a **higher reproduction rate**. Loop the trigg
 
 ### When you genuinely cannot build a loop
 
-Stop and say so explicitly. List what you tried. Ask the user for: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) permission to add temporary production instrumentation. Do **not** proceed to hypothesise without a loop.
+Stop and say so explicitly. List what you tried, and report what is waiting before Phase 2 can start: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) a resolved checkpoint to add temporary production instrumentation (naming the target environment and what it touches or could expose). Do **not** proceed to hypothesise without a loop.
 
 ### Completion criterion: a tight loop that goes red
 

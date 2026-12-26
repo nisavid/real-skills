@@ -9,7 +9,7 @@ TDD is the red → quick refactor → green → quick refactor loop. This skill 
 
 Apply the governing model eligibility rules before local work or delegation, and reassess them when the scope changes materially.
 
-Invocation grants no authority, so reuse the user's grant for test and implementation edits in the selected checkout and test runs against the selected environment, including database or filesystem writes, and if an operation or target is outside that grant, return the proposed slice and ask before acting.
+Settling test seams, editing test and implementation files in the target checkout, and running tests against the target environment (including any database or filesystem writes they perform) are decision checkpoints. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the edit or run and return the proposed seams or slice, naming what is waiting.
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
 
@@ -23,9 +23,7 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the seams under test and confirm them with the user. No test is written at an unconfirmed seam. You can't test everything, so agreeing the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
-
-Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
+**Test only at pre-agreed seams.** Before writing any test, write down the proposed seams under test (each with the public interface it uses and a one-line note on what it catches and what it misses) as a decision checkpoint. No test is written at a seam before that checkpoint is resolved; while unresolved, hold test writing and report the proposed seams. (Seams already settled upstream, such as in `to-spec`, satisfy this checkpoint for those seams.) You can't test everything, so settling the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
@@ -49,7 +47,7 @@ This applies the consumer-specification method from `nisavid/provingkit` at `c80
 
 - **RED before GREEN.** Write one failing test and witness it fail for the intended unmet requirement. An import error or unavailable environment is not that RED. Only then write enough code to pass it.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle. Don't anticipate future tests or add speculative features.
-- **Quick refactor after every RED and every GREEN.** Inspect the slice for a concrete simplification, then make the warranted cleanup within its authorized behavioral surface. If nothing warrants refactoring, say so for that stage. This applies to review corrections as well as initial implementation.
+- **Quick refactor after every RED and every GREEN.** Inspect the slice for a concrete simplification, then make the warranted cleanup within the assigned behavioral surface. If nothing warrants refactoring, say so for that stage. This applies to review corrections as well as initial implementation.
 - **Keep RED meaningful.** Cleanup after RED preserves the unmet requirement and prior passing behavior. It must not implement the missing behavior or weaken the assertion. If cleanup changes relevant inputs, witness the intended RED again before implementation.
 - **Keep GREEN meaningful.** Cleanup after GREEN preserves affected passing behavior and invariants. Rerun the affected assertions; never weaken one to keep the result green.
 - **Keep deeper work with its owner.** Quick cleanup does not expand the assigned scope. Return wider design choices to the owning workflow. After every completed clean code review, the owning implementation coordinator calls the Skill tool with "improve-codebase-architecture" in automatic mode, subject only to its verified completed-baseline exception. Leaf reviewers do not run it.

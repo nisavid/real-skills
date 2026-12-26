@@ -4,7 +4,7 @@ General workflow tools, not code-specific.
 
 ## Skills
 
-You or the agent can invoke these skills when the task fits. Invocation does not grant permission for their effects.
+You or the agent can invoke these skills when the task fits. The agent's autonomy policy decides how each skill's decision checkpoints are resolved.
 
 - **[grill-me](./grill-me/SKILL.md)**: Get relentlessly interviewed about a plan or design until every branch of the design tree is resolved.
 - **[handoff](./handoff/SKILL.md)**: Compact the current conversation into a handoff document so another agent can continue the work.

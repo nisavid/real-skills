@@ -4,7 +4,7 @@ description: "Compact the current conversation into a handoff document for anoth
 argument-hint: "What will the next session be used for?"
 ---
 
-Invocation grants no authority to save the redacted handoff, so reuse an applicable user grant covering its proposed temporary path, or return the draft and ask before writing there. The user's own request for a handoff, whether they invoked this skill themselves or asked in words, is such a grant for that file and nothing beyond it; the agent's choice to invoke this skill is not.
+Saving the redacted handoff to its temporary path is a decision checkpoint (operation: file write; target: the proposed path under the OS temp directory; risk: writing session context outside the workspace, with secrets redacted). The agent's autonomy policy decides how this checkpoint is resolved. While it is unresolved, hold the write and return the redacted draft with its proposed path.
 
 Write a handoff document summarising the current conversation so a fresh agent can continue the work. Save to the temporary directory of the user's OS (`$TMPDIR`, else `/tmp`; `%TEMP%` on Windows) - not the current workspace.
 

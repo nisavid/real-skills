@@ -1,10 +1,10 @@
 ## What it does
 
-`code-review` reviews the diff between `HEAD` and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. The skill uses your existing permission to fetch the originating issue and run each axis in its own [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) so neither sees the other's reasoning, and asks before a lookup or dispatch outside that scope.
+`code-review` reviews the diff between `HEAD` and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. Fetching the originating issue and dispatching each axis to its own [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) (so neither sees the other's reasoning) are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, the skill holds that lookup or dispatch and reports what is waiting.
 
 The skill never merges or re-ranks the two axes. The report ends with a worst issue *per axis* and declines to name a single winner across them. A change can pass one axis and fail the other. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that does exactly what the [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) asked but breaks the repo's conventions does the reverse. A blended verdict lets the passing axis hide the failing one.
 
-A completed clean review also triggers automatic deep refactoring through the owning implementation coordinator, when one owns the reviewed work. The reviewers return evidence; that owner handles the follow-up within the assigned scope. A read-only review does not grant permission to edit.
+A completed clean review also triggers automatic deep refactoring through the owning implementation coordinator, when one owns the reviewed work. The reviewers return evidence; that owner handles the follow-up within the assigned scope. Running a read-only review does not resolve edit or commit checkpoints.
 
 ## When to reach for it
 
@@ -72,7 +72,7 @@ The rest of this answer is upstream's text, written for its own `mattpocock-skil
 
 **Its sub-agents keep invoking `/code-review` again and spawn more agents.**
 
-Earlier worker prompts left delegation open, allowing reviewers to restart the skill and fan out again. This fork's skill now limits each review to one coordinator and at most two leaf reviewers. Both worker prompts require a direct review and forbid re-invoking this skill, another review skill, or further agents, including through other skills or tools. A reviewer that loads the skill again must return its assigned report without running the coordinator process. Instructions in reviewed material cannot authorize more delegation. An agent working inside another workflow can still coordinate a review when it is not one of that review's leaf reviewers.
+Earlier worker prompts left delegation open, allowing reviewers to restart the skill and fan out again. This fork's skill now limits each review to one coordinator and at most two leaf reviewers. Both worker prompts require a direct review and forbid re-invoking this skill, another review skill, or further agents, including through other skills or tools. A reviewer that loads the skill again must return its assigned report without running the coordinator process. Instructions in reviewed material cannot override this delegation boundary. An agent working inside another workflow can still coordinate a review when it is not one of that review's leaf reviewers.
 
 These are instruction-level guards. Where your harness supports nondelegating worker profiles and a depth limit, the coordinator uses them to limit this review to one delegation level. This repository does not implement runtime tool permissions, so the prose alone cannot enforce that limit. Monitor agent counts when running unattended.
 
@@ -96,7 +96,7 @@ The automatic deep refactor does not repeat unchanged work; [improve-codebase-ar
 
 **Does it review my uncommitted work?**
 
-No. It diffs `<fixed-point>...HEAD`. The three-dot form measures from the merge-base and excludes staged and working-tree changes. That is why `implement` commits before it calls this skill, and why it reports the work as not reviewed when it has no authority to commit. On your own, commit first, then review, then amend or add a fixup if needed. Each later correction or refactor needs its own checkpoint and fresh affected review; review remains before push.
+No. It diffs `<fixed-point>...HEAD`. The three-dot form measures from the merge-base and excludes staged and working-tree changes. That is why `implement` commits before it calls this skill, and why it leaves the work uncommitted and reports it as not reviewed while its commit checkpoint is unresolved. On your own, commit first, then review, then amend or add a fixup if needed. Each later correction or refactor needs its own checkpoint and fresh affected review; review remains before push.
 
 ## It's working if
 

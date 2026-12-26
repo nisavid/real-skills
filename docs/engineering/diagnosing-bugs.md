@@ -1,6 +1,6 @@
 ## What it does
 
-`diagnosing-bugs` uses the scope you already granted for a six-phase diagnosis on a hard bug or a performance regression: build a repro, minimise it, rank hypotheses, instrument, fix with a regression test, clean up, reporting anything outside that scope and asking before acting.
+`diagnosing-bugs` runs a six-phase diagnosis on a hard bug or a performance regression: build a repro, minimise it, rank hypotheses, instrument, fix with a regression test, clean up. Reproducing in the target environment, editing or instrumenting the worktree, running tests or fixes, and recording the cause in a commit or PR are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, the dependent step holds and the agent reports what is waiting.
 
 It will not let the agent form a theory until a **tight** feedback loop exists: one named command, already run once, that goes red on *this* bug and green when it is fixed. Given a bug report, a coding agent by default reads code and guesses. This skill blocks that. If no red-capable command exists, there is no Phase 2. That single gate is what the skill is for. Once the loop exists, everything after it (bisection, hypothesis-testing, instrumentation) is mechanical.
 
@@ -38,7 +38,7 @@ Phase 1 gets the most effort because it is the only hard phase. The skill lists 
 
 *A* loop is not the goal. **Tight** is: fast (seconds), deterministic (same verdict every run), sharp (asserts your exact symptom, not "didn't crash"), and runnable by the agent without you. A 30-second flaky loop is barely better than none. For a bug that only shows up sometimes, the target is not a clean repro but a **higher reproduction rate**: loop the trigger, parallelise, add stress, inject sleeps, until the flake rate is high enough to debug against.
 
-When the agent cannot build one, the skill tells it to stop and say so, list what it tried, and ask you for [environment](https://www.aihero.dev/ai-coding-dictionary/environment) access, a captured artifact, or permission to add temporary instrumentation. It must not go on to form hypotheses anyway.
+When the agent cannot build one, the skill tells it to stop and say so, list what it tried, and report what is waiting ([environment](https://www.aihero.dev/ai-coding-dictionary/environment) access, a redacted captured artifact, or a checkpoint to add temporary production instrumentation). It must not go on to form hypotheses anyway.
 
 ## The gates between phases
 
@@ -63,7 +63,7 @@ This is the most-reported problem with the skill. On GPT-5.6-Sol especially, use
 No. It diagnoses one failure you can already name. Its performance branch is for a regression with a symptom (establish a baseline measurement, then bisect, measure first and fix second), not for a proactive sweep. A skill for the proactive version was [proposed and closed](https://github.com/mattpocock/skills/issues/431); no skill does it now.
 
 **Does it stop and ask me before it writes the fix?**
-If the fix is outside your grant, it asks before editing. Otherwise, only Phase 3 has a human checkpoint: the ranked hypothesis list is shown to you before any is tested, and the agent continues with its own ranking if you are away. There is no gate between instrumentation and the fix, so the agent can start writing code before you have agreed with its root cause. [Issue #124](https://github.com/mattpocock/skills/issues/124) asks for that gate and is still open. If you want it, say so when you invoke the skill.
+Editing the worktree and applying the fix are decision checkpoints resolved under the agent's autonomy policy; while unresolved, the edit holds. Beyond that, only Phase 3 has a non-blocking check: the ranked hypothesis list is shown before any is tested, and the agent continues with its own ranking if no input arrives. There is no separate skill gate between instrumentation and the fix, so once the edit checkpoint is resolved, the agent can start writing code before you have agreed with its root cause. [Issue #124](https://github.com/mattpocock/skills/issues/124) asks for that gate and is still open. If you want one, set it in your autonomy policy or say so when you invoke the skill.
 
 **I already ran `/triage` on this bug report. Is this the same work again?**
 Partly, and neither skill says so. As one reader put it: "Triage's step 3 is essentially a shallow, bounded instance of diagnosing-bugs Phase 1–2, but neither file mentions the other." Triage does a bounded "is this actually a bug, and what is the surface" pass; this skill does the thorough version. Running triage first is not wasted, because its verification often gives you most of Phase 1's raw material. But expect this skill to redo that work in full, and expect no cross-reference to tell you so.

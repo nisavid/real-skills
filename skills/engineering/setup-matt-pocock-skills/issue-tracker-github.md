@@ -14,15 +14,15 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 
-The setup draft must record the confirmed `[HOST/]OWNER/REPO` here. Set `GH_REPO` to that exact value for every `gh` command in this document, including `gh api` placeholder expansion. For API requests on a non-default host, also pass `--hostname <confirmed-host>`. Verify `gh repo view "$GH_REPO" --json nameWithOwner` resolves the intended repository before any mutation; never infer the target from remote order.
+The setup draft must record the selected `[HOST/]OWNER/REPO` here. Set `GH_REPO` to that exact value for every `gh` command in this document, including `gh api` placeholder expansion. For API requests on a non-default host, also pass `--hostname <selected-host>`. Verify `gh repo view "$GH_REPO" --json nameWithOwner` resolves the intended repository before any mutation; never infer the target from remote order.
 
-File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, verify the confirmed target with `gh repo view "$GH_REPO" --json nameWithOwner` before the first `gh issue create` of a session and confirm it with the user if it is not their repo.
+File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, verify the recorded target with `gh repo view "$GH_REPO" --json nameWithOwner` before the first `gh issue create` of a session; if the target is not the user's repo, filing there is a decision checkpoint under the agent's autonomy policy, and filing holds while it is unresolved.
 
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
 
-This flag controls discovery only. Selecting or explicitly naming a PR does not authorize checking out or executing its code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
+This flag controls discovery only. Selecting or explicitly naming a PR never satisfies the checkout or execution checkpoint and never permits running PR code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
 
 When set to `yes`, PRs run through the same labels and states as issues, using the `gh pr` equivalents:
 

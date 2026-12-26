@@ -27,17 +27,17 @@ Use the same strength labels in either mode:
 | **Worth exploring** | A plausible improvement still depends on unresolved facts or a consequential tradeoff. Name what needs resolving. |
 | **Speculative** | The benefit depends on a hypothetical future need. |
 
-Strength supplies no authority. An out-of-scope Strong idea remains a proposal for its actual owner. Keep substantive human choices and external-action gates with their existing owners in both modes.
+Strength is an assessment label, not a resolved checkpoint. An out-of-scope Strong idea remains a proposal. Unresolved substantive choices and external-action checkpoints stay held in both modes.
 
 ## Automatic process
 
-Invocation grants no authority. Reuse the owning implementation coordinator's existing grant for worker and reviewer dispatch, edits, and test runs. Make checkpoint commits only under its commit authority. Without commit authority, leave the work uncommitted and report it as unreviewed. Report any uncovered operation and its target and ask before acting.
+Dispatching exploration or review workers, editing code and running tests within the assigned behavioral surface, and making local checkpoint commits on the current branch before HEAD-based review are decision checkpoints (each naming the operation, target files or branch, and consumer invariants at stake). The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and report what is waiting; while the commit checkpoint is unresolved, leave the work uncommitted and report it as unreviewed.
 
 ### 1. Bind the clean candidate and scope
 
 The owning implementation coordinator runs this process outside the review that produced the clean result. Reviewers return their reports to that owner; they do not start this workflow from inside a review.
 
-Record the assigned behavioral surface, consumer behavior and invariants, candidate identity, relevant evidence inputs, and the completed clean review that triggered the run. A changed file is not permission to refactor adjacent code. Inspect outside the slice only as needed to understand its consumers and invariants; return wider changes for their actual authority.
+Record the assigned behavioral surface, consumer behavior and invariants, candidate identity, relevant evidence inputs, and the completed clean review that triggered the run. A changed file does not widen the assigned behavioral surface to adjacent code. Inspect outside the slice only as needed to understand its consumers and invariants; return wider changes as proposals for a separate decision checkpoint.
 
 After every completed clean code review, run this mode unless a verified completed baseline covers the scope and no nontrivial code has changed since it. Missing or uncertain baseline evidence means assess the candidate, not skip. Every new nontrivial implementation or fix invalidates a skip based on the old baseline. Changed assessment inputs or relevant dependencies invalidate affected evidence even when code is unchanged.
 
@@ -49,11 +49,11 @@ Read the domain glossary and relevant ADRs, and call the Skill tool with "codeba
 
 Return a textual assessment of each grounded candidate: the present problem and source evidence, proposed improvement, smallest adequate alternative, preserved consumer behavior and invariants, and recommendation strength. State explicitly when there is no eligible Strong recommendation. Do not invent findings to fill a report.
 
-Keep unresolved facts and consequential tradeoffs as Worth exploring. Return reserved choices, unavailable evidence, and out-of-scope proposals to their actual owner without opening an interview or making the choice on their behalf.
+Keep unresolved facts and consequential tradeoffs as Worth exploring. Return unresolved consequential choices, unavailable evidence, and out-of-scope proposals as held checkpoints without opening an interview or deciding them silently.
 
 ### 3. Implement and verify
 
-Implement every eligible in-scope Strong recommendation. Preserve the assigned behavior and invariants, and compare deletion or inlining before adding another abstraction. If implementation reveals a consequential unresolved choice or requires wider authority, stop that branch and return the concrete need to its owner. Continue independent authorized work without claiming the blocked branch is complete.
+Implement every eligible in-scope Strong recommendation. Preserve the assigned behavior and invariants, and compare deletion or inlining before adding another abstraction. If implementation reveals a consequential unresolved choice or requires wider scope, hold that branch and report the concrete decision needed. Continue independent work whose checkpoints are resolved without claiming the blocked branch is complete.
 
 Call the Skill tool with "tdd" for any implementation or correction that needs a RED/GREEN slice, including its quick refactor after each stage. A behavior-preserving refactor starts from affected passing consumer assertions and reruns them; do not manufacture a RED by weakening existing behavior. Keep semantic expectations stable while changing a driver or adapter, and use the consumer-evidence method in `tdd` with its stated qualification limits.
 
@@ -61,7 +61,7 @@ Verify the affected behavior and owning checks on the resulting candidate. Keep 
 
 ### 4. Review, record, and reconcile
 
-Return the final candidate **and its assessment** for independent review through the governing workflow. When that review reads Git HEAD, checkpoint the task-owned refactor changes first and verify HEAD contains the candidate being judged. Checkpoint subsequent corrections before re-review as well; a checkpoint grants no publication authority, and review remains before push. Review must cover the recommendation strengths, scope, behavior preservation, and final changes. Follow the standing review and adjudication policy; the author cannot declare its own assessment clean. A no-op assessment also requires independent clean review.
+Return the final candidate **and its assessment** for independent review through the governing workflow. When that review reads Git HEAD, committing the task-owned refactor changes is a decision checkpoint before review; once resolved, commit and verify HEAD contains the candidate being judged. Commit subsequent corrections under the same commit checkpoint before re-review as well; a local commit checkpoint does not resolve pushing or publication, and review remains before push. Review must cover the recommendation strengths, scope, behavior preservation, and final changes. Follow the standing review and adjudication policy; the author cannot declare its own assessment clean. A no-op assessment also requires independent clean review.
 
 Where the governing workflow's review is this collection's own `code-review` skill, call the Skill tool with that skill. Where it was installed as a plugin, use the plugin-qualified name this skill was loaded under (`<plugin>:code-review`). A harness built-in that shares the bare name is a different review and does not satisfy this step.
 
@@ -69,11 +69,11 @@ If review requires a fix, return to implementation and verification, then indepe
 
 Only after independent clean review, record the completed baseline **before processing the clean-review event from that review**. The event then finds no nontrivial change since that completed baseline and meets the existing exception. Reconcile overlapping events against candidate identity and covered scope; an event for wider or changed work needs its own assessment. Do not recursively invoke this mode inside a review.
 
-Return a textual handoff containing the assessment, implemented Strong recommendations, verification results and limits, independent review result, completed baseline or reason none exists, and proposals or choices for other owners. Publication, installation, release, and other external actions retain their existing gates.
+Return a textual handoff containing the assessment, implemented Strong recommendations, verification results and limits, independent review result, completed baseline or reason none exists, and any held choices or out-of-scope proposals. Publication, installation, release, and other external actions remain separate decision checkpoints.
 
 ## Interactive process
 
-Invocation grants no authority, so reuse an applicable user grant for sharing repository context with exploration, fact-finding, or design workers, writing and opening the temporary report, loading its CDN scripts, and writing glossary entries or accepted ADRs, and return the findings or drafts and ask before any uncovered operation on its target. The user's own request for an architecture report, whether they invoked this skill themselves or asked in words, is such a grant for writing the temporary report and nothing beyond it; the agent's choice to invoke this skill is not.
+Sharing repository context with exploration, fact-finding, or design sub-agents, writing the temporary HTML report, opening it in a browser (where the standard report loads Tailwind and Mermaid scripts from external CDNs), and writing glossary entries or accepted ADRs are decision checkpoints (each naming the operation, target path or sub-agent, and what could be changed or exposed). Writing the temporary HTML file does not resolve opening it with external CDN scripts. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and return the findings, path, or drafts with what is waiting.
 
 ### 1. Explore
 

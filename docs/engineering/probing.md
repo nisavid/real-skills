@@ -4,7 +4,7 @@ Use `probing` to find out what happens by trying something and observing the res
 
 ## When to reach for it
 
-Type `/probing`, or the agent can invoke it when the task fits. Invocation keeps the task's existing authority; it does not grant access to credentials, networks, or live state.
+Type `/probing`, or the agent can invoke it when the task fits. Running a trial, what it touches or could expose (such as credentials, network access, installations, publication, or live state), and writing evidence to a task location are decision checkpoints resolved under the agent's autonomy policy; while unresolved, the dependent step holds and the agent reports what is waiting.
 
 | Method | What it covers | What the evidence supports | What may remain unanswered |
 | --- | --- | --- | --- |
@@ -31,8 +31,8 @@ When both results are in, the report gives each with its source and limits, and 
 Find the record of the trial. Compare its version, inputs, environment, and setup one at a time. Age alone decides nothing.
 
 - **The record shows the trial and its result, and records a matching value for every condition that could change the answer.** Cite the observation with its limits. If the manual promises something different, report the promise and the observed behavior separately.
-- **You cannot retrieve the record, establish the trial and its result, or match a material condition.** Run a new trial within your authority. A log or measurement report can still establish what its author recorded.
-- **You lack both a matching observation and an available, authorized run.** Leave the answer unknown. A document, specification, or source lookup by itself supplies no observation of the running parser.
+- **You cannot retrieve the record, establish the trial and its result, or match a material condition.** Run a new trial once its execution checkpoint is resolved. A log or measurement report can still establish what its author recorded.
+- **You lack both a matching observation and an available trial whose checkpoint is resolved.** Leave the answer unknown. A document, specification, or source lookup by itself supplies no observation of the running parser.
 
 **Does a confirmed result mean the feature is ready?**
 

@@ -7,7 +7,7 @@ description: Shared vocabulary for designing deep modules. Use when the user wan
 
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
 
-Since invocation grants no authority, reuse an applicable user grant to send project context to parallel design agents, refactor the selected modules, or write, remove, or run their tests, and if the operation or target is outside that grant, return the design recommendation and ask before acting.
+Sending project context to parallel design sub-agents, refactoring selected modules, and writing, deleting, or running their tests are decision checkpoints (each naming the operation, target modules or test files, and what context leaves the session or what behavior and existing tests could change). The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, return the design recommendation, hold the dependent step, and report what is waiting.
 
 ## Glossary
 

@@ -6,7 +6,7 @@ This fork adds the `probing` skill and its summary and drops "user-invoked" from
 
 ## Skills
 
-You or the agent can invoke these skills when the task fits. Invocation does not grant permission for their effects.
+You or the agent can invoke these skills when the task fits. The agent's autonomy policy decides how each skill's decision checkpoints are resolved.
 
 - **[ask-matt](./ask-matt/SKILL.md)**: Ask which skill or flow fits your situation. A router over the skills in this repo.
 - **[grill-with-docs](./grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.

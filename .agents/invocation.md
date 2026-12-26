@@ -1,6 +1,18 @@
 # Invocation of promoted skills
 
-The promoted engineering and productivity skills are reachable by the user and by the agent. Omit `disable-model-invocation` in Claude frontmatter and `policy.allow_implicit_invocation: false` in Codex metadata for these skills. Keep descriptions clear about when each skill fits. Invocation does not grant authority to perform effects or answer questions reserved for the user. A user's own request for a skill's deliverable, whether they invoked the skill themselves or asked in words, authorizes producing that deliverable where the skill says and nothing beyond it; an agent's choice to invoke a skill authorizes nothing. That limit is on what the request grants by being a request for the deliverable: it does not limit what the request asks for in its own words, and a later step that has its own rule, such as a commit, is decided by that rule. Higher-priority instructions and each skill’s explicit decision boundaries still apply.
+The promoted engineering and productivity skills are reachable by the user and by the agent. Omit `disable-model-invocation` in Claude frontmatter and `policy.allow_implicit_invocation: false` in Codex metadata for these skills. Keep descriptions clear about when each skill fits.
+
+An agent equipped with Real Skills [Unleashed] has the autonomy it would have without it, no more and no less. A skill may add a decision checkpoint that makes an established autonomy intent or general policy specific to its own actions: what to decide, what goes into it, when it comes up, and how it interacts with other checkpoints. Whether a checkpoint is brought to a human operator, resolved by a dispatching or overseeing agent acting on the operator's authority, resolved by the invoking agent from standing orders, judged by the invoking agent on its own, or routed among these case by case is up to the agent's autonomy policy. Skills neither impose nor preclude a resolver, and say nothing that makes invoking a skill grant or cover an operation.
+
+## Writing decision checkpoints in a skill
+
+Packaged plugins do not ship this file, so each skill's checkpoint prose must stand alone. Write checkpoints in terms of that skill's own actions, as briefly as they allow:
+
+- State what has to be decided, what goes into it (the operation, its target, what could be lost or exposed, whose work it touches), when it comes up, and how it relates to other checkpoints.
+- Use the shared short form: the agent's autonomy policy decides how each checkpoint is resolved; while one is unresolved, hold the dependent step and report what is waiting.
+- Do not name who resolves a checkpoint, do not list operations as always requiring separate permission, and do not add wording that makes invocation grant or cover an operation.
+- Keep protections about how an operation runs (disposable isolation, redacting secrets, verifying targets before mutating them, never overwriting existing destinations or remotes) intact.
+- Keep addressing the human where the skill's or step's purpose is to interview or hand work to a person (such as `grilling`, setup choices collected from the person configuring a repo, `to-questionnaire`, `teach`, and the human-run `wizard` script). Fact requests that only a person can supply may stay without precluding another source allowed by the agent's autonomy policy.
 
 Non-promoted skills remain outside this convention; preserve their existing metadata unless their scope is separately approved.
 
@@ -12,7 +24,7 @@ This is about **operative** instructions: a skill's own steps telling the agent 
 
 The Skill tool takes one skill per call. A step that needs two skills is two calls, not one call with two names: say so (`Call the Skill tool twice, for "grilling" and "domain-modeling"`), not "call it with X and Y," which reads as a single call taking both.
 
-Call a skill only if it is eligible for agent invocation and its actions are within the current authority. A missing setup prerequisite may be addressed by invoking `setup-matt-pocock-skills` only when governing instructions permit; otherwise tell the user to invoke it. The setup skill’s draft and consequential decisions still require confirmation.
+Call a skill only if it is eligible for agent invocation; its own decision checkpoints still apply under the agent's autonomy policy. When a setup prerequisite is missing, running `setup-matt-pocock-skills` is a decision checkpoint: call the Skill tool with `setup-matt-pocock-skills` once resolved, or hold dependent tracker operations and report the missing setup while unresolved. Its draft writes and legacy-migration steps remain their own decision checkpoints.
 
 ## Passive vs active domain work
 
