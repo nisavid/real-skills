@@ -4,11 +4,11 @@
 
 It reads the tickets as a **task graph**, not a list. Blocking edges decide what can start, so at any moment there is a **frontier** of tickets whose blockers have all landed, and every ticket on the frontier runs at once. That is the difference from working the tickets one by one. The graph's shape sets the pace, not the tickets' order on the tracker.
 
-Once every ticket has merged, the integration branch tip contains the candidate for the HEAD-based review. Before re-review, each correction or refactor is committed on the fixer's own branch and lands through the merger. This includes automatic refactoring and corrections from its review. The completed refactor baseline names the independently reviewed final revision and assessment. Pushing, opening or readying a PR, and closing tickets on a hosted tracker are separate decision checkpoints beyond local commits.
+Once every ticket has merged, the integration branch tip contains the candidate for the HEAD-based review. Before re-review, each correction or refactor is committed on the fixer's own branch and lands through the merger. This includes automatic refactoring and corrections from its review. The completed refactor baseline names the independently reviewed final revision and assessment. Pushing, opening or readying a PR, and closing landed tickets go ahead unless the agent's autonomy policy holds them (keeping review before push).
 
 ## When to reach for it
 
-Type `/implement-spec`, or the agent can invoke it when the task fits. Pushing, opening or readying a PR, and closing tickets on a hosted tracker are decision checkpoints for their operations and targets under the agent's autonomy policy (local markdown tickets are resolved directly): if already settled, the agent carries on; while left open, it stops at the integration branch and reports the pending operations.
+Type `/implement-spec`, or the agent can invoke it when the task fits. Pushing, opening or readying a PR, and closing landed tickets proceed unless the agent's autonomy policy holds them; when held, the run stops at the integration branch and reports the pending operations and any tickets waiting on them.
 
 | Your situation | Reach for |
 | --- | --- |
@@ -33,7 +33,7 @@ The integration branch holds the tickets and review fixes that have merged. The 
 
 Each fixer follows steps 1 and 3.
 
-The tracker and whether a pull request was requested decide whether the run uses a PR path. When a PR is called for, the skill opens a draft PR after the first merge if its push and draft-PR checkpoint is settled. At step 8, once all tickets and review fixes have landed: if no PR exists yet and the push-and-PR checkpoint is still open, hosted tickets stay open and the run reports the integration branch, the pending push and PR, and the tickets waiting on them; when that checkpoint is settled by step 8 (or a draft PR already exists), it pushes the independently reviewed final commit once the final push checkpoint is settled, verifies that the remote branch head is that commit, opens the PR if needed, and marks it ready once the ready-for-review checkpoint is settled (leaving hosted tickets open and reporting pending operations and waiting tickets if any PR checkpoint stays open). When no PR is called for, no push is required: the run stops on the integration branch and resolves each fully merged ticket directly on a local markdown tracker, or once the hosted ticket-closure checkpoint is settled on a hosted tracker, reporting any unmerged work or pending operations.
+The tracker and whether a pull request was requested decide whether the run uses a PR path. When a PR is called for, the skill pushes the branch and opens a draft PR after the first merge unless the agent's autonomy policy holds pushing or PR creation. At step 8, once all tickets and review fixes have landed and passed independent review: if the autonomy policy holds pushing or opening a PR and no PR exists yet, hosted tickets stay open and the run reports the integration branch, the pending push and PR, and the tickets waiting on them; otherwise it pushes the final reviewed commit, verifies that the remote branch head is that commit, opens the PR if needed, and marks it ready (holding any step the autonomy policy holds, keeping hosted tickets open, and reporting the pending operations and waiting tickets). When no PR is called for, no push is required: the run stops on the integration branch and resolves each fully merged ticket directly on a local markdown tracker, or on a hosted tracker unless the autonomy policy holds hosted ticket closure, reporting any unmerged work or pending operations.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -45,7 +45,7 @@ This is the question the skill exists to answer. Before it shipped, people kept 
 
 **Does it need GitHub? I want it to stop at the branch.**
 
-No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." The run now ends on the integration branch. A PR opens only when the configured tracker closes work through PRs or you ask for one, so on a local markdown tracker the run resolves the tickets whose work has merged directly and reports any still pending. Closing hosted tickets, and any push or PR, remain decision checkpoints; carry on when settled, and list them as pending when left open.
+No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." The run now ends on the integration branch. A PR opens only when the configured tracker closes work through PRs or you ask for one, so on a local markdown tracker the run resolves the tickets whose work has merged directly and reports any still pending. Hosted ticket closure and any push or PR go ahead unless the agent's autonomy policy holds them, and are listed as pending when held.
 
 **Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
 
@@ -78,7 +78,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
 - All merged work lands on one integration branch, and a PR exists only if the tracker closes work through PRs or one was requested.
-- Landed tickets are resolved, except hosted tickets that stay open because an open PR covers them, a push or PR checkpoint they wait on is still open, or their hosted closure checkpoint is still open; for open checkpoints, the run lists the pending operations and the tickets waiting on them.
+- Landed tickets are resolved, except hosted tickets that stay open because an open PR covers them or because the agent's autonomy policy holds the push, PR, or hosted closure they wait on; when held, the run lists the pending operations and the tickets waiting on them.
 
 ## Where it fits
 

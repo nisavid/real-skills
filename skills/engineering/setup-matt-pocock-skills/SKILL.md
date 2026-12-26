@@ -15,7 +15,7 @@ This is a prompt-driven skill, not a deterministic script. Explore, present what
 
 ## Process
 
-Initializing Git, adding a remote, creating tracker labels, writing the generated configuration files, and migrating legacy glossary files are decision checkpoints (each naming the operation, target host, repository, or file paths, and what existing files or tracker state they touch). The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed operation and target.
+Initializing Git, adding a remote, writing the generated configuration files, and migrating legacy glossary files are decision checkpoints (each naming the operation, target host, repository, or file paths, and what existing files or tracker state they touch). The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed operation and target. Once the label choice and config writes are settled, creating missing configured labels on GitHub or GitLab goes ahead unless the agent's autonomy policy holds hosted tracker writes (when held, still write the config files, name the missing labels as pending, and note that skills applying them depend on their creation).
 
 ### 1. Explore
 
@@ -108,7 +108,7 @@ The block:
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
-When Section B ran on GitHub or GitLab, creating each configured label the selected tracker lacks (`gh label create` / `glab label create`, using the explicit target recorded above) follows its own label-creation checkpoint: carry on if it is already settled, and otherwise leave label creation pending without holding the config file writes below.
+When Section B ran on GitHub or GitLab and the label choice and config writes are settled, create each configured label the selected tracker lacks (`gh label create` / `glab label create`), using the explicit target recorded above, unless the agent's autonomy policy holds hosted tracker writes (when held, leave label creation pending without holding the config file writes below).
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
@@ -122,4 +122,4 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 ### 5. Done
 
-Report setup complete only when no checkpoint is still held. When complete, tell the user which engineering skills will now read from these files, and mention that `docs/agents/*.md` can be edited directly later (re-running this skill is only necessary to switch issue trackers or restart from scratch). If any checkpoint remains open, report what was written and what is still pending (such as Git initialization, remote setup, config file writes, legacy glossary migration, or label creation). When label creation is pending, name the missing labels and note that skills applying them depend on their creation.
+Report setup complete only when no checkpoint or hosted write is held. When complete, tell the user which engineering skills will now read from these files, and mention that `docs/agents/*.md` can be edited directly later (re-running this skill is only necessary to switch issue trackers or restart from scratch). If any checkpoint remains open or a hosted write is held, report what was written and what is still pending (such as Git initialization, remote setup, config file writes, legacy glossary migration, or label creation). When label creation is pending, name the missing labels and note that skills applying them depend on their creation.

@@ -62,7 +62,7 @@ Not built in. Commits go straight to the current branch. Several people find thi
 
 **`code-review` says it cannot see my changes.**
 
-`code-review` reviews `git diff <fixed-point>...HEAD`, which excludes staged and working-tree changes. So `implement` commits first and reviews from the commit the run started at. If commits are held, nothing was reviewed and its report says so: commit the work, then run `code-review` against the commit you started from. Verify HEAD contains the intended work and the fixed point identifies this slice. A later edit is not covered by an earlier clean review; checkpoint it and refresh the affected review before pushing.
+`code-review` reviews `git diff <fixed-point>...HEAD`, which excludes staged and working-tree changes. So `implement` commits first and reviews from the commit the run started at. If commits are held, nothing was reviewed and its report says so: commit the work, then run `code-review` against the commit you started from. Verify HEAD contains the intended work and the fixed point identifies this slice. A later edit is not covered by an earlier clean review; commit it and refresh the affected review before pushing.
 
 Separately, some people do not want the review inside the run at all, because an agent reviewing the code it just wrote is biased toward its own solution. Running [code-review](https://aihero.dev/skills-code-review) in a fresh session against a fixed point is a valid alternative. The same bias is why that skill runs its two axes in separate sub-agents.
 

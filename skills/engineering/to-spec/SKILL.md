@@ -5,7 +5,7 @@ description: "Turn the current conversation into a spec and publish it to the pr
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-Settling the proposed test seams and publishing and labeling the spec on a hosted tracker (naming the target tracker and issue) are decision checkpoints. Settling the seams does not by itself settle hosted publishing. For a local markdown tracker, write the spec file directly once the seams are settled. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report what is waiting.
+Settling the proposed test seams is a decision checkpoint. The agent's autonomy policy decides how it is resolved: if it is already settled, carry on; hold only what it leaves open, and report the proposed seams. Once the seams are settled, writing and publishing the spec with the `ready-for-agent` label go ahead unless the agent's autonomy policy holds hosted publishing (when held, hold publishing and return the draft with its proposed target).
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, configuring them with `setup-matt-pocock-skills` is a decision checkpoint under the agent's autonomy policy. If it is already settled, call the Skill tool with "setup-matt-pocock-skills"; otherwise hold tracker operations and report the missing setup.
 
@@ -17,7 +17,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Present these proposed seams as a decision checkpoint before writing the spec (they also feed `tdd` downstream). If the agent's autonomy policy already settles them, carry on; otherwise hold writing the spec and report the proposed seams.
 
-3. Write the spec using the template below. On a local markdown tracker, write the spec file directly once the seams are settled. On a hosted tracker, publishing the spec and applying the `ready-for-agent` triage label to the selected target is a decision checkpoint; if the agent's autonomy policy already settles it, carry on, and otherwise hold publishing and return the draft with its proposed target. Once written or published with the `ready-for-agent` triage label, no additional triage is needed.
+3. Write the spec using the template below, then publish it to the project issue tracker and apply the `ready-for-agent` triage label (no additional triage is needed). If the agent's autonomy policy holds publishing to a hosted tracker, hold publishing and return the draft with its proposed target.
 
 <spec-template>
 

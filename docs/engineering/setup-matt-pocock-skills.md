@@ -4,7 +4,7 @@
 
 Those files hold each repo's skill configuration. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
-It is a prompt-driven skill, not a deterministic script. Git initialization, remote setup, legacy-file migration, label creation, and writing the generated configuration files are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while reporting the proposed step and target. It reads your `git remote`, `CLAUDE.md` and `GLOSSARY.md`, proposes what it found, and collects the setup choices from you.
+It is a prompt-driven skill, not a deterministic script. Git initialization, remote setup, legacy-file migration, and writing the generated configuration files are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while reporting the proposed step and target. Once the label choice and config writes are settled, creating missing configured labels on GitHub or GitLab goes ahead unless the agent's autonomy policy holds hosted tracker writes (when held, config files still write and missing labels are reported as pending). It reads your `git remote`, `CLAUDE.md` and `GLOSSARY.md`, proposes what it found, and collects the setup choices from you.
 
 ## When to reach for it
 
@@ -70,7 +70,7 @@ This is a known gap, and still open. The file-selection rule is "edit `CLAUDE.md
 
 **It didn't create my triage labels.**
 
-When `triage` is installed and you choose GitHub or GitLab, setup records the selected triage-label mapping and creates any configured labels missing from the tracker once the label-creation checkpoint is settled; if that checkpoint stays open, setup still writes the config files (when their write checkpoint is settled) and reports the missing labels as pending. If `triage` is not installed, setup skips the mapping and label creation.
+When `triage` is installed and you choose GitHub or GitLab, setup records the selected triage-label mapping and creates any configured labels missing from the tracker once the label choice and config writes are settled, unless the agent's autonomy policy holds hosted tracker writes (when held, setup still writes the config files and reports the missing labels as pending). If `triage` is not installed, setup skips the mapping and label creation.
 
 Wayfinder's `wayfinder:map` and `wayfinder:<type>` labels are separate; setup does not create them. Create those labels before using wayfinder with a tracker that requires labels to exist first.
 
@@ -90,7 +90,7 @@ One long-standing complaint says yes, in these words: *"having a skill to set up
 
 - `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
-- The tracker it proposed matches the remote you use, and any missing configured labels are created once the label-creation checkpoint is settled (or reported as pending while that checkpoint is open).
+- The tracker it proposed matches the remote you use, and any missing configured labels are created once label choices and config writes are settled (or reported as pending if the autonomy policy holds hosted tracker writes).
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
 
