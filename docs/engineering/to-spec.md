@@ -25,7 +25,7 @@ Reach for it when the build is too big for one agent [session](https://www.aiher
 
 The spec exists because context windows end. You settled many things while [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling): the shape of the solution, the choices you argued through, and what you deliberately refused. All of that is in one conversation that you are about to clear. The spec keeps it.
 
-So the spec does not validate or decide anything. It records what you decided, in your project's own vocabulary, so a fresh session can pick up the work without you explaining it again. If the spec states something you never said, that is a defect.
+So the spec does not invent new decisions. It records what was settled (by the user or at a checkpoint the autonomy policy settles, such as the test seams), in your project's own vocabulary, so a fresh session can pick up the work without re-explaining it. If the spec states something nobody settled, that is a defect.
 
 ## Seams before prose
 
@@ -67,7 +67,7 @@ A tracker issue may not return a very large spec in full, and there is no local 
 - It starts writing instead of asking you a new round of questions.
 - It shows you the seams before it writes, and proposes as few as it can.
 - It uses your project's nouns, not generic product-management boilerplate.
-- You remember making every decision in it. It invented nothing to fill a section.
+- Every decision in it was settled (by you or at a checkpoint the autonomy policy settled, such as the seams). It invented nothing to fill a section.
 - The out-of-scope section lists real things. The things you refused are usually the most useful lines on the page.
 
 ## Where it fits

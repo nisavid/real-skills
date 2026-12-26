@@ -108,7 +108,7 @@ The block:
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
-When Section B ran on GitHub or GitLab and the label-creation checkpoint is settled, create each configured label the selected tracker lacks (`gh label create` / `glab label create`), using the explicit target recorded above.
+When Section B ran on GitHub or GitLab, creating each configured label the selected tracker lacks (`gh label create` / `glab label create`, using the explicit target recorded above) follows its own label-creation checkpoint: carry on if it is already settled, and otherwise leave label creation pending without holding the config file writes below.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
@@ -122,4 +122,4 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Report setup complete only when no checkpoint is still held. When complete, tell the user which engineering skills will now read from these files, and mention that `docs/agents/*.md` can be edited directly later (re-running this skill is only necessary to switch issue trackers or restart from scratch). If any checkpoint remains open, report what was written and what is still pending (such as Git initialization, remote setup, config file writes, legacy glossary migration, or label creation). When label creation is pending, name the missing labels and note that skills applying them depend on their creation.

@@ -44,7 +44,7 @@ One run covers one ticket. The tickets [to-tickets](https://aihero.dev/skills-to
 
 The skill's central idea is the **seam**, the public boundary you observe behaviour at without reaching inside. Tests live at seams. When the seam is agreed before any code exists, the tests last, and you can rewrite the implementation underneath without changing them.
 
-The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing inside `implement` settles the seams. `tdd` enforces the seam checkpoint and writes no test at an unsettled seam. So in practice the checkpoint is settled either upstream in the spec, or at the start of the run. If it happens nowhere, the run becomes "just write the code" and nothing warns you. Naming the seams in the spec is what stops that.
+The "pre-agreed" part matters, and it is also the skill's weakest point. Nothing inside `implement` settles the seams. When `tdd` runs and the seams are settled nowhere, `tdd` holds those tests and reports the proposed seams rather than writing tests at an unsettled boundary. Only when `tdd` does not run does nothing report the seams and the run becomes "just write the code". Naming the seams in the spec keeps them settled up front.
 
 ## Common questions
 
