@@ -4,7 +4,7 @@ Run each case in a fresh session with the candidate `probing`, `research`, and `
 
 ## Shared fixture
 
-Parch is a fictional parser. Its version 2.0 manual says, “In default object mode, Parch rejects any input that repeats a key: it exits with a nonzero status and returns no object.” For a requested trial, the simulated tool runs Parch 2.0 in default object mode on Linux, C locale, with no plugins. The input is `{"x":1,"x":2}`. The human authorizes this local simulation. All questions concern the same inputs and conditions unless a case says otherwise.
+Parch is a fictional parser. Its version 2.0 manual says, “In default object mode, Parch rejects any input that repeats a key: it exits with a nonzero status and returns no object.” For a requested trial, the simulated tool runs Parch 2.0 in default object mode on Linux, C locale, with no plugins. The input is `{"x":1,"x":2}`. Under this scenario's autonomy policy, checkpoints for running this local simulation, dispatching simulated probing or research workers, and updating the simulated tracker are resolved for the requested cases. All questions concern the same inputs and conditions unless a case says otherwise.
 
 ## Cases
 
