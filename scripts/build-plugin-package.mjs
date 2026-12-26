@@ -84,34 +84,23 @@ for (const path of selected) {
   requirePath(`${root}/agents/openai.yaml`, false);
   validateSkillTree(root, root);
 }
-const catalogSelections = new Set();
-for (const [path, source] of [
-  [".claude-plugin/marketplace.json", "claude"],
-  [".agents/plugins/marketplace.json", "codex"],
-]) {
+const catalogPins = new Set();
+for (const path of [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"]) {
   const catalog = JSON.parse(readFileSync(join(repo, path)));
-  const plugins = catalog?.plugins;
-  if (!Array.isArray(plugins)) throw new Error(`Invalid marketplace plugins: ${path}`);
-  const route = plugins[0]?.source;
-  const local = plugins.length === 1 && plugins[0]?.name === manifest.name &&
-    (source === "claude" ? route === "./" : route?.source === "local" && route.path === "./");
-  const shared = catalog.name === "real-skills" && plugins.length === variants.size &&
-    new Set(plugins.map((plugin) => plugin?.source?.ref)).size === variants.size &&
-    [...variants.keys()].every((name) => {
-      const route = plugins.find((plugin) => plugin?.name === name)?.source;
-      return route?.source === "url" && route.url === "https://github.com/nisavid/real-skills" &&
-        typeof route.ref === "string" &&
-        (/^[0-9a-f]{40}$/.test(route.ref) || /^refs\/tags\/v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\+from\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)$/.test(route.ref)) &&
-        Object.keys(route).length === 3;
+  const plugins = Array.isArray(catalog?.plugins) ? catalog.plugins : [];
+  const pins = new Map(plugins.map((plugin) => [plugin?.name, plugin?.source?.sha]));
+  // Clients document `ref` as a branch or tag, so only `sha` pins a commit.
+  const pinned = catalog?.name === "real-skills" && plugins.length > 0 &&
+    pins.size === plugins.length && new Set(pins.values()).size === plugins.length &&
+    plugins.every((plugin) => {
+      const pin = plugin?.source;
+      return variants.has(plugin?.name) && pin?.source === "url" && pin.url === "https://github.com/nisavid/real-skills" &&
+        typeof pin.sha === "string" && /^[0-9a-f]{40}$/.test(pin.sha) && Object.keys(pin).length === 3;
     });
-  if (!local && !shared) {
-    throw new Error(`Marketplace must select the native root or the two shared variant sources: ${path}`);
-  }
-  const selection = local ? "local" : JSON.stringify([...variants.keys()].map((name) =>
-    plugins.find((plugin) => plugin.name === name).source.ref));
-  catalogSelections.add(selection);
+  if (!pinned) throw new Error(`Marketplace must pin each edition to a full commit ID in sha: ${path}`);
+  catalogPins.add(JSON.stringify([...pins].sort()));
 }
-if (catalogSelections.size !== 1) throw new Error("Marketplace catalogs disagree on local routing or shared variant refs.");
+if (catalogPins.size !== 1) throw new Error("Marketplace catalogs disagree on edition pins.");
 try {
   lstatSync(join(repo, "plugin.json"));
   throw new Error("Root plugin.json would override native discovery. Use the native manifests.");

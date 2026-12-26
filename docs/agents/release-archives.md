@@ -26,6 +26,12 @@ Allocate one release version for both archives and all supported surfaces using 
 
 In the selected edition's source checkout, before freezing the release source, write the allocated full release version to `package.json`, run `node scripts/sync-plugin-version.mjs` to synchronize the Claude manifest, and run `npm run build-plugin-package` to regenerate the Codex manifest. Verify that all three versions equal the allocation, retain the promoted skill bytes and invocation settings, and run the native package procedure. Commit and independently review the resulting release candidate before using it as the source commit. For [Leashed], point `stable-vanilla-plus` at that same reviewed commit after the GitHub release and archive checks are complete. Qualify repository-marketplace installation and updates separately for each selected harness.
 
+The release commit's own catalogs still pin an earlier release, so a marketplace added at that commit does not serve the new one. Qualify the repository marketplace in this order:
+
+1. Publish the GitHub release and complete its archive checks.
+2. Move the pin in both catalogs to the release commit in a reviewed change, under [the catalog pin rule](plugin-packaging.md).
+3. From the commit that holds the moved pin, not the release commit, qualify installation and updates. Confirm that the installed version is the new release.
+
 Run the following Bash block from the checkout containing the reviewed procedure and builder. Supply the five required environment variables named below. To replay a retained tar, also set `SOURCE_TAR` to its absolute path; the block copies those bytes into the new output directory. With `SOURCE_TAR` unset or empty, it generates a tar with the canonical `real-skills-<full SHA>/` root. `OUTPUT_DIR` must name a new directory outside the checkout; keep the source commit available in this checkout's Git object database. Set `SOURCE_SHA256` from the retained, independently identified source tar, rather than deriving it inside this invocation. If preparing that tar for the first time, generate it with the same Git archive and gzip command, record its hash and source provenance, and use those fixed bytes for verification.
 
 ```bash
