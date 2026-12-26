@@ -119,7 +119,7 @@ Do NOT propose interfaces yet. After the file is written, choosing which candida
 
 ### 3. Grilling loop
 
-Once the candidate checkpoint is settled, call the Skill tool with "grilling" to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once the candidate checkpoint is settled, call the Skill tool with "grilling" to walk the decision tree with the user: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 
 Side effects happen inline as decisions crystallize; call the Skill tool with "domain-modeling" to keep the domain model current as you go:
 
