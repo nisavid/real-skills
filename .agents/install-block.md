@@ -14,7 +14,7 @@ One install story, one wording. `README.md`, `.changeset/*`, and every page unde
 
 **Claude**
 
-1. Open your profile menu, then choose **Settings**, **Customize**, and **Plugins**.
+1. Select **Plugins** in the sidebar. If your sidebar shows **Customize**, select it, then **Plugins**.
 2. Choose **Add**, then **Upload plugin**.
 3. Select the Claude ZIP and choose **Upload**.
 
