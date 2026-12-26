@@ -25,7 +25,7 @@ Type `/implement-spec`, or the agent can invoke it when the task fits. Pushing, 
 
 ## The integration branch
 
-The integration branch holds the tickets and review fixes that have merged. The orchestrator passes each implementer and each fixer any context needed for its checkpoints. The run keeps and reports every worktree with uncommitted or unmerged work. Each implementer:
+The integration branch holds the tickets and review fixes that have merged. The orchestrator passes each implementer and each fixer a pointer to the request this run is carrying out (or its relevant constraints as text when they exist only in the conversation) along with any context needed for its checkpoints. The run keeps and reports every worktree with uncommitted or unmerged work. Each implementer:
 
 1. confirms its worktree is based on the integration branch before it starts and resets onto it if needed,
 2. builds its ticket with [tdd](https://aihero.dev/skills-tdd), red-green one slice at a time,
