@@ -51,3 +51,9 @@ On Codex 0.161.0, the `@mattpocock` marketplace install loads the promoted model
 `@mattpocock` is now the lead route on Codex, Copilot and VS Code, at the cost of a one-time opt-in on Copilot. Claude Code stays on `claude-plugins-official`, as in the 2026-08-05 update, because it auto-updates by default and needs no `marketplace add`.
 
 The version invariant above now applies to every managed route. `npm run version` already keeps it by running `scripts/sync-plugin-version.mjs`. `marketplace.json` has no `version` field, so it can't drift.
+
+## Fork note, 2026-12-26: catalogs pin releases
+
+This note applies to `nisavid/real-skills` only. Since [#204](https://github.com/nisavid/real-skills/pull/204), both catalogs here pin each released edition by commit. The fallback in the 2026-08-05 update, using `.claude-plugin/marketplace.json` to install an unreleased commit or a fork, therefore no longer holds: adding the marketplace from a checkout or a fork still installs the pinned release.
+
+To try a checkout in Claude Code, run `claude --plugin-dir <checkout>`. It [loads the plugin from that directory for one session](https://code.claude.com/docs/en/plugins/cli-reference#flags-that-load-a-plugin-for-one-session), without installing it.

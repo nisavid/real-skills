@@ -3,8 +3,6 @@ name: code-review
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Since invocation grants no authority, reuse an applicable user grant to fetch the referenced tracker item or share the diff, standards, and spec with the selected reviewers, and if a lookup or dispatch is outside that grant, report the pending operation and target and ask before proceeding.
-
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
@@ -12,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-The issue tracker should have been provided to you. If not, call the Skill tool with "setup-matt-pocock-skills" when governing instructions permit; otherwise tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker should have been provided to you. If not, configuring it with `setup-matt-pocock-skills` is a decision checkpoint under the agent's autonomy policy. If it is already settled, call the Skill tool with "setup-matt-pocock-skills"; otherwise hold tracker lookups and report the missing setup.
 
 ## Delegation boundary
 
@@ -26,7 +24,7 @@ Apply the governing model eligibility rules before local work or delegation, and
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Whatever fixed point was supplied (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.) pins the diff. If none was supplied, ask for it rather than guessing (unless the invoking workflow or autonomy policy already settles it).
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
@@ -39,7 +37,7 @@ Look for the originating spec, in this order:
 1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in the tracker doc.
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+4. If nothing is found, ask where the spec is (unless the invoking workflow or autonomy policy already supplies it or states there is none). If there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
@@ -93,13 +91,13 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 ## Review rounds and the clean-review handoff
 
-The review coordinator returns findings; the owning implementation coordinator handles authorized corrections. Keep the two axis reports separate while resolving their findings through the governing review and adjudication policy. A missing Spec review limits the claim; it does not establish spec compliance. This skill does not replace required repository review or authorize edits in a read-only review.
+The review coordinator returns findings; the owning implementation coordinator handles corrections. Keep the two axis reports separate while resolving their findings through the governing review and adjudication policy. A missing Spec review limits the claim; it does not establish spec compliance. This skill does not replace required repository review, and a read-only review does not carry edits into the checkout.
 
 For every correction, the fixer selected by the owning workflow (the owning implementation coordinator by default) calls the Skill tool with "tdd" where possible, at pre-agreed seams, including its quick refactor after each RED and each GREEN. The fixer checkpoints its task-owned corrections through the governing Git workflow before a HEAD-based re-review, so that review includes the corrected candidate. Re-review that candidate independently under the governing policy; keep review before push. A changed candidate or relevant evidence dependency makes affected passes stale.
 
 After **every completed clean code review**, hand the reviewed candidate, covered scope, assessment inputs, and review result to the owning implementation coordinator, which calls the Skill tool with "improve-codebase-architecture" in automatic mode; that skill owns the completed-baseline exception, baseline recording, and event reconciliation. When no implementation coordinator owns the reviewed work, return the clean result to the requester instead. Review coordinators return the event; leaf reviewers never initiate refactoring, and no review recursively runs the deep-refactor workflow inside itself.
 
-Report unresolved findings, missing authority, or a stalled loop's actual cause through the owning workflow. A round limit is neither a clean result nor a reason to claim completion.
+Report unresolved findings, unresolved checkpoints, or a stalled loop's actual cause through the owning workflow. A round limit is neither a clean result nor a reason to claim completion.
 
 ## Why two axes
 

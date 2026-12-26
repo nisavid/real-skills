@@ -12,13 +12,13 @@ Issues and specs for this repo live as GitLab issues. Use the [`glab`](https://g
 - **Close**: `glab issue close <number>`. `glab issue close` does not accept a closing comment, so post the explanation first with `glab issue note <number> --message "..."`, then close.
 - **Merge requests**: GitLab calls PRs "merge requests". Use `glab mr create`, `glab mr view`, `glab mr note`, etc., the same shape as `gh pr ...` with `mr` in place of `pr` and `note`/`--message` in place of `comment`/`--body`.
 
-The setup draft must record the confirmed host, project URL and numeric project ID here. Pass `--repo <confirmed-project-url>` to every supported `glab issue`, `glab mr`, and `glab label` command in this document. For `glab api`, pass `--hostname <confirmed-host>` and use the confirmed numeric project ID in place of `:id`; never rely on checkout-derived placeholders. Verify `glab repo view <confirmed-project-url>` resolves the intended project before any mutation. If a command cannot target the confirmed project explicitly, stop rather than infer another remote.
+The setup draft must record the selected host, project URL and numeric project ID here. Pass `--repo <selected-project-url>` to every supported `glab issue`, `glab mr`, and `glab label` command in this document. For `glab api`, pass `--hostname <selected-host>` and use the selected numeric project ID in place of `:id`; never rely on checkout-derived placeholders. Verify `glab repo view <selected-project-url>` resolves the intended project before any mutation. If a command cannot target the selected project explicitly, stop rather than infer another remote.
 
 ## Merge requests as a triage surface
 
 **MRs as a request surface: no.** _(Set to `yes` if this repo treats external merge requests as feature requests; `/triage` reads this flag.)_
 
-This flag controls discovery only. Selecting or explicitly naming an MR does not authorize checking out or executing its code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
+This flag controls discovery only. Selecting or explicitly naming an MR never satisfies the verification boundary and never permits running MR code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
 
 When set to `yes`, MRs run through the same labels and states as issues, using the `glab mr` equivalents:
 
@@ -41,7 +41,7 @@ Run `glab issue view <number> --comments`.
 Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
 
 - **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `glab issue create --label wayfinder:map`. (On GitLab tiers with native epics, an epic may hold the map instead; a labelled issue works everywhere.)
-- **Child ticket**: an issue carrying `Part of #<map>` at the top of its description, linked to the map (`glab issue create --linked-issues <map> --link-type relates_to`), and labels `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`/`probing`). Before labelling a probing ticket, create the `wayfinder:probing` label with that exact name if it is missing. Once claimed, the ticket is assigned to the driving dev.
+- **Child ticket**: an issue carrying `Part of #<map>` at the top of its description, linked to the map (`glab issue create --linked-issues <map> --link-type relates_to`), and labels `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`/`probing`). A probing ticket requires a label with the exact name `wayfinder:probing`. Once claimed, the ticket is assigned to the driving dev.
 - **Blocking**: GitLab's **native blocking link**, the canonical, UI-visible representation. Add it with the `/blocked_by #<n>` quick action, posted as a note (`glab issue note <child> --message "/blocked_by #<blocker>"`). Native blocking links are a Premium/Ultimate feature; on the free tier (or where unavailable) fall back to a `Blocked by: #<n>, #<n>` line at the top of the description. A ticket is unblocked when every blocker is closed.
 - **Frontier query**: combine the map's linked issues from `glab api projects/:id/issues/<map>/links` with issues whose `Part of #<map>` marker names this map, including older marker-only children. Deduplicate by issue ID. A linked issue whose marker names another map is not a child of this map. Keep open issues carrying a `wayfinder:<type>` label; drop any with an open blocker: a native `blocked_by` link to an open issue (`glab api projects/:id/issues/<child-iid>/links`), or an open issue in the `Blocked by` line, or an assignee; first in map order wins.
 - **Claim**: `glab issue update <n> --assignee @me`, the session's first write.

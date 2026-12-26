@@ -90,6 +90,11 @@ test("Codex discovers exactly the Unleashed promoted skills with no long descrip
   assertPromotedSkills(plugin, root);
 });
 
+function putLocalCatalog(root) {
+  mkdirSync(join(root, ".agents/plugins"), { recursive: true });
+  writeFileSync(join(root, ".agents/plugins/marketplace.json"), JSON.stringify({ name: "fixture", plugins: [{ name: "real-skills-leashed", source: { source: "local", path: "./" } }] }));
+}
+
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), "codex-plugin-fixture-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -97,7 +102,7 @@ function fixture(t) {
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), bytes);
   }
-  put(".agents/plugins/marketplace.json", JSON.stringify({ name: "fixture", plugins: [{ name: "real-skills-leashed", source: { source: "local", path: "./" } }] }));
+  putLocalCatalog(root);
   for (const [bucket, name] of [["engineering", "alpha"], ["productivity", "beta"], ["misc", "unpromoted"]]) {
     put(`skills/${bucket}/${name}/SKILL.md`, `---\nname: ${name}\ndescription: A compatibility control.\n---\n# ${name}\n`);
   }

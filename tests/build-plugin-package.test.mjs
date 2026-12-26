@@ -9,6 +9,21 @@ import { test } from "node:test";
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 
+const catalogPaths = [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"];
+const [leashedPin, unleashedPin, otherPin] = ["1", "2", "3"].map((digit) => digit.repeat(40));
+
+function pinnedEntry(name, sha) {
+  return { name, source: { source: "url", url: "https://github.com/nisavid/real-skills", sha } };
+}
+
+function pinnedCatalog(...plugins) {
+  return { name: "real-skills", plugins: plugins.length ? plugins : [pinnedEntry("real-skills-leashed", leashedPin)] };
+}
+
+function putCatalogs(f, claude, codex = claude) {
+  for (const [index, catalog] of [claude, codex].entries()) f.put(catalogPaths[index], JSON.stringify(catalog));
+}
+
 function fixture(t, name = "real-skills-leashed") {
   const root = mkdtempSync(join(tmpdir(), "plugin-package-test-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
@@ -23,8 +38,7 @@ function fixture(t, name = "real-skills-leashed") {
   put("package.json", JSON.stringify({ version: "1.3.1" }));
   put(".claude-plugin/plugin.json", JSON.stringify(manifest, null, 2) + "\n");
   put("LICENSE", "MIT attribution fixture\n");
-  put(".agents/plugins/marketplace.json", JSON.stringify({plugins:[{name,source:{source:"local",path:"./"}}]}));
-  put(".claude-plugin/marketplace.json", JSON.stringify({plugins:[{name,source:"./"}]}));
+  putCatalogs({ put }, pinnedCatalog());
   put("skills/engineering/tdd/SKILL.md", "---\nname: tdd\n---\n# TDD\n");
   put("skills/engineering/tdd/agents/openai.yaml", "policy:\n  allow_implicit_invocation: false\n");
   put("skills/engineering/tdd/references/binary.bin", Buffer.from([0, 255, 13, 10]));
@@ -240,175 +254,104 @@ test("build preserves executable source bits and unrelated repository contents",
   assert.equal(f.run("--check").status, 0);
 });
 
-test("catalogs must resolve the native repository root and retain the plugin identity", async (t) => {
+test("build and check refuse catalogs that select a directory or rename the plugin, without writes", async (t) => {
+  const [claude, codex] = catalogPaths;
+  const select = (f, path, source) => f.put(path, JSON.stringify(pinnedCatalog({ name: "real-skills-leashed", source })));
+  const refused = (path) => new RegExp(`Marketplace must pin each edition .*: ${path.replaceAll(".", "\\.")}\\n`);
   const cases = {
-    "Claude copied-tree routing": (f) => f.put(".claude-plugin/marketplace.json", JSON.stringify({plugins:[{name:"real-skills-leashed",source:"./plugins/real-skills-leashed"}]})),
-    "Codex copied-tree routing": (f) => f.put(".agents/plugins/marketplace.json", JSON.stringify({plugins:[{name:"real-skills-leashed",source:{source:"local",path:"./plugins/real-skills-leashed"}}]})),
-    "changed plugin identity": (f) => f.put(".agents/plugins/marketplace.json", JSON.stringify({plugins:[{name:"renamed",source:{source:"local",path:"./"}}]})),
-    "portable discovery override": (f) => f.put("plugin.json", JSON.stringify({name:"real-skills-leashed"})),
+    "Claude repository root": [refused(claude), (f) => select(f, claude, "./")],
+    "Codex repository root": [refused(codex), (f) => select(f, codex, { source: "local", path: "./" })],
+    "repository root in both catalogs": [refused(claude), (f) => { select(f, claude, "./"); select(f, codex, { source: "local", path: "./" }); }],
+    "Claude copied-tree routing": [refused(claude), (f) => select(f, claude, "./plugins/real-skills-leashed")],
+    "Codex copied-tree routing": [refused(codex), (f) => select(f, codex, { source: "local", path: "./plugins/real-skills-leashed" })],
+    "changed plugin identity": [refused(codex), (f) => f.put(codex, JSON.stringify(pinnedCatalog(pinnedEntry("renamed", leashedPin))))],
+    "portable discovery override": [/Root plugin\.json would override native discovery/, (f) => f.put("plugin.json", JSON.stringify({ name: "real-skills-leashed" }))],
   };
-  for (const [name, change] of Object.entries(cases)) await t.test(name, (t) => {
-    const f = fixture(t);
-    assert.equal(f.run().status, 0);
-    change(f);
-    const before = snapshot(f.root);
-    assert.notEqual(f.run("--check").status, 0);
-    assert.deepEqual(snapshot(f.root), before);
-  });
+  for (const [name, [message, change]] of Object.entries(cases)) await t.test(name, (t) => assertRejected(t, message, change));
 });
 
-const sharedCatalogPaths = [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"];
-
-function sharedCatalog() {
-  const url = "https://github.com/nisavid/real-skills";
-  return {
-    name: "real-skills",
-    plugins: [
-      { name: "real-skills-leashed", source: { source: "url", url, ref: "1111111111111111111111111111111111111111" } },
-      { name: "real-skills-unleashed", source: { source: "url", url, ref: "2222222222222222222222222222222222222222" } },
-    ],
+test("build and check accept catalogs that pin one or more editions to full commit IDs", async (t) => {
+  const leashed = pinnedEntry("real-skills-leashed", leashedPin);
+  const unleashed = pinnedEntry("real-skills-unleashed", unleashedPin);
+  const cases = {
+    "only Leashed": [pinnedCatalog(leashed)],
+    "only Unleashed": [pinnedCatalog(unleashed)],
+    "both editions": [pinnedCatalog(leashed, unleashed)],
+    "both editions in a different order per catalog": [pinnedCatalog(leashed, unleashed), pinnedCatalog(unleashed, leashed)],
   };
-}
-
-test("build accepts shared catalogs pinned to distinct full commit IDs", (t) => {
-  const f = fixture(t);
-  const catalog = sharedCatalog();
-  catalog.plugins[0].source.ref = "1111111111111111111111111111111111111111";
-  catalog.plugins[1].source.ref = "2222222222222222222222222222222222222222";
-  for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(catalog));
-
-  const result = f.run();
-  assert.equal(result.status, 0, result.stderr);
-});
-
-test("build accepts shared catalogs pinned to full release tag refs", (t) => {
-  const f = fixture(t);
-  const catalog = sharedCatalog();
-  catalog.plugins[0].source.ref = "refs/tags/v1.3.4+from.1.3.2";
-  catalog.plugins[1].source.ref = "refs/tags/v1.3.5+from.1.3.2";
-  for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(catalog));
-
-  const result = f.run();
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(f.run("--check").status, 0);
-});
-
-test("shared pin agreement is independent of entry order", (t) => {
-  const f = fixture(t);
-  for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(sharedCatalog()));
-  const reordered = sharedCatalog();
-  reordered.plugins.reverse();
-  f.put(".agents/plugins/marketplace.json", JSON.stringify(reordered));
-  assert.equal(f.run().status, 0);
-  assert.equal(f.run("--check").status, 0);
-});
-
-test("build and check reject abbreviated commits and malformed release tag refs without writes", async (t) => {
-  const invalid = [
-    "1234abc", "A".repeat(40), null, 7,
-    "v1.3.4+from.1.3.2", "refs/heads/v1.3.4+from.1.3.2",
-    "refs/tags/stable", "refs/tags/v1.3.4", "refs/tags/v01.3.4+from.1.3.2",
-    "refs/tags/v1.3.4+from.1.3.2/extra", "refs/tags/v1.3.4+from.1.3.2\n",
-  ];
-  for (const ref of invalid) await t.test(JSON.stringify(ref), (t) => {
-    const f = fixture(t);
-    for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(sharedCatalog()));
-    assert.equal(f.run().status, 0);
-    const catalog = sharedCatalog();
-    catalog.plugins[0].source.ref = ref;
-    f.put(".agents/plugins/marketplace.json", JSON.stringify(catalog));
-    const before = snapshot(f.root);
-    for (const args of [[], ["--check"]]) {
-      const result = f.run(...args);
-      assert.notEqual(result.status, 0);
-      assert.match(result.stderr, /Marketplace must select/);
-      assert.deepEqual(snapshot(f.root), before);
-    }
-  });
-});
-
-test("the shared marketplace retains distinct refs and builds each local variant", async (t) => {
-  for (const name of ["real-skills-leashed", "real-skills-unleashed"]) {
-    await t.test(name, (t) => {
-      const f = fixture(t, name);
-      f.put("package.json", JSON.stringify({ name, version: "1.3.1" }));
-      for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(sharedCatalog()));
-      const sources = snapshot(join(f.root, "skills"));
-
-      const result = f.run();
-      assert.equal(result.status, 0, result.stderr);
-      const manifest = JSON.parse(readFileSync(join(f.root, ".codex-plugin/plugin.json")));
-      assert.equal(manifest.name, name);
-      assert.deepEqual(snapshot(join(f.root, "skills")), sources);
-      assert.equal(f.run("--check").status, 0);
+  for (const edition of ["real-skills-leashed", "real-skills-unleashed"]) {
+    for (const [name, catalogs] of Object.entries(cases)) await t.test(`${edition} package, ${name}`, (t) => {
+      const f = fixture(t, edition);
+      f.put("package.json", JSON.stringify({ name: edition, version: "1.3.1" }));
+      putCatalogs(f, ...catalogs);
+      for (const args of [[], ["--check"]]) {
+        const result = f.run(...args);
+        assert.equal(result.status, 0, result.stderr);
+      }
+      assert.equal(JSON.parse(readFileSync(join(f.root, ".codex-plugin/plugin.json"))).name, edition);
     });
   }
 });
 
-test("build and check reject moving shared catalog refs without changing files", async (t) => {
-  for (const args of [[], ["--check"]]) await t.test(args[0] ?? "build", (t) => {
-    const f = fixture(t);
-    for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(sharedCatalog()));
-    assert.equal(f.run().status, 0);
-    const catalog = sharedCatalog();
-    catalog.plugins[0].source.ref = "stable-vanilla-plus";
-    catalog.plugins[1].source.ref = "stable";
-    for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(catalog));
-    const before = snapshot(f.root);
-
-    const result = f.run(...args);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Marketplace must select/);
-    assert.deepEqual(snapshot(f.root), before);
-  });
-});
-
-test("build and check reject differing pins for the same edition across shared catalogs without changing files", async (t) => {
-  for (const args of [[], ["--check"]]) await t.test(args[0] ?? "build", (t) => {
-    const f = fixture(t);
-    for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(sharedCatalog()));
-    assert.equal(f.run().status, 0);
-    const catalog = sharedCatalog();
-    catalog.plugins[0].source.ref = "3333333333333333333333333333333333333333";
-    f.put(".agents/plugins/marketplace.json", JSON.stringify(catalog));
-    const before = snapshot(f.root);
-
-    const result = f.run(...args);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /Marketplace catalogs disagree/);
-    assert.deepEqual(snapshot(f.root), before);
-  });
-});
-
-test("build and check reject invalid or disagreeing shared catalog sources before writing", async (t) => {
-  const cases = {
-    "catalogs mix local and shared routing": (catalog) => {
-      catalog.plugins = [{ name: "real-skills-leashed", source: { source: "local", path: "./" } }];
-    },
-    "different marketplace name": (catalog) => { catalog.name = "other-marketplace"; },
-    "missing variant": (catalog) => { catalog.plugins.pop(); },
-    "duplicate variant": (catalog) => { catalog.plugins[1] = catalog.plugins[0]; },
-    "same ref for both variants": (catalog) => { catalog.plugins[1].source.ref = catalog.plugins[0].source.ref; },
-    "wrong source repository": (catalog) => { catalog.plugins[1].source.url = "https://example.invalid/real-skills"; },
-    "additional source selector": (catalog) => { catalog.plugins[1].source.path = "./other-plugin"; },
+test("build and check reject catalog pins that are not one full commit ID, without writes", async (t) => {
+  const url = "https://github.com/nisavid/real-skills";
+  const sources = {
+    "branch as ref": { source: "url", url, ref: "main" },
+    "release tag as ref": { source: "url", url, ref: "refs/tags/v1.3.4+from.1.3.2" },
+    "commit ID as ref": { source: "url", url, ref: leashedPin },
+    "commit ID beside a ref": { source: "url", url, ref: "main", sha: leashedPin },
+    "no selector": { source: "url", url },
+    "branch name as sha": { source: "url", url, sha: "main" },
+    "abbreviated sha": { source: "url", url, sha: leashedPin.slice(0, 7) },
+    "uppercase sha": { source: "url", url, sha: "A".repeat(40) },
+    "sha with a trailing newline": { source: "url", url, sha: `${leashedPin}\n` },
+    "sha in an array": { source: "url", url, sha: [leashedPin] },
+    "null sha": { source: "url", url, sha: null },
   };
-  for (const [name, change] of Object.entries(cases)) await t.test(name, (t) => {
-    const f = fixture(t);
-    for (const path of sharedCatalogPaths) f.put(path, JSON.stringify(sharedCatalog()));
-    assert.equal(f.run().status, 0);
-    const catalog = sharedCatalog();
-    change(catalog);
-    f.put(".agents/plugins/marketplace.json", JSON.stringify(catalog));
-    const before = snapshot(f.root);
-
-    for (const args of [[], ["--check"]]) {
-      const result = f.run(...args);
-      assert.notEqual(result.status, 0);
-      assert.match(result.stderr, /Marketplace must select|Marketplace catalogs disagree/);
-      assert.deepEqual(snapshot(f.root), before);
-    }
+  for (const [name, source] of Object.entries(sources)) await t.test(name, (t) => {
+    const catalog = pinnedCatalog({ name: "real-skills-leashed", source });
+    assertRejected(t, /Marketplace must pin each edition/, (f) => putCatalogs(f, catalog));
   });
 });
+
+test("build and check reject invalid or disagreeing pinned catalogs, without writes", async (t) => {
+  const leashed = pinnedEntry("real-skills-leashed", leashedPin);
+  const unleashed = pinnedEntry("real-skills-unleashed", unleashedPin);
+  const moving = { ...unleashed, source: { source: "url", url: unleashed.source.url, ref: "main" } };
+  const invalid = /Marketplace must pin each edition/;
+  const disagree = /Marketplace catalogs disagree/;
+  const cases = {
+    "no entries": [invalid, { name: "real-skills", plugins: [] }],
+    "entries that are not a list": [invalid, { name: "real-skills", plugins: {} }],
+    "null entry": [invalid, pinnedCatalog(null)],
+    "different marketplace name": [invalid, { ...pinnedCatalog(), name: "other-marketplace" }],
+    "unknown edition": [invalid, pinnedCatalog(leashed, pinnedEntry("real-skills-other", unleashedPin))],
+    "repeated edition": [invalid, pinnedCatalog(leashed, pinnedEntry("real-skills-leashed", unleashedPin))],
+    "one commit for both editions": [invalid, pinnedCatalog(leashed, pinnedEntry("real-skills-unleashed", leashedPin))],
+    "moving ref beside a valid pin": [invalid, pinnedCatalog(leashed, moving)],
+    "different source type": [invalid, pinnedCatalog({ ...leashed, source: { ...leashed.source, source: "github" } })],
+    "different repository": [invalid, pinnedCatalog({ ...leashed, source: { ...leashed.source, url: "https://example.invalid/real-skills" } })],
+    "additional source selector": [invalid, pinnedCatalog({ ...leashed, source: { ...leashed.source, path: "./other-plugin" } })],
+    "different pins for one edition": [disagree, pinnedCatalog(leashed), pinnedCatalog(pinnedEntry("real-skills-leashed", otherPin))],
+    "an edition in one catalog only": [disagree, pinnedCatalog(leashed, unleashed), pinnedCatalog(leashed)],
+  };
+  for (const [name, [message, ...catalogs]] of Object.entries(cases)) await t.test(name, (t) => {
+    assertRejected(t, message, (f) => putCatalogs(f, ...catalogs));
+  });
+});
+
+function assertRejected(t, message, change) {
+  const f = fixture(t);
+  assert.equal(f.run().status, 0);
+  change(f);
+  const before = snapshot(f.root);
+  for (const args of [[], ["--check"]]) {
+    const result = f.run(...args);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, message);
+    assert.deepEqual(snapshot(f.root), before);
+  }
+}
 
 test("recursive native roots reject hidden extra skills and symlinked source or output paths", async (t) => {
   const cases = {

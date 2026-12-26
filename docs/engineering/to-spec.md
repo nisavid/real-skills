@@ -2,11 +2,11 @@
 
 `to-spec` turns the conversation you have just had into a **[spec](https://www.aihero.dev/ai-coding-dictionary/spec)**, and publishes it to your issue tracker as a single issue.
 
-It does not interview you. When you reach for it, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) and does not start a new round of questions. The spec records decisions you already made. It is not a place to make new ones.
+It does not interview you. Apart from settling the test seams during the run, the deciding is already done. So it synthesises what is known (from the thread, the codebase, your `GLOSSARY.md` and ADRs) without starting a new round of questions. The spec records only settled decisions and invents nothing.
 
 ## When to reach for it
 
-Type `/to-spec`, or the agent can invoke it when the task fits. Reading the hosted map and its linked decisions, publication, and labeling require authority for the selected tracker and operation; without it, the agent works from what you supply and returns the pending lookup or draft and target for a decision.
+Type `/to-spec`, or the agent can invoke it when the task fits. Configuring missing tracker setup and settling the proposed test seams are decision checkpoints resolved under the agent's autonomy policy (carry on if already settled; hold only what it leaves open while returning the missing setup or proposed seams). Once seams are settled, local markdown tracker files are written directly, and hosted publishing and labeling go ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the draft with its proposed target).
 
 Reach for it when the build is too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session) and must be split across several. That is the whole trigger:
 
@@ -25,13 +25,13 @@ Reach for it when the build is too big for one agent [session](https://www.aiher
 
 The spec exists because context windows end. You settled many things while [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling): the shape of the solution, the choices you argued through, and what you deliberately refused. All of that is in one conversation that you are about to clear. The spec keeps it.
 
-So the spec does not validate or decide anything. It records what you decided, in your project's own vocabulary, so a fresh session can pick up the work without you explaining it again. If the spec states something you never said, that is a defect.
+So the spec does not invent new decisions. It records what was settled (by the user or at a checkpoint the autonomy policy settles, such as the test seams), in your project's own vocabulary, so a fresh session can pick up the work without re-explaining it. If the spec states something nobody settled, that is a defect.
 
 ## Seams before prose
 
-Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested, and checks them with you. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one.
+Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested as a decision checkpoint. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one.
 
-Other skills use those agreed seams later. [tdd](https://aihero.dev/skills-tdd) works only at seams you agreed in advance. [code-review](https://aihero.dev/skills-code-review) reviews the diff against the spec, so a seam nobody agreed to shows up as a review finding. Both connections go through this document. That is why you should take the seam conversation seriously here, and not leave it for implementation.
+Other skills use those settled seams later. [tdd](https://aihero.dev/skills-tdd) works only at settled seams. [code-review](https://aihero.dev/skills-code-review) reviews the diff against the spec, so a seam nobody settled shows up as a review finding. Both connections go through this document. That is why you should take the seam checkpoint seriously here, and not leave it for implementation.
 
 ## Common questions
 
@@ -67,7 +67,7 @@ A tracker issue may not return a very large spec in full, and there is no local 
 - It starts writing instead of asking you a new round of questions.
 - It shows you the seams before it writes, and proposes as few as it can.
 - It uses your project's nouns, not generic product-management boilerplate.
-- You remember making every decision in it. It invented nothing to fill a section.
+- Every decision in it was settled (by you or at a checkpoint the autonomy policy settled, such as the seams). It invented nothing to fill a section.
 - The out-of-scope section lists real things. The things you refused are usually the most useful lines on the page.
 
 ## Where it fits
