@@ -19,7 +19,6 @@
 
 <p align="center">
   <a href="https://github.com/nisavid/real-skills/releases"><img alt="[Leashed] available for ChatGPT and Claude" src="https://img.shields.io/badge/%5BLeashed%5D-ChatGPT%20%2B%20Claude-24664a"></a>
-  &nbsp;
   <a href="https://github.com/nisavid/real-skills/issues/152"><img alt="[Unleashed] is in qualification" src="https://img.shields.io/badge/%5BUnleashed%5D-In%20qualification-88500d"></a>
 </p>
 
@@ -27,19 +26,19 @@ Real Skills is an independent fork of [Matt Pocock's Skills for Real Engineers](
 
 ## Choose an edition
 
-**<picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18"></picture>&nbsp;[Leashed]** packages the familiar workflows with Matt's invocation rules and the fork's fixes. Call `grill-with-docs` yourself when you're ready to pressure-test a design.
+**<picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Leashed]** packages the familiar workflows with Matt's invocation rules and the fork's fixes. Call `grill-with-docs` yourself when you're ready to pressure-test a design.
 
-**<picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18"></picture>&nbsp;[Unleashed]** lets your agent select any active skill during a task. We're also refining how its planning and triage skills track decisions and next steps, so another session can see what to pick up.
+**<picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Unleashed]** lets your agent select any active skill during a task. We're also refining how its planning and triage skills track decisions and next steps, so another session can see what to pick up.
 
-This branch, `leashed`, carries <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18"></picture>&nbsp;[Leashed]. <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18"></picture>&nbsp;[Unleashed] is on `main`. `main` carried [Leashed] before, so if you cloned this repository or linked its skills from a clone, following `main` now gives you [Unleashed]. To stay on [Leashed], follow this branch instead.
+This branch, `leashed`, carries <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Leashed]. <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Unleashed] is on `main`. `main` carried [Leashed] before, so if you cloned this repository or linked its skills from a clone, following `main` now gives you [Unleashed]. To stay on [Leashed], follow this branch instead.
 
 The [changelog](CHANGELOG.md) tracks the fork's changes by release.
 
 The plugin IDs are `real-skills-leashed` and `real-skills-unleashed`. Skills call each other by name, so keep one provider active for this collection in each harness, including any standalone copies.
 
-## Install <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/1f9537c4-b869-4b75-9965-d077385a8418"><img alt="" src="https://github.com/user-attachments/assets/83129a26-06af-41a2-bfc7-9f2b1d0af0fe" width="48" height="48"></picture>&nbsp;Real Skills [Leashed]
+## Install <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/1f9537c4-b869-4b75-9965-d077385a8418"><img alt="" src="https://github.com/user-attachments/assets/83129a26-06af-41a2-bfc7-9f2b1d0af0fe" width="32" height="32" align="absmiddle"></picture>&nbsp;Real Skills [Leashed]
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e4e4f5c3-9a39-4bc1-9571-2d0d2deac8e7"><img alt="" src="https://github.com/user-attachments/assets/93a83815-c2b0-4b03-8e85-f3a66c993c7b" width="18" height="18"></picture>&nbsp;Real Skills [Leashed] is released as two plugin archives, one for ChatGPT and one for Claude. Download the archive for your provider from the latest [Leashed] release on the [Real Skills releases](https://github.com/nisavid/real-skills/releases) page. Its release notes say how the archives were tested and what that testing does not cover.
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e4e4f5c3-9a39-4bc1-9571-2d0d2deac8e7"><img alt="" src="https://github.com/user-attachments/assets/93a83815-c2b0-4b03-8e85-f3a66c993c7b" width="18" height="18" align="absmiddle"></picture>&nbsp;Real Skills [Leashed] is released as two plugin archives, one for ChatGPT and one for Claude. Download the archive for your provider from the latest [Leashed] release on the [Real Skills releases](https://github.com/nisavid/real-skills/releases) page. Its release notes say how the archives were tested and what that testing does not cover.
 
 **ChatGPT**
 
@@ -59,9 +58,9 @@ If you already have an earlier installation, keep it until you have verified the
 
 This repository is also a plugin marketplace named `real-skills`. It offers [Leashed] alone, at its latest release. Installing through the marketplace is not yet verified, so use the archives above.
 
-## Install <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/28ca4da0-b526-43bd-915b-acf057232709"><img alt="" src="https://github.com/user-attachments/assets/f45398b0-0999-4ea0-9a95-2f769a1027e8" width="48" height="48"></picture>&nbsp;Real Skills [Unleashed]
+## Install <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/28ca4da0-b526-43bd-915b-acf057232709"><img alt="" src="https://github.com/user-attachments/assets/f45398b0-0999-4ea0-9a95-2f769a1027e8" width="32" height="32" align="absmiddle"></picture>&nbsp;Real Skills [Unleashed]
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ec8dfd7c-1d34-4dbc-a75d-c9285a284930"><img alt="" src="https://github.com/user-attachments/assets/d3d4c3be-8071-400f-b3d6-4b03d4047448" width="18" height="18"></picture>&nbsp;Real Skills [Unleashed] has no release yet, and the `real-skills` marketplace does not list it. When an [Unleashed] release appears on the [Real Skills releases](https://github.com/nisavid/real-skills/releases) page, check its release notes for the install routes it supports and how they were tested.
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ec8dfd7c-1d34-4dbc-a75d-c9285a284930"><img alt="" src="https://github.com/user-attachments/assets/d3d4c3be-8071-400f-b3d6-4b03d4047448" width="18" height="18" align="absmiddle"></picture>&nbsp;Real Skills [Unleashed] has no release yet, and the `real-skills` marketplace does not list it. When an [Unleashed] release appears on the [Real Skills releases](https://github.com/nisavid/real-skills/releases) page, check its release notes for the install routes it supports and how they were tested.
 
 ## Start here
 
@@ -85,7 +84,7 @@ If you want to keep up with changes to these skills, and any new ones I create, 
 
 [Sign Up To The Newsletter](https://www.aihero.dev/s/skills-newsletter)
 
-The installation instructions below install Matt Pocock's upstream [Skills for Real Engineers](https://github.com/mattpocock/skills). See [Matt's skill documentation](https://www.aihero.dev/skills) for guides to the original workflows. The release notes describe qualification of any available <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e4e4f5c3-9a39-4bc1-9571-2d0d2deac8e7"><img alt="" src="https://github.com/user-attachments/assets/93a83815-c2b0-4b03-8e85-f3a66c993c7b" width="18" height="18"></picture>&nbsp;Real Skills [Leashed] release.
+The installation instructions below install Matt Pocock's upstream [Skills for Real Engineers](https://github.com/mattpocock/skills). See [Matt's skill documentation](https://www.aihero.dev/skills) for guides to the original workflows. The release notes describe qualification of any available <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e4e4f5c3-9a39-4bc1-9571-2d0d2deac8e7"><img alt="" src="https://github.com/user-attachments/assets/93a83815-c2b0-4b03-8e85-f3a66c993c7b" width="18" height="18" align="absmiddle"></picture>&nbsp;Real Skills [Leashed] release.
 
 ## Installation (30-second setup)
 
@@ -329,4 +328,4 @@ General workflow tools, not code-specific.
 
 ## Artwork credits
 
-**Windflower**, the <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18"></picture>&nbsp;[Leashed] mark, and **Nested Bloom**, the <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18"></picture>&nbsp;[Unleashed] mark, are by Ivan D Vasin. See the [CC BY 4.0 artwork notice](assets/real-skills-editions/ARTWORK-NOTICE.md) for attribution and reuse terms.
+**Windflower**, the <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Leashed] mark, and **Nested Bloom**, the <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Unleashed] mark, are by Ivan D Vasin. See the [CC BY 4.0 artwork notice](assets/real-skills-editions/ARTWORK-NOTICE.md) for attribution and reuse terms.
