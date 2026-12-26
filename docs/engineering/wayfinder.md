@@ -26,8 +26,8 @@ Map and ticket operations follow the project's tracker instructions, reached thr
 If that policy is missing, Wayfinder can return an assessment or map draft and identify the missing setup. Local markdown is an option only when the repo's setup or a tracker-selection checkpoint picks it, not an automatic substitute for an unconfigured tracker. Within planning, how operations proceed depends on what they touch:
 
 - **Local planning work** (including local markdown trackers) goes ahead directly.
-- **Ordinary hosted map and ticket writes and research-branch pushes** go ahead unless the agent's autonomy policy holds them; a held write is reported, and whatever depends on it waits (work on an unclaimed ticket is one example).
-- **Hosted assessment and hold records, hosted probing bookkeeping (including claim release), and showing a prototype to outsiders** wait until the agent's autonomy policy settles them; while open, the agent returns what is pending, and probe or research work continues.
+- **Ordinary hosted map and ticket writes and research-branch pushes** go ahead unless the agent's autonomy policy holds them; a held write is reported, work waits for its ticket's claim, and a child waits for its blocking link.
+- **Hosted assessment and hold records, hosted probing bookkeeping (including claim release), and showing a prototype to outsiders** wait until the agent's autonomy policy settles them; while open, the agent returns what is pending, probe or research work continues, and a finished ticket still gets its answer and closes.
 
 ## The map, the fog, and the frontier
 
