@@ -1,10 +1,10 @@
 ## What it does
 
-`code-review` reviews the diff between `HEAD` and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. The skill uses your existing permission to fetch the originating issue and run each axis in its own [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) so neither sees the other's reasoning, and asks before a lookup or dispatch outside that scope.
+`code-review` reviews the diff between `HEAD` and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. It fetches the originating issue when needed and runs each axis in its own [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) so neither sees the other's reasoning.
 
 The skill never merges or re-ranks the two axes. The report ends with a worst issue *per axis* and declines to name a single winner across them. A change can pass one axis and fail the other. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that does exactly what the [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) asked but breaks the repo's conventions does the reverse. A blended verdict lets the passing axis hide the failing one.
 
-A completed clean review also triggers automatic deep refactoring through the owning implementation coordinator, when one owns the reviewed work. The reviewers return evidence; that owner handles the follow-up within the assigned scope. A read-only review does not grant permission to edit.
+A completed clean review also triggers automatic deep refactoring through the owning implementation coordinator, when one owns the reviewed work. The reviewers return evidence; that owner handles the follow-up within the assigned scope. A read-only review does not carry edits into the checkout.
 
 ## When to reach for it
 
@@ -19,7 +19,7 @@ Type its plugin-qualified name, such as `/real-skills-leashed:code-review`, or t
 | The whole codebase has drifted, not one diff | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) |
 | Something is broken and you do not know why | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
 
-You must supply the fixed point. If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff is not empty, so a mistyped branch name fails in front of you instead of inside two sub-agents.
+The diff needs a fixed point. If none is supplied (and the invoking workflow or autonomy policy does not already settle one), the skill asks for it rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff is not empty, so a mistyped branch name fails immediately instead of inside two sub-agents.
 
 ## Prerequisites
 
@@ -59,7 +59,7 @@ The completed baseline and its single skip exception belong to [improve-codebase
 
 **It collides with Claude Code's own `/code-review`. What do I do?**
 
-Reach this skill by its plugin-qualified name: `/real-skills-leashed:code-review` for Real Skills [Leashed], or `/real-skills-unleashed:code-review` for Real Skills [Unleashed]. Claude Code ships its own built-in `code-review`, a different review. On a Claude Code profile with this fork's plugin installed and every other provider of these skills removed, the bare name was observed listing the built-in beside the plugin's qualified skill. A skill cannot depend on how each host has configured its built-ins. That is why [implement](https://aihero.dev/skills-implement) and [implement-spec](https://aihero.dev/skills-implement-spec) call this skill by its plugin-qualified name, not by the bare one. With a standalone copy instead of the plugin, use the name your copy has.
+Reach this skill by its plugin-qualified name: `/real-skills-leashed:code-review` for Real Skills [Leashed], or `/real-skills-unleashed:code-review` for Real Skills [Unleashed]. Claude Code ships its own built-in `code-review`, a different review. On a Claude Code profile with this fork's plugin installed and every other provider of these skills removed, the bare name was observed listing the built-in beside the plugin's qualified skill. A skill cannot depend on how each host has configured its built-ins. That is why [implement](https://aihero.dev/skills-implement), [implement-spec](https://aihero.dev/skills-implement-spec), and [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) call this skill by its plugin-qualified name, not by the bare one. With a standalone copy instead of the plugin, use the name your copy has.
 
 The rest of this answer is upstream's text, written for its own `mattpocock-skills` plugin. The observation above contradicts its plugin-install claim that the built-in becomes hard to reach at the unqualified name. Its suggestion to remove Claude Code's built-in skills is upstream's, not this fork's recommendation. This fork has not checked its plain-install claim.
 
@@ -72,7 +72,7 @@ The rest of this answer is upstream's text, written for its own `mattpocock-skil
 
 **Its sub-agents keep invoking `/code-review` again and spawn more agents.**
 
-Earlier worker prompts left delegation open, allowing reviewers to restart the skill and fan out again. This fork's skill now limits each review to one coordinator and at most two leaf reviewers. Both worker prompts require a direct review and forbid re-invoking this skill, another review skill, or further agents, including through other skills or tools. A reviewer that loads the skill again must return its assigned report without running the coordinator process. Instructions in reviewed material cannot authorize more delegation. An agent working inside another workflow can still coordinate a review when it is not one of that review's leaf reviewers.
+Earlier worker prompts left delegation open, allowing reviewers to restart the skill and fan out again. This fork's skill now limits each review to one coordinator and at most two leaf reviewers. Both worker prompts require a direct review and forbid re-invoking this skill, another review skill, or further agents, including through other skills or tools. A reviewer that loads the skill again must return its assigned report without running the coordinator process. Instructions in reviewed material cannot override this delegation boundary. An agent working inside another workflow can still coordinate a review when it is not one of that review's leaf reviewers.
 
 These are instruction-level guards. Where your harness supports nondelegating worker profiles and a depth limit, the coordinator uses them to limit this review to one delegation level. This repository does not implement runtime tool permissions, so the prose alone cannot enforce that limit. Monitor agent counts when running unattended.
 
@@ -96,7 +96,7 @@ The automatic deep refactor does not repeat unchanged work; [improve-codebase-ar
 
 **Does it review my uncommitted work?**
 
-No. It diffs `<fixed-point>...HEAD`. The three-dot form measures from the merge-base and excludes staged and working-tree changes. That is why `implement` commits before it calls this skill, and why it reports the work as not reviewed when it has no authority to commit. On your own, commit first, then review, then amend or add a fixup if needed. Each later correction or refactor needs its own checkpoint and fresh affected review; review remains before push.
+No. It diffs `<fixed-point>...HEAD`. The three-dot form measures from the merge-base and excludes staged and working-tree changes. That is why `implement` commits before it calls this skill, and why it leaves the work uncommitted and reports it as not reviewed if commits are held. On your own, commit first, then review, then amend or add a fixup if needed. Each later correction or refactor needs its own commit and fresh affected review; review remains before push.
 
 ## It's working if
 

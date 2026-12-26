@@ -12,7 +12,7 @@
 
 [Matt Pocock's Skills for Real Engineers](https://github.com/mattpocock/skills) is a collection of agent skills for planning, building, debugging, reviewing, and documenting software. Real Skills [Unleashed] (RSU) is a variant of Matt's collection with promoted skills available to agents as well as people, alongside focused packaging, safety, and reliability fixes.
 
-Agents can invoke the promoted skills when the task fits. The user remains responsible for consequential decisions and approvals, and invocation does not grant authority for effects.
+Agents can invoke the promoted skills when the task fits. Where a skill defines a decision checkpoint, the agent's autonomy policy decides how it is resolved; settled checkpoints need no pause, and the collection neither adds nor removes autonomy.
 
 This checkout contains the Unleashed development package. The Leashed release archives are distributed separately.
 
@@ -232,7 +232,7 @@ For debugging, I've also built a **[`/diagnosing-bugs`](./skills/engineering/dia
 
 This is built in to every layer of these skills:
 
-- [`/to-spec`](./skills/engineering/to-spec/SKILL.md) quizzes you about which modules you're touching before creating a spec
+- [`/to-spec`](./skills/engineering/to-spec/SKILL.md) settles the test seams before writing the spec
 
 And crucially, [`/improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/SKILL.md) surveys a codebase for deepening opportunities and hands you the candidates. I recommend running it on your codebase once every few days. It is a survey, not a rescue: on a genuinely old codebase it will find real candidates, but it won't untangle the mud for you.
 
@@ -242,7 +242,7 @@ Software engineering fundamentals matter more than ever. These skills are my bes
 
 ## Reference
 
-You or the agent can invoke each promoted skill when the task fits. Skill invocation does not grant authority for effects or decide questions that require a human.
+You or the agent can invoke each promoted skill when the task fits. Where a skill defines a decision checkpoint, the agent's autonomy policy decides how it is resolved.
 
 ### Engineering
 

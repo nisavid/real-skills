@@ -7,7 +7,7 @@ description: Build a throwaway prototype to answer a design question. Use when t
 
 A prototype is **throwaway code that answers a question**. The question decides the shape.
 
-Since invocation grants no authority, reuse the user's applicable grant to build and run the demo, use its data and scratch storage, show or send it to the intended audience, change product code, create or commit to its branch, or update its implementation issue, and return the proposed action and target and ask before taking any step the grant does not cover. The user's own request for a throwaway prototype, whether they invoked this skill themselves or asked in words, is such a grant for writing its local demo files (excluding edits to existing files such as the host route) and opening a local HTML demo for the user and nothing beyond it; the agent's choice to invoke this skill is not.
+Sharing or sending the demo to an external audience and updating a hosted implementation issue are decision checkpoints beyond building the local throwaway demo (each naming the operation, target issue or recipient, and what could be exposed or updated). Building the demo does not settle those steps. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed action and target.
 
 ## Pick a branch
 

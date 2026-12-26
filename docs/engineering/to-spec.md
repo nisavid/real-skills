@@ -6,7 +6,7 @@ It does not interview you. When you reach for it, the deciding is already done. 
 
 ## When to reach for it
 
-Type `/to-spec`, or the agent can invoke it when the task fits. Reading the hosted map and its linked decisions, publication, and labeling require authority for the selected tracker and operation; without it, the agent works from what you supply and returns the pending lookup or draft and target for a decision.
+Type `/to-spec`, or the agent can invoke it when the task fits. Configuring missing tracker setup, settling the proposed test seams, and publishing and labeling the spec on a hosted tracker are decision checkpoints resolved under the agent's autonomy policy (local tracker files are written directly once seams are settled); if a checkpoint is already settled, carry on, and hold only what it leaves open while returning the missing setup, proposed seams, or draft and target.
 
 Reach for it when the build is too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session) and must be split across several. That is the whole trigger:
 
@@ -29,9 +29,9 @@ So the spec does not validate or decide anything. It records what you decided, i
 
 ## Seams before prose
 
-Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested, and checks them with you. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one.
+Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested as a decision checkpoint. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one.
 
-Other skills use those agreed seams later. [tdd](https://aihero.dev/skills-tdd) works only at seams you agreed in advance. [code-review](https://aihero.dev/skills-code-review) reviews the diff against the spec, so a seam nobody agreed to shows up as a review finding. Both connections go through this document. That is why you should take the seam conversation seriously here, and not leave it for implementation.
+Other skills use those settled seams later. [tdd](https://aihero.dev/skills-tdd) works only at settled seams. [code-review](https://aihero.dev/skills-code-review) reviews the diff against the spec, so a seam nobody settled shows up as a review finding. Both connections go through this document. That is why you should take the seam checkpoint seriously here, and not leave it for implementation.
 
 ## Common questions
 

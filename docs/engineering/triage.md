@@ -1,10 +1,10 @@
 ## What it does
 
-`triage` works through the issues on your project's tracker. It reuses the permission you gave for the issue or PR and asks before taking any uncovered action, returning its recommendation or draft. In a completed triage, it moves the item through a small state machine of **triage roles** (a category role and a state role). Each issue ends as an agent-ready brief, a specific question for the reporter, or a closed issue with a recorded reason.
+`triage` works through the issues on your project's tracker. Configuring missing setup, selecting which item to triage, settling conflicting states, unusual transitions, prior-rejection matches, or triage recommendations, and applying writes on a hosted tracker (comments, briefs, labels, closing) are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while returning the recommendation, draft, or pending hosted change. In a completed triage, it moves the item through a small state machine of **triage roles** (a category role and a state role). Each issue ends as an agent-ready brief, a specific question for the reporter, or a closed issue with a recorded reason.
 
 It is only for issues **you didn't create**. That means raw bug reports, incoming feature requests, or an external pull request that arrived unannounced: work that came into the tracker from outside, in whatever shape the reporter left it. [Tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) from [to-tickets](https://aihero.dev/skills-to-tickets) are already agent-ready, so if you run `triage` over them, you waste the work. The rule is simple: `/triage` is only for incoming issues, not for issues you created yourself.
 
-It also differs from labelling by hand because it recommends and then waits. It gives you its category and state call with reasoning, plus what it found in the codebase, and applies nothing until you tell it to.
+It also differs from labelling by hand because recommending and applying hosted writes are separate checkpoints. It gives its category and state call with reasoning, plus what it found in the codebase; while the recommendation or a prior-rejection checkpoint is left open, verification, grilling, and both hosted and local writes hold. Once the recommendation is settled, local markdown tracker edits and `.out-of-scope/` additions proceed directly (deleting or rewriting an existing `.out-of-scope/` record happens only once the prior-rejection checkpoint settles that outcome for that file, with no further checkpoint), while hosted tracker changes still hold if the hosted apply checkpoint is left open. Verifying a claim settles none of these writes.
 
 ## When to reach for it
 
@@ -50,16 +50,16 @@ That is the whole vocabulary. The rule of exactly one state role per item keeps 
 | Rejected bug | Polite explanation, then close. |
 | Rejected enhancement | A file in `.out-of-scope/`, linked from the closing comment, then close. |
 
-`.out-of-scope/` holds one markdown file per rejected **concept**, not per issue. Each file is a short design document, not a database row. It says what was rejected, why, and lists every issue that asked for it. `triage` reads the whole directory before it evaluates anything. It matches by concept, not keyword, so "night theme" matches `dark-mode.md`. When it finds a match, it shows you the old decision and asks if you still agree with it, instead of arguing the request again from the start.
+`.out-of-scope/` holds one markdown file per rejected **concept**, not per issue. Each file is a short design document, not a database row. It says what was rejected, why, and lists every issue that asked for it. `triage` reads the whole directory before it evaluates anything. It matches by concept, not keyword, so "night theme" matches `dark-mode.md`. When it finds a match, it surfaces the old decision as a checkpoint (confirm prior rejection and close, reconsider, or treat as distinct) instead of arguing the request again from the start.
 
 ## Verify before you brief
 
-Before any [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), `triage` reviews the claim statically. When your request covers execution and suitable isolation is available, it reproduces a bug or checks out the exact reviewed PR revision and runs reviewed tests inside that boundary. Git hooks, checkout filters, and automatic dependency install scripts stay disabled. Then it reports one of four results:
+Before any [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling), `triage` reviews the claim statically. When suitable isolation is available under the verification boundary, it reproduces a bug or checks out the exact reviewed PR revision and runs reviewed tests inside that boundary. Git hooks, checkout filters, and automatic dependency install scripts stay disabled. Then it reports one of four results:
 
 - Confirmed, with the code path.
 - Failed to reproduce.
 - Not enough detail to try. This is the strongest `needs-info` signal there is.
-- Not run because execution is outside the request or suitable isolation is unavailable. This does not mean the claim failed.
+- Not run because suitable isolation is unavailable. This does not mean the claim failed.
 
 The notes and agent brief distinguish static conclusions from executed results and carry the exact revisions, commands, isolation, and skipped checks. The same boundary follows delegated diagnosis and implementation work. A temporary worktree alone does not protect maintainer credentials, files, or network access.
 
@@ -97,7 +97,7 @@ The blocked case is accepted as real, but the name is undecided (`blocked` versu
 The verification step here is shallow on purpose. It answers "is this real, and roughly where does it live", and does not look for a root cause. If a bug does not reproduce from the reporter's steps in a few minutes, use `needs-info`, or use [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) if you want to investigate it now. Neither skill's text mentions the other yet. A user reported that gap, and it is still open.
 
 **Can I point it at my whole backlog and let it run?**
-You can ask, but watch what it reads. The "show what needs attention" pass is a cheap listing for *selection*. You pick one issue, and then `triage` gathers full [context](https://www.aihero.dev/ai-coding-dictionary/context) on that issue. If you run it across twenty issues at once, the agent can use that cheap listing as its only evidence without telling you. The listing returns issue bodies but not comments. One user hit exactly this. Three issues already had a comment that said "already fixed, recommend closing", and all three got new agent briefs instead. For a bulk pass, say explicitly that it must read the comments on each issue.
+You can ask, but watch what it reads. The "show what needs attention" pass is a cheap listing for *selection*. Once an item is chosen at the selection checkpoint, `triage` gathers full [context](https://www.aihero.dev/ai-coding-dictionary/context) on that item. If you run it across twenty issues at once, the agent can use that cheap listing as its only evidence without telling you. The listing returns issue bodies but not comments. One user hit exactly this. Three issues already had a comment that said "already fixed, recommend closing", and all three got new agent briefs instead. For a bulk pass, say explicitly that it must read the comments on each issue.
 
 **Does it work with Linear, or anything other than GitHub Issues?**
 Yes. The tracker is config, not a hard-coded assumption. People run it against Linear (through the `linear` CLI), GitLab, and plain markdown files under `.scratch/`. A common split is Linear for issues and planning, and GitHub for code and PRs. Skills that say "issue tracker" then map to Linear, and skills that say "PR" map to GitHub. The local-markdown tracker has an open template bug: the generated file can contain the acceptance criteria twice, once at the top level and once inside the agent brief ([#200](https://github.com/mattpocock/skills/issues/200)).
@@ -105,7 +105,7 @@ Yes. The tracker is config, not a hard-coded assumption. People run it against L
 ## It's working if
 
 - Every item it touches ends with exactly one category role and one state role, never zero, and never two conflicting states.
-- It gives you a recommendation with reasoning and stops. It does not relabel the issue and move on.
+- It gives a recommendation with reasoning, holds verification, grilling, and both hosted and local writes while the recommendation or a prior-rejection checkpoint is left open, and leaves the hosted tracker unchanged while the hosted apply checkpoint is left open.
 - It distinguishes static review from reproduction or PR tests, records the tested revision and isolation, and clearly marks any checks that could not run.
 - The briefs it writes name types and behaviours, and contain no file paths and no line numbers.
 - When a request you rejected six months ago comes back, it tells you and quotes the old reason instead of triaging it again.

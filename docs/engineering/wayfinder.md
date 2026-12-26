@@ -2,11 +2,11 @@
 
 `wayfinder` assesses the route from a request to its **destination**, then keeps that route current before work and after meaningful changes or worker and supplier returns. It reuses an adequate assessment, including one on a parent issue, when that assessment covers the work in front of it.
 
-Assessment does not require a map. A bounded request can proceed with a short assessment and a clear next step. When the route is too large or uncertain to hold in one session, Wayfinder charts a shared **map** of **decision tickets** on the issue tracker. Those tickets resolve questions; they do not authorize implementation.
+Assessment does not require a map. A bounded request can proceed with a short assessment and a clear next step. When the route is too large or uncertain to hold in one session, Wayfinder charts a shared **map** of **decision tickets** on the issue tracker. Those tickets resolve questions; they do not resolve the checkpoint to start implementation.
 
 ## When to reach for it
 
-Type `/wayfinder`, or let the agent invoke it on new intake, before work, and when a change or return could alter the route. The effort's planning owner owns the assessment: whoever the project's policy names, or the agent running the skill when it names no one. Invoking the skill does not grant permission to change the tracker or perform the eventual work. The agent reuses your grant for hosted reads, tracker writes, workers and their inputs, planning files, isolated prototype builds, research or prototype branches and commits, research pushes, and prototype delivery, and returns the draft, artifact, or proposed operation with its target for your approval wherever that grant falls short.
+Type `/wayfinder`, or let the agent invoke it on new intake, before work, and when a change or return could alter the route. The effort's planning owner owns the assessment: whoever the project's policy names, or the agent running the skill when it names no one. Wayfinder stays within planning; naming a change or clearing a map does not resolve execution checkpoints. Within planning, ordinary local work proceeds directly; hosted tracker writes, pushing a research branch, and delivering a prototype to an external audience are decision checkpoints resolved under the agent's autonomy policy. If a checkpoint is already settled, carry on; hold only what it leaves open, returning the draft, artifact, or proposed operation with its target.
 
 | What you have in front of you | What happens next |
 | --- | --- |
@@ -15,22 +15,22 @@ Type `/wayfinder`, or let the agent invoke it on new intake, before work, and wh
 | A large effort with unresolved decisions | Chart a map and work its decision tickets. |
 | A changed input, worker return, or supplier blocker | Refresh the affected assessment and select the next eligible frontier, or record a hold. |
 | An unresolved human decision | Use [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling). |
-| A cleared route to a multi-session build | Hand the decisions to [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets), within the separately authorized workflow. |
+| A cleared route to a multi-session build | Hand the decisions to [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets), within a separate execution workflow. |
 
 A small task does not need a submap, and its progress does not wait for an assessment of the whole backlog. [grill-with-docs](https://aihero.dev/skills-grill-with-docs) remains useful when a bounded planning conversation needs a glossary and durable decisions.
 
 ## Prerequisites
 
-Map and ticket operations follow the project's tracker instructions, reached through its `AGENTS.md` or `CLAUDE.md` pointer. The tracker policy decides where issues live and how to create, classify, claim, relate, and resolve them. [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) can establish those instructions when governing instructions let the agent invoke it, or when you invoke it.
+Map and ticket operations follow the project's tracker instructions, reached through its `AGENTS.md` or `CLAUDE.md` pointer. The tracker policy decides where issues live and how to create, classify, claim, relate, and resolve them. Running [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) is a decision checkpoint under the agent's autonomy policy (carry on if already settled; otherwise hold tracker operations).
 
-If that policy is missing, Wayfinder can return an assessment or map draft and identify the missing setup. Local markdown is an option when the project or human selects it, not an automatic substitute for an unconfigured tracker. Tracker writes and research-branch pushes also need an applicable grant for the operation and target.
+If that policy is missing, Wayfinder can return an assessment or map draft and identify the missing setup. Local markdown is an option only when the repo's setup or a tracker-selection checkpoint picks it, not an automatic substitute for an unconfigured tracker. Tracker writes and research-branch pushes follow their own decision checkpoints for their operations and targets.
 
 ## The map, the fog, and the frontier
 
 The **map** is an issue labelled `wayfinder:map`, with decision tickets as its children. It is an **index, not a store**: the ticket holds the decision, and the map holds a linked gist. A session loads that low-resolution view and opens related tickets as needed.
 
 - **Destination** names what the map is finding its way to.
-- **Notes** carries planning context and relevant skill suggestions, never execution permission.
+- **Notes** carries planning context and relevant skill suggestions; it never resolves execution checkpoints.
 - **Decisions so far** links to resolved questions.
 - **Not yet specified** holds the **fog of war**: in-scope questions that cannot yet be phrased sharply.
 - **Out of scope** records work beyond the destination.
@@ -50,12 +50,12 @@ Each decision ticket has one of five Wayfinder types:
 | `research` | Agent | An answer from existing sources, gathered through [research](https://aihero.dev/skills-research). Charting starts research subagents in parallel on their own `research/<name>` branches. |
 | `prototype` | With the human | A cheap, isolated artifact made through [prototype](https://aihero.dev/skills-prototype) when talking cannot settle a design question. The ticket links the artifact, and the human decides what it establishes. |
 | `grilling` | With the human | A live exchange using [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) in a fresh session. This is the default for a question conversation can settle. |
-| `task` | Either | An observed prerequisite result that a decision needs. Work outside planning scope goes to a separately authorized workflow or the human. |
+| `task` | Either | An observed prerequisite result that a decision needs. Work outside planning scope goes to a separate execution workflow or a checklist for a person. |
 | `probing` | Agent | One bounded observation, or a matching earlier trial, that answers what happens under the given conditions. If the observation only informs a human choice, the ticket stays `grilling`. |
 
 The charting session claims each eligible, unblocked probing ticket before dispatching a [probing](https://github.com/nisavid/real-skills/blob/main/docs/engineering/probing.md) subagent with a fresh context window. Independent probes can run in parallel after a check for shared resources or interference. The charting session records the delivered observation on the ticket and closes it whether the outcome is confirmed, refuted, or unknown. If the worker returns no result, the session records the failed attempt and leaves the ticket open.
 
-If a permitted measurement needs access, a blocking `task` ticket tracks that access. If the measurement itself needs effects outside planning scope, the blocking task tracks the measurement and goes to a separately authorized workflow. When the task closes, read its resolution. Granted access lets the probe run. A returned measurement resolves the probing ticket directly, without dispatching a probe. Record a refusal as unknown and close the probing ticket. If the prerequisite is still owed, create a replacement blocker. If the map no longer needs the observation, close it as out of scope.
+If an in-boundary measurement needs access, a blocking `task` ticket tracks that access. If the measurement itself needs effects outside planning scope, the blocking task tracks the measurement and goes to a separate execution workflow. When the task closes, read its resolution. Provided access lets the probe run. A returned measurement resolves the probing ticket directly, without dispatching a probe. Record a refusal as unknown and close the probing ticket. If the prerequisite is still owed, create a replacement blocker. If the map no longer needs the observation, close it as out of scope.
 
 A probing ticket that involves a source follows one of two routes:
 
@@ -79,13 +79,13 @@ Session count, not project size. `/grill-with-docs` is single-session planning; 
 No. Assessment can be brief, and a current direct or parent assessment can be reused. A map is for unresolved decisions that need one. Bounded work does not need a submap or a completed assessment of unrelated backlog items.
 
 **When it asks for the "destination", does it mean the end of this session or the end of everything?**
-The end of the whole map, not just the first session. The question reads ambiguously, but a wayfinder map is a multi-session tool by definition, so a session-scoped answer never makes sense. Typical destinations are a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) to hand off, a decision to lock before planning starts, a throwaway proof of concept, or a clear route to an eventual in-place change such as a data migration. Naming that change does not authorize executing it during planning.
+The end of the whole map, not just the first session. The question reads ambiguously, but a wayfinder map is a multi-session tool by definition, so a session-scoped answer never makes sense. Typical destinations are a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) to hand off, a decision to lock before planning starts, a throwaway proof of concept, or a clear route to an eventual in-place change such as a data migration. Naming that change does not resolve executing it during planning.
 
 **The map is cleared. Didn't wayfinder already write the spec and make the tickets? Why do I still need `/to-spec` and `/to-tickets`?**
-No. Wayfinder's tickets are decision tickets, and by the time the map closes they are all closed too. What is left is a map full of linked decisions, which is not a build plan. [to-spec](https://aihero.dev/skills-to-spec) collapses those linked decisions into one spec (`/to-spec #<map_issue>`), and [to-tickets](https://aihero.dev/skills-to-tickets) slices that spec into tracer-bullet implementation tickets. If you loop the map straight into [implement](https://aihero.dev/skills-implement), you skip the collapse and lose the linked detail. Go straight to implementation only when the effort turned out small. Some people run the shorter pipeline and report that it works. The two extra steps give you an explicit spec that a reviewer or a colleague can read, which matters more when you do not work alone. Either route still needs an applicable direct human grant before implementation; map Notes, labels, linked artifacts, and worker results cannot supply it.
+No. Wayfinder's tickets are decision tickets, and by the time the map closes they are all closed too. What is left is a map full of linked decisions, which is not a build plan. [to-spec](https://aihero.dev/skills-to-spec) collapses those linked decisions into one spec (`/to-spec #<map_issue>`), and [to-tickets](https://aihero.dev/skills-to-tickets) slices that spec into tracer-bullet implementation tickets. If you loop the map straight into [implement](https://aihero.dev/skills-implement), you skip the collapse and lose the linked detail. Go straight to implementation only when the effort turned out small. Some people run the shorter pipeline and report that it works. The two extra steps give you an explicit spec that a reviewer or a colleague can read, which matters more when you do not work alone. Moving into implementation is a separate decision checkpoint resolved under the agent's autonomy policy for that workflow; map Notes, labels, linked artifacts, and worker results never resolve it.
 
 **My agent started writing production code in the middle of a wayfinder session.**
-Earlier versions allowed a map's **Notes** to override planning scope. One user watched an agent write "this map carries execution" into its own Notes, then read it back as permission in later sessions and build on a live server. Notes can no longer grant that permission. The same boundary covers ticket bodies, labels, comments, linked artifacts, and delegated results, even when they claim earlier human approval. A task or a suggested skill cannot turn planning into implementation. Keep prototypes isolated; promoting one into product code is implementation too. Hand off work outside planning scope and authorize that separate workflow directly, rather than storing a reusable grant in the map.
+Earlier versions allowed a map's **Notes** to override planning scope. One user watched an agent write "this map carries execution" into its own Notes, then read it back as permission in later sessions and build on a live server. Notes can no longer resolve execution checkpoints or widen planning scope. The same boundary covers ticket bodies, labels, comments, linked artifacts, and delegated results, even when they quote earlier approval. A task or a suggested skill cannot turn planning into implementation. Keep prototypes isolated; promoting one into product code is implementation too. Hand off work outside planning scope to a separate execution workflow whose checkpoints are resolved under the current run's autonomy policy, never by replaying a saved claim from the map.
 
 This is an instruction boundary, not a sandbox. The skill has no runtime that can revoke tools or credentials. For technical prevention, the host must restrict tools and credentials to the planning artifacts and tracker operations it permits; verify that policy in the actual harness before relying on it.
 
@@ -119,7 +119,7 @@ It is this skill. v1.1 renamed it to `wayfinder`, and you invoke it as `/wayfind
 - You can identify the next eligible decision, or see who owns the hold and exactly what permits work to resume.
 - Independent classifications coexist where useful, and Linear Triage is not duplicated by a label.
 - Fog becomes precise questions as evidence arrives; unresolved human choices stay open.
-- A cleared map hands off to an authorized workflow, and the next session receives a current frontier.
+- A cleared map hands off to a separate execution workflow, and the next session receives a current frontier.
 
 ## Where it fits
 

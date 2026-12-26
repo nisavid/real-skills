@@ -1,8 +1,8 @@
 ## What it does
 
-`ask-matt` is the router over the skills in this repo. You describe the situation you are in (an idea you cannot start, a pile of incoming bug reports, a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has run long), and it names the skill or the sequence of skills that fits, plus where the human decisions in that sequence sit.
+`ask-matt` is the router over the skills in this repo. You describe the situation you are in (an idea you cannot start, a pile of incoming bug reports, a [session](https://www.aihero.dev/ai-coding-dictionary/session) that has run long), and it names the skill or the sequence of skills that fits, plus where the decision checkpoints in that sequence sit.
 
-It reads the relevant skill before recommending a route. It also sends new intake, meaningful changes, pre-work checks, and worker or supplier returns through [wayfinder](https://aihero.dev/skills-wayfinder) under its planning-ownership rule. An adequate assessment can be reused without creating a map. What happens under specific conditions goes to probing, and what a source promises, supports, or reports goes to research; a human preference still goes to the decision owner. Routing grants no new action authority. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
+It reads the relevant skill before recommending a route. It also sends new intake, meaningful changes, pre-work checks, and worker or supplier returns through [wayfinder](https://aihero.dev/skills-wayfinder) under its planning-ownership rule. An adequate assessment can be reused without creating a map. What happens under specific conditions goes to probing, and what a source promises, supports, or reports goes to research; a human preference still goes to grilling. Routing does not resolve downstream decision checkpoints. It is also a hand-written map of the skills in this repo rather than a scan of what you have installed, so it will not route you over your own skills or another author's.
 
 ## When to reach for it
 
@@ -50,7 +50,7 @@ People often get two of these wrong, which is why the router gives the order and
 
 **Isn't there just a list of the skills in the right order?**
 
-People keep asking for one in the README. This skill is that list. A static table would say `wayfinder → to-spec → to-tickets → implement → code-review → retro` and be wrong for most situations. The important parts are the branches: is there a codebase, does the build span sessions, can talking settle this question. Moving from Wayfinder planning to implementation also needs the human's direct authorization; a map cannot grant that permission. The cost is that the router is maintained by hand, so it lags behind the repo. `/grilling` shipped long before the router named it.
+People keep asking for one in the README. This skill is that list. A static table would say `wayfinder → to-spec → to-tickets → implement → code-review → retro` and be wrong for most situations. The important parts are the branches: is there a codebase, does the build span sessions, can talking settle this question. Moving from Wayfinder planning to implementation is also a separate decision checkpoint; a map cannot resolve it. The cost is that the router is maintained by hand, so it lags behind the repo. `/grilling` shipped long before the router named it.
 
 **It told me half the skills aren't installed.**
 
@@ -62,7 +62,7 @@ The router reads the relevant `SKILL.md` before stating its behavior or recommen
 
 **Why is it prose instead of a numbered checklist?**
 
-It is a fair complaint. An open issue argues that most of the routing is deterministic and that the narrative makes it hard to scan. Nothing stops you asking for the compressed form: "just give me the sequence" gets you the sequence. The prose carries the conditional part: the branches, where a human decision is expected, and where to clear or compact between steps. A flat checklist drops exactly that.
+It is a fair complaint. An open issue argues that most of the routing is deterministic and that the narrative makes it hard to scan. Nothing stops you asking for the compressed form: "just give me the sequence" gets you the sequence. The prose carries the conditional part: the branches, where decision checkpoints sit, and where to clear or compact between steps. A flat checklist drops exactly that.
 
 **Can it route over my own skills, or another author's?**
 
@@ -79,7 +79,7 @@ Check the changelog for a rename before assuming it is gone. `writing-great-skil
 ## It's working if
 
 - It ends by naming the next skill or step to take, after any Wayfinder assessment or probe it calls, rather than starting the build itself.
-- The route it gives back mentions where to clear or compact context and where you are expected to review, not just a list of skill names.
+- The route it gives back mentions where to clear or compact context and where decision and review checkpoints sit, not just a list of skill names.
 - Where two skills are close, it says which one and why the other is wrong for you.
 - Any claim it makes about another skill's behaviour shows up in the trace as it reading that skill's `SKILL.md`.
 - You recognise your own situation in what it hands back, rather than the nearest generic scenario.
