@@ -4,7 +4,7 @@
 
 | Mode | What it produces |
 | --- | --- |
-| Interactive | A self-contained HTML report, followed by [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) on the candidate you choose. Code changes happen later through the normal build flow. |
+| Interactive | A self-contained HTML report, followed by [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) on the settled candidate. Code changes happen later through the normal build flow. |
 | Automatic | A textual assessment, implemented in-scope Strong recommendations, verification, and independent review of the final candidate together with the assessment. It opens no HTML or browser and asks no routine selection questions. |
 
 In interactive mode, the skill writes and opens the temporary HTML report (which loads Tailwind and Mermaid scripts from external CDNs). Choosing which candidate to explore is a decision checkpoint resolved under the agent's autonomy policy: if it is already settled, the agent carries on; while left open, it reports the file path, candidates, and top recommendation without proposing interfaces.
@@ -61,9 +61,9 @@ In interactive mode, each candidate is a card with the files involved, the frict
 
 The interactive report ends with a **Top recommendation**, the candidate it would do first. Choosing which candidate to explore is a decision checkpoint before any interfaces are proposed (if the agent's autonomy policy already settles the choice, it carries on to grilling; otherwise it holds and reports the candidates and top recommendation). At that point no code has changed, and a strength badge does not settle selection or widen scope.
 
-## What happens after you pick one in interactive mode
+## What happens after a candidate is chosen in interactive mode
 
-When you pick a candidate, a [grilling](https://aihero.dev/skills-grilling) session starts on it. It covers the constraints, what goes behind the seam, which tests survive, and what the deepened interface should look like. The output of that session is a decision, not a diff. From there the normal flow applies: take the decision into [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets), then [implement](https://aihero.dev/skills-implement).
+Once a candidate is settled, a [grilling](https://aihero.dev/skills-grilling) session starts on it. It covers the constraints, what goes behind the seam, which tests survive, and what the deepened interface should look like. The output of that session is a decision, not a diff. From there the normal flow applies: take the decision into [to-spec](https://aihero.dev/skills-to-spec), then [to-tickets](https://aihero.dev/skills-to-tickets), then [implement](https://aihero.dev/skills-implement).
 
 ## Automatic deep refactoring after review
 
@@ -79,7 +79,7 @@ That baseline records the covered scope, final candidate, assessment, verificati
 
 **It grilled me for an hour about one idea instead of showing me options. Can I turn that off?**
 
-Interactive mode presents the report before asking which candidate to discuss. You can ask for the report alone. Automatic mode is the non-interactive route for bounded implementation after a clean review: it uses textual evidence, implements eligible Strong recommendations, and opens no interview or HTML report. It leaves a consequential choice open as a held checkpoint when the autonomy policy does not settle it, instead of deciding it silently.
+Interactive mode presents the report and settles which candidate to explore before proposing interfaces. You can ask for the report alone. Automatic mode is the non-interactive route for bounded implementation after a clean review: it uses textual evidence, implements eligible Strong recommendations, and opens no interview or HTML report. It leaves a consequential choice open as a held checkpoint when the autonomy policy does not settle it, instead of deciding it silently.
 
 **The report opened as unstyled raw HTML with no diagrams. What happened?**
 
