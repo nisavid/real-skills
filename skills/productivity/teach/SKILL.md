@@ -6,8 +6,6 @@ argument-hint: "What would you like to learn about?"
 
 The user has asked you to teach them something. This is a stateful request - they intend to learn the topic over multiple sessions.
 
-Writing course files in this workspace, consulting outside sources about resources or communities (naming the query and target), and opening a local lesson via a CLI command are decision checkpoints. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and report the proposed operation and target.
-
 ## Teaching Workspace
 
 Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/teach` was run in; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:

@@ -28,7 +28,7 @@ One or two plain-language paragraphs. Lead with the skill's one-sentence job, th
 
 How and when you reach for the skill, in two beats that are both effectively always present:
 
-- **Invocation mode.** State that you can type `/<name>` or the agent can invoke the skill when the task fits. Where the skill defines decision checkpoints, state what has to be decided and what holds while unresolved without naming who resolves them; the agent's autonomy policy decides that.
+- **Invocation mode.** State that you can type `/<name>` or the agent can invoke the skill when the task fits. Where the skill defines decision checkpoints, state what has to be decided, that settled checkpoints need no pause, and what holds when a checkpoint is left open, without naming who resolves them; the agent's autonomy policy decides that.
 - **Trigger boundary.** The index entry: "reach for this when …". Where the skill is confusable with a sibling, add the other half: "for <X> instead, use [<sibling>](https://aihero.dev/skills-<sibling>)."
 
 ## Prerequisites

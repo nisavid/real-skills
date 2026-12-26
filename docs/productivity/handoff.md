@@ -1,6 +1,6 @@
 ## What it does
 
-`handoff` compacts the conversation you are in into a **handoff document**: a redacted summary a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent) can read to pick the work up. Saving the redacted Markdown file in your OS's temporary directory is a decision checkpoint resolved under the agent's autonomy policy; while unresolved, the agent holds the write and returns the redacted draft with its proposed path.
+`handoff` compacts the conversation you are in into a **handoff document**: a redacted summary a fresh [agent](https://www.aihero.dev/ai-coding-dictionary/agent) can read to pick the work up, written as a Markdown file in your OS's temporary directory.
 
 What it gives you is **portability**, not compression, so the skill is narrower than it sounds. You need a file only when the work has to *travel*: to a new [harness](https://www.aihero.dev/ai-coding-dictionary/harness), a new directory, a colleague, or a side task you want to fork off. If nothing is travelling, you do not need a handoff. Staying in the [session](https://www.aihero.dev/ai-coding-dictionary/session), `/clear`, a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) and `/compact` cover the ordinary end-of-phase case, and `/compact` covers it more often than this skill does.
 

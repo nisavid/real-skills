@@ -6,7 +6,7 @@ It does not interview you. When you reach for it, the deciding is already done. 
 
 ## When to reach for it
 
-Type `/to-spec`, or the agent can invoke it when the task fits. Fetching a hosted map and its linked decisions, settling the proposed test seams, and publishing and labeling the spec on the selected tracker are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, the agent works from supplied material, holds the dependent step, and returns the pending lookup, proposed seams, or draft and target.
+Type `/to-spec`, or the agent can invoke it when the task fits. Configuring missing tracker setup, settling the proposed test seams, and publishing and labeling the spec on the selected tracker are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while returning the missing setup, proposed seams, or draft and target.
 
 Reach for it when the build is too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session) and must be split across several. That is the whole trigger:
 

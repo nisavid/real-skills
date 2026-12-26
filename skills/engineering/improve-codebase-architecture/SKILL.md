@@ -16,7 +16,7 @@ This command is _informed_ by the project's domain model and built on a shared d
 
 Apply the governing model eligibility rules before local work or delegation, and reassess them when the scope changes materially.
 
-- **Interactive** is the default for a survey or discussion. Follow the interactive process below: show the HTML report, let the user choose, and use `grilling` for the decision.
+- **Interactive** is the default for a survey or discussion. Follow the interactive process below: produce the HTML report, settle which candidate to explore, and use `grilling` for the decision.
 - **Automatic** runs when explicitly requested or invoked by the owning implementation coordinator after a completed clean code review. Follow the automatic process below. Use textual evidence and a handoff, with no HTML, browser, routine selection questions, or dependency on interactive `grilling`.
 
 Use the same strength labels in either mode:
@@ -27,11 +27,9 @@ Use the same strength labels in either mode:
 | **Worth exploring** | A plausible improvement still depends on unresolved facts or a consequential tradeoff. Name what needs resolving. |
 | **Speculative** | The benefit depends on a hypothetical future need. |
 
-Strength is an assessment label, not a resolved checkpoint. An out-of-scope Strong idea remains a proposal. Unresolved substantive choices and external-action checkpoints stay held in both modes.
+Strength is an assessment label, not a resolved checkpoint. An out-of-scope Strong idea remains a proposal. Out-of-scope changes, consequential unresolved choices, and external actions follow their own decision checkpoints under the agent's autonomy policy: if already settled, carry on; hold only what it leaves open, and report what is waiting.
 
 ## Automatic process
-
-Dispatching exploration or review workers, editing code and running tests within the assigned behavioral surface, and making local checkpoint commits on the current branch before HEAD-based review are decision checkpoints (each naming the operation, target files or branch, and consumer invariants at stake). The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and report what is waiting; while the commit checkpoint is unresolved, leave the work uncommitted and report it as unreviewed.
 
 ### 1. Bind the clean candidate and scope
 
@@ -53,7 +51,7 @@ Keep unresolved facts and consequential tradeoffs as Worth exploring. Return unr
 
 ### 3. Implement and verify
 
-Implement every eligible in-scope Strong recommendation. Preserve the assigned behavior and invariants, and compare deletion or inlining before adding another abstraction. If implementation reveals a consequential unresolved choice or requires wider scope, hold that branch and report the concrete decision needed. Continue independent work whose checkpoints are resolved without claiming the blocked branch is complete.
+Implement every eligible in-scope Strong recommendation. Preserve the assigned behavior and invariants, and compare deletion or inlining before adding another abstraction. If implementation reveals a consequential choice or requires wider scope, treat it as a decision checkpoint: if the agent's autonomy policy already settles it, carry on; otherwise hold that branch and report the concrete decision needed while continuing independent work without claiming the blocked branch is complete.
 
 Call the Skill tool with "tdd" for any implementation or correction that needs a RED/GREEN slice, including its quick refactor after each stage. A behavior-preserving refactor starts from affected passing consumer assertions and reruns them; do not manufacture a RED by weakening existing behavior. Keep semantic expectations stable while changing a driver or adapter, and use the consumer-evidence method in `tdd` with its stated qualification limits.
 
@@ -61,7 +59,7 @@ Verify the affected behavior and owning checks on the resulting candidate. Keep 
 
 ### 4. Review, record, and reconcile
 
-Return the final candidate **and its assessment** for independent review through the governing workflow. When that review reads Git HEAD, committing the task-owned refactor changes is a decision checkpoint before review; once resolved, commit and verify HEAD contains the candidate being judged. Commit subsequent corrections under the same commit checkpoint before re-review as well; a local commit checkpoint does not resolve pushing or publication, and review remains before push. Review must cover the recommendation strengths, scope, behavior preservation, and final changes. Follow the standing review and adjudication policy; the author cannot declare its own assessment clean. A no-op assessment also requires independent clean review.
+Return the final candidate **and its assessment** for independent review through the governing workflow. When that review reads Git HEAD, commit the task-owned refactor changes first and verify HEAD contains the candidate being judged; if the work stays uncommitted (for example, when the agent's autonomy policy holds commits), report the pending commit and say the work is unreviewed. Commit subsequent corrections before re-review as well; review remains before push, and pushing or publication is a separate decision checkpoint. Review must cover the recommendation strengths, scope, behavior preservation, and final changes. Follow the standing review and adjudication policy; the author cannot declare its own assessment clean. A no-op assessment also requires independent clean review.
 
 Where the governing workflow's review is this collection's own `code-review` skill, call the Skill tool with that skill. Where it was installed as a plugin, use the plugin-qualified name this skill was loaded under (`<plugin>:code-review`). A harness built-in that shares the bare name is a different review and does not satisfy this step.
 
@@ -73,7 +71,7 @@ Return a textual handoff containing the assessment, implemented Strong recommend
 
 ## Interactive process
 
-Sharing repository context with exploration, fact-finding, or design sub-agents, writing the temporary HTML report, opening it in a browser (where the standard report loads Tailwind and Mermaid scripts from external CDNs), and writing glossary entries or accepted ADRs are decision checkpoints (each naming the operation, target path or sub-agent, and what could be changed or exposed). Writing the temporary HTML file does not resolve opening it with external CDN scripts. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and return the findings, path, or drafts with what is waiting.
+Opening the HTML report in a browser (which loads Tailwind and Mermaid scripts from external CDNs) and choosing which candidate to explore are decision checkpoints. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the file path, candidates, or what is waiting.
 
 ### 1. Explore
 
@@ -117,11 +115,11 @@ End the report with a **Top recommendation** section: which candidate you'd tack
 
 See [HTML-REPORT.md](HTML-REPORT.md) for the full HTML scaffold, diagram patterns, and styling guidance.
 
-Do NOT propose interfaces yet. After the file is written, ask the user: "Which of these would you like to explore?"
+Do NOT propose interfaces yet. After the file is written, choosing which candidate to explore is a decision checkpoint (inputs: each candidate's problem, solution, benefits, strength badge, ADR conflicts, and the top recommendation). If the agent's autonomy policy already settles which candidate to explore, carry on to Step 3; otherwise hold before proposing interfaces and report the candidates, report path, and top recommendation.
 
 ### 3. Grilling loop
 
-Once the user picks a candidate, call the Skill tool with "grilling" to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
+Once the candidate checkpoint is settled, call the Skill tool with "grilling" to walk the decision tree with them: constraints, dependencies, the shape of the deepened module, what sits behind the seam, what tests survive.
 
 Side effects happen inline as decisions crystallize; call the Skill tool with "domain-modeling" to keep the domain model current as you go:
 

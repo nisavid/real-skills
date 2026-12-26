@@ -4,11 +4,11 @@
 
 Those files hold each repo's skill configuration. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
-It is a prompt-driven skill, not a deterministic script. Hosted lookups, Git initialization, remote setup, legacy-file migration, label creation, and writing the generated configuration files are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, that step holds and the agent reports the proposed step and target. It reads your `git remote`, `CLAUDE.md` and `GLOSSARY.md`, proposes what it found, and collects the setup choices from you.
+It is a prompt-driven skill, not a deterministic script. Git initialization, remote setup, legacy-file migration, label creation, and writing the generated configuration files are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while reporting the proposed step and target. It reads your `git remote`, `CLAUDE.md` and `GLOSSARY.md`, proposes what it found, and collects the setup choices from you.
 
 ## When to reach for it
 
-Type `/setup-matt-pocock-skills`, or the agent can invoke it when the task fits. Writing the setup draft, migrating legacy files, and running Git or tracker changes are decision checkpoints resolved under the agent's autonomy policy.
+Type `/setup-matt-pocock-skills`, or the agent can invoke it when the task fits.
 
 Reach for it once per repo, before the first use of any other engineering skill. If [triage](https://aihero.dev/skills-triage), [to-spec](https://aihero.dev/skills-to-spec), [to-tickets](https://aihero.dev/skills-to-tickets) or [wayfinder](https://aihero.dev/skills-wayfinder) start guessing where your issues go, or apply labels your tracker doesn't have, this repo has not been set up yet. You can run it in a repo halfway through a project. The skill reads what is already there, so no earlier work is lost.
 
@@ -48,7 +48,7 @@ The first three ship as templates in the skill and work out of the box. Local ma
 
 If you choose GitHub or GitLab, the agent asks for the exact project and checks that `gh` or `glab` can resolve it. If no remote points to that host, it asks for the repository URL, initializes Git if needed, and adds a remote under an unused name. Existing remotes are preserved. The tracker instructions then target the selected project explicitly. If the check fails, setup stops and explains what is missing.
 
-If a legacy context map exists, setup can offer a migration of the map and its mapped context glossaries. It presents every literal source, destination, and reference update as a decision checkpoint before moving anything, and stops on unsafe paths or destination conflicts instead of overwriting files.
+If a legacy context map exists, setup can offer a migration of the map and its mapped context glossaries. It presents every literal source, destination, and reference update as a decision checkpoint before moving anything (carrying on if already settled, and leaving files untouched while open), and stops on unsafe paths or destination conflicts instead of overwriting files.
 
 The GitHub and GitLab templates keep PR/MR discovery off by default. Enabling discovery does not satisfy the checkout or execution checkpoint: `triage` requires disposable isolation before checking out or running contributed code, and records checks as not run when isolation is unavailable. Existing tracker configs can carry the same reminder when you refresh them.
 

@@ -16,7 +16,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 The setup draft must record the selected `[HOST/]OWNER/REPO` here. Set `GH_REPO` to that exact value for every `gh` command in this document, including `gh api` placeholder expansion. For API requests on a non-default host, also pass `--hostname <selected-host>`. Verify `gh repo view "$GH_REPO" --json nameWithOwner` resolves the intended repository before any mutation; never infer the target from remote order.
 
-File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, verify the recorded target with `gh repo view "$GH_REPO" --json nameWithOwner` before the first `gh issue create` of a session; if the target is not the user's repo, filing there is a decision checkpoint under the agent's autonomy policy, and filing holds while it is unresolved.
+File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, verify the recorded target with `gh repo view "$GH_REPO" --json nameWithOwner` before the first `gh issue create` of a session; if the target is not the user's repo, filing there is a decision checkpoint under the agent's autonomy policy (if it is already settled, carry on; otherwise hold filing and report the target).
 
 ## Pull requests as a triage surface
 

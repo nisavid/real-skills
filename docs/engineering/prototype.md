@@ -2,7 +2,7 @@
 
 `prototype` writes **throwaway code that answers a question**: does this state model feel right, or what should this screen look like. The question comes first and decides what you build. A prototype that answers the wrong question is wasted, however good it looks.
 
-Throwaway is a constraint on how the code is *written*, not a promise to destroy it. No tests, no error handling beyond what makes it run, no abstractions, no persistence, because none of that helps you learn the one thing you're trying to learn. Writing or running the prototype (new throwaway demo files versus editing an existing host route, plus scratch storage), opening a local HTML demo, sharing it with an audience, folding a validated decision into product code, committing it to a throwaway branch, and updating the implementation issue are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, the dependent step holds and the agent reports what is waiting.
+Throwaway is a constraint on how the code is *written*, not a promise to destroy it. No tests, no error handling beyond what makes it run, no abstractions, no persistence, because none of that helps you learn the one thing you're trying to learn. Building and running the local throwaway demo proceed directly. Sharing or sending it to an external audience, folding a validated decision into real product code, and updating a hosted implementation issue are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while reporting the proposed action and target.
 
 ## When to reach for it
 

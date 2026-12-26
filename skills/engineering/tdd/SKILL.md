@@ -9,8 +9,6 @@ TDD is the red → quick refactor → green → quick refactor loop. This skill 
 
 Apply the governing model eligibility rules before local work or delegation, and reassess them when the scope changes materially.
 
-Settling test seams, editing test and implementation files in the target checkout, and running tests against the target environment (including any database or filesystem writes they perform) are decision checkpoints. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the edit or run and return the proposed seams or slice, naming what is waiting.
-
 When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
 
 ## What a good test is
@@ -23,7 +21,7 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Test only at pre-agreed seams.** Before writing any test, write down the proposed seams under test (each with the public interface it uses and a one-line note on what it catches and what it misses) as a decision checkpoint. No test is written at a seam before that checkpoint is resolved; while unresolved, hold test writing and report the proposed seams. (Seams already settled upstream, such as in `to-spec`, satisfy this checkpoint for those seams.) You can't test everything, so settling the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
+**Test only at pre-agreed seams.** Before writing any test, write down the proposed seams under test (each with the public interface it uses and a one-line note on what it catches and what it misses) as a decision checkpoint. The agent's autonomy policy decides how this checkpoint is resolved. If the seams are already settled (for example upstream in `to-spec` or by the autonomy policy), carry on; hold test writing only for seams left open, and report the proposed seams. You can't test everything, so settling the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 

@@ -1,10 +1,10 @@
 ## What it does
 
-`triage` works through the issues on your project's tracker. Tracker reads, sandboxed claim verification, resolving conflicting states or unusual transitions, settling a triage recommendation, and applying tracker or `.out-of-scope/` writes are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, the dependent step holds and the agent returns its recommendation or draft. In a completed triage, it moves the item through a small state machine of **triage roles** (a category role and a state role). Each issue ends as an agent-ready brief, a specific question for the reporter, or a closed issue with a recorded reason.
+`triage` works through the issues on your project's tracker. Configuring missing setup, sandboxed claim verification, selecting which item to triage, settling conflicting states, unusual transitions, prior-rejection matches, or triage recommendations, and applying tracker or `.out-of-scope/` writes are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while returning the recommendation or draft. In a completed triage, it moves the item through a small state machine of **triage roles** (a category role and a state role). Each issue ends as an agent-ready brief, a specific question for the reporter, or a closed issue with a recorded reason.
 
 It is only for issues **you didn't create**. That means raw bug reports, incoming feature requests, or an external pull request that arrived unannounced: work that came into the tracker from outside, in whatever shape the reporter left it. [Tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) from [to-tickets](https://aihero.dev/skills-to-tickets) are already agent-ready, so if you run `triage` over them, you waste the work. The rule is simple: `/triage` is only for incoming issues, not for issues you created yourself.
 
-It also differs from labelling by hand because recommending and applying are separate checkpoints. It gives its category and state call with reasoning, plus what it found in the codebase, and holds tracker and `.out-of-scope/` changes while that checkpoint is unresolved.
+It also differs from labelling by hand because recommending and applying are separate checkpoints. It gives its category and state call with reasoning, plus what it found in the codebase, and holds tracker and `.out-of-scope/` changes when the apply checkpoint is left open.
 
 ## When to reach for it
 
@@ -105,7 +105,7 @@ Yes. The tracker is config, not a hard-coded assumption. People run it against L
 ## It's working if
 
 - Every item it touches ends with exactly one category role and one state role, never zero, and never two conflicting states.
-- It gives a recommendation with reasoning and holds tracker changes until the apply checkpoint is resolved.
+- It gives a recommendation with reasoning and holds tracker changes when the apply checkpoint is left open.
 - It distinguishes static review from reproduction or PR tests, records the tested revision and isolation, and clearly marks any checks that could not run.
 - The briefs it writes name types and behaviours, and contain no file paths and no line numbers.
 - When a request you rejected six months ago comes back, it tells you and quotes the old reason instead of triaging it again.

@@ -9,7 +9,7 @@ A **wizard** is a bash script that walks a human, step by step, through a manual
 
 The delightful UX is already solved by [template.sh](template.sh): stage-by-stage progress, confirmation gates, cross-platform URL opening (including WSL), hidden secret entry, idempotent `.env` upserts, `gh secret`/`gh variable` writes, and a closing summary. **Your job is only to scope the procedure and author its stages.** The library above the `STAGES` marker is identical in every wizard; that consistency is the point: never hand-edit it.
 
-Scoping the procedure and its human-run stages (URLs, account actions, costs, credentials, and value destinations), checking external documentation, writing, replacing, making executable, or deleting the script at its local path, and committing the script or linking it from the README are decision checkpoints (each naming the operation, target file, branch, or destination, and what existing files or external accounts it touches). Writing an ephemeral local script does not resolve replacing an existing file, committing it, or editing the README. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and report the proposed action and target.
+Scoping the procedure and its human-run stages (URLs, account actions, costs, credentials, and value destinations), replacing or deleting an existing script file, and turning a wizard into a repeatable repo-tracked setup path (committing it and linking it from the README) are decision checkpoints (each naming the operation, target file, or destination, and what existing files or external accounts it touches). Writing a new ephemeral script does not settle replacing an existing file or editing the README. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed action and target.
 
 A wizard is ephemeral by default: built for one run, saved to a scratch or `scripts/` path, deleted when the job's done. Commit it only when the user wants a repeatable setup path that should live in the repo.
 
@@ -22,13 +22,13 @@ Work out every manual step the human must take and every value that gets capture
 - For setup: `.env`, `.env.example`, `.env.*`, `README`, `docker-compose*`, framework config, and `.github/workflows/*` (every `secrets.*` / `vars.*` reference is a value the wizard must produce).
 - For a migration or transition: the current state, the target state, and the irreversible actions between them.
 
-Present the ordered list of stages, the values each produces (source, destination, and secrecy), and any external URLs, account actions, or costs as a scoping decision checkpoint before mapping clicks or writing the script; while unresolved, hold script authoring and report the proposed stage list.
+Present the ordered list of stages, the values each produces (source, destination, and secrecy), and any external URLs, account actions, or costs as a scoping decision checkpoint before mapping clicks or writing the script. If the agent's autonomy policy already settles the stages, carry on; otherwise hold script authoring and report the proposed stage list.
 
 **Done when:** every stage is named in order, and for each captured value you know (a) where the human gets it, (b) where it's written (`.env`, a GitHub secret, both, or nowhere; some stages are pure actions), and (c) whether it's secret (hidden entry) or public.
 
 ### 2. Map each stage's journey
 
-For each stage, write the precise path a human follows: which URL to open, what to do there, where a value is shown, which variable it fills: e.g. "Dashboard → Developers → API keys → Reveal test key → copy". Where you don't actually know the current UI or the exact command, say so and either check the docs (under the lookup checkpoint) or ask rather than inventing steps that may not exist.
+For each stage, write the precise path a human follows: which URL to open, what to do there, where a value is shown, which variable it fills: e.g. "Dashboard → Developers → API keys → Reveal test key → copy". Where you don't actually know the current UI or the exact command, say so and ask or check the docs: never invent steps that may not exist.
 
 **Done when:** every stage traces to concrete instructions a stranger could follow.
 
@@ -47,4 +47,4 @@ Hold the bar the template sets: open the URL before asking for its value, use `a
 - `bash -n <script>`; run `shellcheck` if available.
 - `chmod +x <script>`.
 - Don't run it end-to-end yourself: it opens browsers and blocks on human input. Trace it statically instead: every value from step 1 is captured and lands where step 1 said, and every `set_secret` name exactly matches a `secrets.*` reference in CI.
-- Tell the user how to run it. If it's a repeatable setup path, committing it and linking it from the README are separate decision checkpoints; once resolved, commit it and link it from the README so the next person runs the script instead of asking an AI.
+- Tell the user how to run it. Making it a repeatable setup path committed to the repo and linked from the README is a separate decision checkpoint; if already settled, commit it and link it from the README so the next person runs the script instead of asking an AI.

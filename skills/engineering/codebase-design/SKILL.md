@@ -7,8 +7,6 @@ description: Shared vocabulary for designing deep modules. Use when the user wan
 
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
 
-Sending project context to parallel design sub-agents, refactoring selected modules, and writing, deleting, or running their tests are decision checkpoints (each naming the operation, target modules or test files, and what context leaves the session or what behavior and existing tests could change). The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, return the design recommendation, hold the dependent step, and report what is waiting.
-
 ## Glossary
 
 Use these terms exactly: don't substitute "component," "service," "API," or "boundary." Consistent language is the whole point.

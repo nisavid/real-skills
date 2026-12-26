@@ -15,7 +15,7 @@ This is a prompt-driven skill, not a deterministic script. Explore, present what
 
 ## Process
 
-Hosted lookups, Git initialization, adding a remote, migrating legacy glossary files, creating tracker labels, and writing the generated configuration files are decision checkpoints (each naming the operation, target host, repository, or file paths, and what existing files or tracker state they touch). The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and report the proposed operation and target. Include a note in generated tracker instructions that tracker reads, writes, label changes, relationship updates, and local ticket or map files remain decision checkpoints for the workflows that run them.
+Initializing Git, adding a remote, creating tracker labels, writing the generated configuration files, and migrating legacy glossary files are decision checkpoints (each naming the operation, target host, repository, or file paths, and what existing files or tracker state they touch). The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed operation and target. Include a note in generated tracker instructions that hosted tracker writes, label changes, and relationship updates remain decision checkpoints for the workflows that run them.
 
 ### 1. Explore
 
@@ -72,9 +72,9 @@ Present a draft of:
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
 
-Writing these files is a decision checkpoint under the agent's autonomy policy; while unresolved, hold writing and leave the draft open for edits.
+Writing these files is a decision checkpoint under the agent's autonomy policy: if it is already settled, carry on; otherwise hold writing and leave the draft open for edits.
 
-For legacy glossary migration, present every literal source and destination and the map and consumer-reference changes as a decision checkpoint before moving any file. Include each independently established context whose existing glossary is mapped by the legacy map. Resolve paths within the repository, reject absolute paths, traversal outside the repository, symlinks and ambiguous or duplicate mappings, and stop for missing sources or existing destinations; never overwrite or merge a destination. Do not follow an arbitrary map entry outside the selected contexts. While this migration checkpoint is unresolved, leave all files untouched and report the proposed moves. Once resolved, use `git mv` for tracked files and a non-overwriting move for untracked files, preserving their contents. Rename selected root `CONTEXT.md` and `CONTEXT-MAP.md` files to `GLOSSARY.md` and `GLOSSARY-MAP.md`, rename mapped `CONTEXT.md` files to `GLOSSARY.md`, update only the matching entries in the root map, and update the selected consumer configuration. If validation fails, leave the files untouched and explain the conflict.
+For legacy glossary migration, present every literal source and destination and the map and consumer-reference changes as a decision checkpoint before moving any file. Include each independently established context whose existing glossary is mapped by the legacy map. Resolve paths within the repository, reject absolute paths, traversal outside the repository, symlinks and ambiguous or duplicate mappings, and stop for missing sources or existing destinations; never overwrite or merge a destination. Do not follow an arbitrary map entry outside the selected contexts. If this migration checkpoint is already settled by the agent's autonomy policy, carry on; while it is left open, leave all files untouched and report the proposed moves. When settled, use `git mv` for tracked files and a non-overwriting move for untracked files, preserving their contents. Rename selected root `CONTEXT.md` and `CONTEXT-MAP.md` files to `GLOSSARY.md` and `GLOSSARY-MAP.md`, rename mapped `CONTEXT.md` files to `GLOSSARY.md`, update only the matching entries in the root map, and update the selected consumer configuration. If validation fails, leave the files untouched and explain the conflict.
 
 ### 4. Write
 
@@ -108,7 +108,7 @@ The block:
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
-When Section B ran on GitHub or GitLab and the label-creation checkpoint is resolved, create each configured label the selected tracker lacks (`gh label create` / `glab label create`), using the explicit target recorded above.
+When Section B ran on GitHub or GitLab and the label-creation checkpoint is settled, create each configured label the selected tracker lacks (`gh label create` / `glab label create`), using the explicit target recorded above.
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 

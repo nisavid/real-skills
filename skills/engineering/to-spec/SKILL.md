@@ -5,9 +5,9 @@ description: "Turn the current conversation into a spec and publish it to the pr
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-Fetching a hosted map or its linked decisions, settling the proposed test seams, and publishing and labeling the spec on the configured tracker (naming the target tracker and issue) are decision checkpoints. Settling the seams does not by itself resolve publishing the spec. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, work from supplied material where possible, hold the dependent step, and report what is waiting.
+Settling the proposed test seams and publishing and labeling the spec on the configured tracker (naming the target tracker and issue) are decision checkpoints. Settling the seams does not by itself settle publishing the spec. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report what is waiting.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, configuring them is a decision checkpoint: call the Skill tool with "setup-matt-pocock-skills" once resolved under the agent's autonomy policy, or hold tracker operations and report the missing setup while unresolved.
+The issue tracker and triage label vocabulary should have been provided to you. If not, configuring them with `setup-matt-pocock-skills` is a decision checkpoint under the agent's autonomy policy. If it is already settled, call the Skill tool with "setup-matt-pocock-skills"; otherwise hold tracker operations and report the missing setup.
 
 ## Process
 
@@ -15,9 +15,9 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Present these proposed seams as a decision checkpoint before writing the spec (they also feed `tdd` downstream). While unresolved, hold writing the spec and report the proposed seams.
+Present these proposed seams as a decision checkpoint before writing the spec (they also feed `tdd` downstream). If the agent's autonomy policy already settles them, carry on; otherwise hold writing the spec and report the proposed seams.
 
-3. Write the spec using the template below. Publishing the spec and applying the `ready-for-agent` triage label to the selected tracker target is a decision checkpoint; while unresolved, hold publishing and return the draft with its proposed target. Once resolved, publish the spec and apply the `ready-for-agent` triage label; no additional triage is needed.
+3. Write the spec using the template below. Publishing the spec and applying the `ready-for-agent` triage label to the selected tracker target is a decision checkpoint; if the agent's autonomy policy already settles it, carry on, and otherwise hold publishing and return the draft with its proposed target. When settled, publish the spec and apply the `ready-for-agent` triage label; no additional triage is needed.
 
 <spec-template>
 

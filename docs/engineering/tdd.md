@@ -1,8 +1,8 @@
 ## What it does
 
-When applying `tdd` to a feature or bug, the agent writes one failing test, runs it, does a quick refactor, writes just enough code to pass, and does another quick refactor before the next behaviour. Settling test seams, editing test and implementation files, and running tests against the target environment are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, the agent holds the edit or run and reports the proposed seams or slice. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the three anti-patterns that make a suite worthless.
+When applying `tdd` to a feature or bug, the agent writes one failing test, runs it, does a quick refactor, writes just enough code to pass, and does another quick refactor before the next behaviour. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the three anti-patterns that make a suite worthless.
 
-It writes no test at an unsettled seam. Before any test exists, it writes down the proposed public boundaries (with what each catches and misses) as a decision checkpoint, and holds test writing while that checkpoint is unresolved. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](https://aihero.dev/skills-implement)) runs the [session](https://www.aihero.dev/ai-coding-dictionary/session) that applies them.
+It writes no test at an unsettled seam. Before any test exists, it writes down the proposed public boundaries (with what each catches and misses) as a decision checkpoint resolved under the agent's autonomy policy; if the seams are already settled (for example in [to-spec](https://aihero.dev/skills-to-spec) or by the autonomy policy), it carries on, and otherwise it holds test writing for seams left open and reports the proposed seams. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](https://aihero.dev/skills-implement)) runs the [session](https://www.aihero.dev/ai-coding-dictionary/session) that applies them.
 
 ## When to reach for it
 
@@ -80,7 +80,7 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 
 ## It's working if
 
-- Before any test file exists, it names the proposed seams (and what each catches and misses) and holds test writing until that seam checkpoint is resolved.
+- Before any test file exists, it names the proposed seams (and what each catches and misses), carries on for seams already settled, and holds test writing for any seam left open.
 - One test appears and fails for the intended reason. Quick cleanup preserves that failure, the smallest implementation makes it pass, and another quick cleanup preserves GREEN before the next test appears.
 - Each RED and GREEN has a cleanup result, including an explicit statement when nothing warrants refactoring.
 - The original failure and later passing result identify the source and inputs they actually exercised.

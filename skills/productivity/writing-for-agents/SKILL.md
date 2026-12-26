@@ -5,8 +5,6 @@ description: Writing documents for agents. Use when creating or editing skills, 
 
 Reference for writing any document an agent consumes: a skill, an `AGENTS.md` / `CLAUDE.md`, a doc reached by a pointer. The packaging differs; the writing does not: the same levers make each one predictable, since the agent takes the same _process_ every run rather than producing the same output.
 
-Editing agent documents or their references, changing a skill's invocation settings, and running a document to test its effects are decision checkpoints (each naming the target files, setting changes, or test environment and effects). The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the edit or run and return the proposed edits or checks.
-
 When the document you're writing is a skill, read [`SKILL-MECHANICS.md`](SKILL-MECHANICS.md) for frontmatter, invocation choice, and router skills.
 
 ## Context pointers

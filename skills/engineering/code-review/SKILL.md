@@ -3,8 +3,6 @@ name: code-review
 description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
 ---
 
-Fetching a referenced tracker item and sharing the diff, standards, and spec with the Standards and Spec sub-agents are decision checkpoints (each naming the operation, target tracker item or sub-agent, and what repository content leaves the session). The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold that lookup or dispatch and report what is waiting.
-
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 - **Standards**: does the code conform to this repo's documented coding standards?
@@ -12,7 +10,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-The issue tracker should have been provided to you. If not, running repo setup is a decision checkpoint: call the Skill tool with "setup-matt-pocock-skills" once resolved under the agent's autonomy policy, or hold tracker operations and report the missing setup while unresolved.
+The issue tracker should have been provided to you. If not, configuring it with `setup-matt-pocock-skills` is a decision checkpoint under the agent's autonomy policy. If it is already settled, call the Skill tool with "setup-matt-pocock-skills"; otherwise hold tracker lookups and report the missing setup.
 
 ## Delegation boundary
 
@@ -93,7 +91,7 @@ End with a one-line summary: total findings per axis, and the worst issue _withi
 
 ## Review rounds and the clean-review handoff
 
-The review coordinator returns findings; the owning implementation coordinator handles corrections under its own edit and commit checkpoints. Keep the two axis reports separate while resolving their findings through the governing review and adjudication policy. A missing Spec review limits the claim; it does not establish spec compliance. This skill does not replace required repository review, and running a read-only review does not resolve edit or commit checkpoints.
+The review coordinator returns findings; the owning implementation coordinator handles corrections. Keep the two axis reports separate while resolving their findings through the governing review and adjudication policy. A missing Spec review limits the claim; it does not establish spec compliance. This skill does not replace required repository review, and a read-only review does not carry edits into the checkout.
 
 For every correction, the fixer selected by the owning workflow (the owning implementation coordinator by default) calls the Skill tool with "tdd" where possible, at pre-agreed seams, including its quick refactor after each RED and each GREEN. The fixer checkpoints its task-owned corrections through the governing Git workflow before a HEAD-based re-review, so that review includes the corrected candidate. Re-review that candidate independently under the governing policy; keep review before push. A changed candidate or relevant evidence dependency makes affected passes stale.
 

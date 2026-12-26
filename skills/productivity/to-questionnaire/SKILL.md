@@ -5,8 +5,6 @@ description: "Turn a decision you can't fully answer into a questionnaire for so
 
 Turn something the user can't answer alone into a **questionnaire**: a Markdown document they hand to one person to fill in async, or fill out together over a meeting. The recipient holds knowledge the user lacks; the questionnaire pulls it out of them.
 
-Saving the questionnaire to `to-questionnaire-<slug>.md` in the current directory is a decision checkpoint (operation: file write; target: the proposed path; risk: writing into or colliding with files in the current directory). The agent's autonomy policy decides how this checkpoint is resolved. While it is unresolved, hold the write and return the draft with its proposed path.
-
 **Grill the send, not the subject.** Interview the user only about the _send_, which they can always answer: who it goes to, and what they need back. The questions in the document then target the **gap** between what the recipient knows and what the user needs.
 
 

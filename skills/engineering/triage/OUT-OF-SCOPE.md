@@ -73,7 +73,7 @@ During triage (Step 1: Gather context), read all files in `.out-of-scope/`. When
 
 - Check if the request matches an existing out-of-scope concept
 - Matching is by concept similarity, not keyword: "night theme" matches `dark-mode.md`
-- If there's a match, surface it as a decision checkpoint, quoting the matching `.out-of-scope/` file and its prior reason to decide among three outcomes (holding closure or file edits while unresolved):
+- If there's a match, surface it as a decision checkpoint, quoting the matching `.out-of-scope/` file and its prior reason to decide among three outcomes (if the agent's autonomy policy already settles it, carry on; hold closure or file edits only while left open):
 
 - **Confirm prior rejection**: add the new issue to the existing file's "Prior requests" list, then close
 - **Reconsider**: delete or update the out-of-scope file, and proceed through normal triage

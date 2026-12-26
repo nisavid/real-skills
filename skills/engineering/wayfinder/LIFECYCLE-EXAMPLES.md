@@ -24,7 +24,7 @@ A parent assessment covers a bounded parser change. Before work begins, the plan
 
 Assess the changed format and the evidence needed for this increment. Do not open a mandatory submap or reassess unrelated backlog items. A ticket already claimed by another session remains theirs; coordinate through the project's claim convention. If whether to support the new format is an unresolved decision, record that decision as the hold, its decision owner, and the recorded support decision as the return trigger.
 
-If the inputs had remained unchanged and the parent assessment still covered the task, link it and proceed to the next eligible step once its checkpoints are resolved.
+If the inputs had remained unchanged and the parent assessment still covered the task, link it and proceed to the next eligible step (carrying on through any checkpoint the agent's autonomy policy already settles).
 
 ## Post-return continuation
 
@@ -32,7 +32,7 @@ A worker returns a proposed adapter and a new supplier dependency. The planning 
 
 A supplier reporting a blocker does not resolve the decision ticket. Keep it open, preserve its claim and blocker, and name the owner and exact return trigger, such as receipt of the specified compatibility result. Select an independent eligible frontier ticket when one exists; its progress does not clear the blocked branch.
 
-When returned evidence actually resolves a question, record the answer and update the map once the tracker-write checkpoint is resolved. Refresh the affected parent assessment, then select the next eligible frontier. A pending decision still waits on its resolution. If this session has already resolved its one non-research ticket, hand the next selection to a fresh session rather than resolving another ticket here.
+When returned evidence actually resolves a question, record the answer and update the map (applying the hosted tracker-write checkpoint; if already settled, carry on). Refresh the affected parent assessment, then select the next eligible frontier. A pending decision still waits on its resolution. If this session has already resolved its one non-research ticket, hand the next selection to a fresh session rather than resolving another ticket here.
 
 ## No specialist roles
 

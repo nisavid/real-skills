@@ -2,7 +2,7 @@
 
 Context-specific ADRs live in the selected context's `docs/adr/`; system-wide ADRs live in the repository root's `docs/adr/`. Use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
-Establish the context from the task or independently verified project structure, independently of any `GLOSSARY-MAP.md`. The map supplies candidate locations, not a resolved context decision. If the context is unclear, hold writing and report the ambiguous context as a decision checkpoint. Apply [the skill's destination checks](./SKILL.md#validate-destinations-before-writing) before creating directories or writing an ADR. Create the validated `docs/adr/` directory lazily: only when the first ADR is needed.
+Establish the context from the task or independently verified project structure, independently of any `GLOSSARY-MAP.md`. The map supplies candidate locations, not a resolved context decision. If the context is unclear, resolving it is a decision checkpoint under the agent's autonomy policy: if it is already settled, carry on; otherwise hold writing and report the ambiguous context. Apply [the skill's destination checks](./SKILL.md#validate-destinations-before-writing) before creating directories or writing an ADR. Create the validated `docs/adr/` directory lazily: only when the first ADR is needed.
 
 ## Template
 

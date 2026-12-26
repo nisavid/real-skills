@@ -1,8 +1,8 @@
 ## What it does
 
-`grill-with-docs` interviews you about a plan or design until you and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) share one understanding of it. Writing resolved glossary entries and accepted ADRs into your repo follows `domain-modeling`'s file-write checkpoints, resolved under the agent's autonomy policy; while a write is unresolved, it returns the draft and path and holds the write. It is the same interview [grill-me](https://aihero.dev/skills-grill-me) runs (a round of questions, then wait, then the next round), pointed at a codebase.
+`grill-with-docs` interviews you about a plan or design until you and the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) share one understanding of it. It writes resolved glossary entries and accepted ADRs into your repo through `domain-modeling`'s validated destinations. It is the same interview [grill-me](https://aihero.dev/skills-grill-me) runs (a round of questions, then wait, then the next round), pointed at a codebase.
 
-It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one can leave files on disk. When a term resolves and its write checkpoint is resolved, the skill writes it to `GLOSSARY.md` at once, not in a batch at the end. When a decision passes three gates, the skill offers to write it as an ADR. That is the whole difference, and it also causes most of the trouble people have with the skill. The artifacts are real files in a real repo, so they can be missing when you expected them, and they can drift when more than one person writes them.
+It is **[stateful](https://www.aihero.dev/ai-coding-dictionary/stateful)**. Every other grilling skill leaves the [session](https://www.aihero.dev/ai-coding-dictionary/session) in your head; this one can leave files on disk. When a term resolves, the skill writes it to `GLOSSARY.md` at once, not in a batch at the end (holding only if `domain-modeling`'s unclear-context or new-mapped-location checkpoint is left open by the agent's autonomy policy). When a decision passes three gates, the skill offers to write it as an ADR. That is the whole difference, and it also causes most of the trouble people have with the skill. The artifacts are real files in a real repo, so they can be missing when you expected them, and they can drift when more than one person writes them.
 
 ## When to reach for it
 
@@ -22,13 +22,13 @@ The wayfinder split comes down to session count: `/grill-with-docs` for single-s
 
 ## Prerequisites
 
-The skill writes into your repo, so you need to be somewhere it is safe to write. It uses `domain-modeling`'s destination checks: establish the repository root from the current task and working tree, and the context from the task or independently verified project structure, independently of the map. A `GLOSSARY-MAP.md` proposes locations; it cannot select a context or resolve write checkpoints.
+The skill writes into your repo, so you need to be somewhere it is safe to write. It uses `domain-modeling`'s destination checks: establish the repository root from the current task and working tree, and the context from the task or independently verified project structure, independently of the map. A `GLOSSARY-MAP.md` proposes locations; it cannot select a context or settle checkpoints.
 
 - For a task that selects the repository root, resolved terms go to root `GLOSSARY.md`.
 - For an independently established context, resolved terms go to that context's validated `GLOSSARY.md`.
 - Context-specific decisions go to the selected context's `docs/adr/`.
 - System-wide decisions go to the repository root's `docs/adr/`.
-- If the context is unclear, hold writing until that context checkpoint is resolved.
+- If the context is unclear, resolving it is a decision checkpoint under the agent's autonomy policy (carry on if already settled; hold writing otherwise).
 
 The skill creates files only when it needs them, after validating their destinations. Nothing exists until the first term or decision is settled, so you set up nothing in advance.
 
@@ -54,7 +54,7 @@ The glossary is the main output. This skill builds domain language: the project'
 Scope decides it. Use this for anything you can settle in one session; use [wayfinder](https://aihero.dev/skills-wayfinder) when the effort is too big to hold in one, and it charts the work as a map of decision [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) first. Wayfinder is slower and denser, and reaching for it on a well-scoped feature is the common mistake. It does not replace this skill, and it can start a grilling session for the parts of the map that suit one.
 
 **It ran, but no `GLOSSARY.md` and no ADRs appeared.**
-If the skill did not hold the write on an unresolved file-write checkpoint and return a draft, there are two known causes. The first is that nothing qualified. ADRs need all three gates, and a session about a change with no new vocabulary has nothing to write. The second is a real bug. When the skill runs inside another orchestration layer (a spec-driven-development wrapper, a multi-agent framework, a rule that invokes it as a step in someone else's pipeline), users report that the file-writing half silently does not happen, while the interview still runs. The bug is filed and unfixed. If you are in that setup, check the working directory before you trust the session's output.
+Unless an open context or new-mapped-location checkpoint held the write, there are two known causes. The first is that nothing qualified. ADRs need all three gates, and a session about a change with no new vocabulary has nothing to write. The second is a real bug. When the skill runs inside another orchestration layer (a spec-driven-development wrapper, a multi-agent framework, a rule that invokes it as a step in someone else's pipeline), users report that the file-writing half silently does not happen, while the interview still runs. The bug is filed and unfixed. If you are in that setup, check the working directory before you trust the session's output.
 
 **It asked everything at once, with no recommendations, and never mentioned `GLOSSARY.md`.**
 That is the skill failing to load its two dependencies. Because `SKILL.md` delegates the interview and the writing, an agent that does not pick up [grilling](https://aihero.dev/skills-grilling) and [domain-modeling](https://aihero.dev/skills-domain-modeling) guesses at what grilling means, and you get every question at once with no structure. Partial loading is more confusing. `grilling` loads, `domain-modeling` does not, and you get a good interview with no paper trail. How often it happens depends on the model and the [effort](https://www.aihero.dev/ai-coding-dictionary/effort) level, and it is the most reported problem with this skill. If you suspect it, ask the agent directly which skills it loaded.

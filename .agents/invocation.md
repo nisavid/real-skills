@@ -8,8 +8,9 @@ An agent equipped with Real Skills [Unleashed] has the autonomy it would have wi
 
 Packaged plugins do not ship this file, so each skill's checkpoint prose must stand alone. Write checkpoints in terms of that skill's own actions, as briefly as they allow:
 
+- Keep routine local work as plain instructions. Add a checkpoint only where there is a real decision: a choice between outcomes (such as test seams, a ticket breakdown, a triage outcome, or candidate selection) or an effect beyond the run's ordinary local work (such as hosted tracker writes, pushing or publishing, credentials, external targets, replacing or deleting existing work, or crossing a skill's planning boundary). A skill with no such decision adds no checkpoint.
 - State what has to be decided, what goes into it (the operation, its target, what could be lost or exposed, whose work it touches), when it comes up, and how it relates to other checkpoints.
-- Use the shared short form: the agent's autonomy policy decides how each checkpoint is resolved; while one is unresolved, hold the dependent step and report what is waiting.
+- Use the shared short form: the agent's autonomy policy decides how each checkpoint is resolved; if a checkpoint is already settled, carry on, and hold only what it leaves open while reporting what is waiting.
 - Do not name who resolves a checkpoint, do not list operations as always requiring separate permission, and do not add wording that makes invocation grant or cover an operation.
 - Keep protections about how an operation runs (disposable isolation, redacting secrets, verifying targets before mutating them, never overwriting existing destinations or remotes) intact.
 - Keep addressing the human where the skill's or step's purpose is to interview or hand work to a person (such as `grilling`, setup choices collected from the person configuring a repo, `to-questionnaire`, `teach`, and the human-run `wizard` script). Fact requests that only a person can supply may stay without precluding another source allowed by the agent's autonomy policy.
@@ -24,7 +25,7 @@ This is about **operative** instructions: a skill's own steps telling the agent 
 
 The Skill tool takes one skill per call. A step that needs two skills is two calls, not one call with two names: say so (`Call the Skill tool twice, for "grilling" and "domain-modeling"`), not "call it with X and Y," which reads as a single call taking both.
 
-Call a skill only if it is eligible for agent invocation; its own decision checkpoints still apply under the agent's autonomy policy. When a setup prerequisite is missing, running `setup-matt-pocock-skills` is a decision checkpoint: call the Skill tool with `setup-matt-pocock-skills` once resolved, or hold dependent tracker operations and report the missing setup while unresolved. Its draft writes and legacy-migration steps remain their own decision checkpoints.
+Call a skill only if it is eligible for agent invocation; its own decision checkpoints still apply under the agent's autonomy policy. When a setup prerequisite is missing, running `setup-matt-pocock-skills` is a decision checkpoint: if the agent's autonomy policy already settles it, call the Skill tool with `setup-matt-pocock-skills`; otherwise hold dependent tracker operations and report the missing setup. Its draft writes and legacy-migration steps remain their own decision checkpoints.
 
 ## Passive vs active domain work
 

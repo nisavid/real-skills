@@ -12,7 +12,7 @@
 
 [Matt Pocock's Skills for Real Engineers](https://github.com/mattpocock/skills) is a collection of agent skills for planning, building, debugging, reviewing, and documenting software. Real Skills [Unleashed] (RSU) is a variant of Matt's collection with promoted skills available to agents as well as people, alongside focused packaging, safety, and reliability fixes.
 
-Agents can invoke the promoted skills when the task fits. Skills define decision checkpoints for their actions, and the agent's autonomy policy decides how each checkpoint is resolved; the collection neither adds nor removes autonomy.
+Agents can invoke the promoted skills when the task fits. Where a skill defines a decision checkpoint, the agent's autonomy policy decides how it is resolved; settled checkpoints need no pause, and the collection neither adds nor removes autonomy.
 
 This checkout contains the Unleashed development package. The Leashed release archives are distributed separately.
 
@@ -242,7 +242,7 @@ Software engineering fundamentals matter more than ever. These skills are my bes
 
 ## Reference
 
-You or the agent can invoke each promoted skill when the task fits. The agent's autonomy policy decides how each skill's decision checkpoints are resolved.
+You or the agent can invoke each promoted skill when the task fits. Where a skill defines a decision checkpoint, the agent's autonomy policy decides how it is resolved.
 
 ### Engineering
 

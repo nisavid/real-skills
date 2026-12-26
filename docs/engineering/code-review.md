@@ -1,10 +1,10 @@
 ## What it does
 
-`code-review` reviews the diff between `HEAD` and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. Fetching the originating issue and dispatching each axis to its own [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) (so neither sees the other's reasoning) are decision checkpoints resolved under the agent's autonomy policy; while one is unresolved, the skill holds that lookup or dispatch and reports what is waiting.
+`code-review` reviews the diff between `HEAD` and a fixed point you name (a commit, a branch, a tag, `main`, `HEAD~5`) along two axes. **Standards** asks whether the code follows how this repo writes code. **Spec** asks whether the code does what the originating issue or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) asked for. It fetches the originating issue when needed and runs each axis in its own [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) so neither sees the other's reasoning.
 
 The skill never merges or re-ranks the two axes. The report ends with a worst issue *per axis* and declines to name a single winner across them. A change can pass one axis and fail the other. Code that follows every convention but implements the wrong thing passes Standards and fails Spec. Code that does exactly what the [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) asked but breaks the repo's conventions does the reverse. A blended verdict lets the passing axis hide the failing one.
 
-A completed clean review also triggers automatic deep refactoring through the owning implementation coordinator, when one owns the reviewed work. The reviewers return evidence; that owner handles the follow-up within the assigned scope. Running a read-only review does not resolve edit or commit checkpoints.
+A completed clean review also triggers automatic deep refactoring through the owning implementation coordinator, when one owns the reviewed work. The reviewers return evidence; that owner handles the follow-up within the assigned scope. A read-only review does not carry edits into the checkout.
 
 ## When to reach for it
 
@@ -96,7 +96,7 @@ The automatic deep refactor does not repeat unchanged work; [improve-codebase-ar
 
 **Does it review my uncommitted work?**
 
-No. It diffs `<fixed-point>...HEAD`. The three-dot form measures from the merge-base and excludes staged and working-tree changes. That is why `implement` commits before it calls this skill, and why it leaves the work uncommitted and reports it as not reviewed while its commit checkpoint is unresolved. On your own, commit first, then review, then amend or add a fixup if needed. Each later correction or refactor needs its own checkpoint and fresh affected review; review remains before push.
+No. It diffs `<fixed-point>...HEAD`. The three-dot form measures from the merge-base and excludes staged and working-tree changes. That is why `implement` commits before it calls this skill, and why it leaves the work uncommitted and reports it as not reviewed if commits are held. On your own, commit first, then review, then amend or add a fixup if needed. Each later correction or refactor needs its own commit and fresh affected review; review remains before push.
 
 ## It's working if
 

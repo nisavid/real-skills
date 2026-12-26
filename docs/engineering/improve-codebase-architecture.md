@@ -7,7 +7,7 @@
 | Interactive | A self-contained HTML report, followed by [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) on the candidate you choose. Code changes happen later through the normal build flow. |
 | Automatic | A textual assessment, implemented in-scope Strong recommendations, verification, and independent review of the final candidate together with the assessment. It opens no HTML or browser and asks no routine selection questions. |
 
-In interactive mode, dispatching exploration or design workers, saving the temporary HTML file, opening it in a browser (where the standard report loads Tailwind and Mermaid scripts from external CDNs), and writing glossary or ADR updates are decision checkpoints resolved under the agent's autonomy policy. While opening is unresolved, the agent reports the file's path without opening it; while any other checkpoint is unresolved, it holds the step and reports what is waiting.
+In interactive mode, opening the temporary HTML report in a browser (where the standard report loads Tailwind and Mermaid scripts from external CDNs) and choosing which candidate to explore are decision checkpoints resolved under the agent's autonomy policy. If a checkpoint is already settled, the agent carries on; while left open, it reports the file path, candidates, or what is waiting without opening the browser or proposing interfaces.
 
 Both modes compare a proposed deepening with the smallest adequate alternative, including deletion or inlining. A Strong recommendation needs a demonstrated present design problem and a concrete improvement; a possible future benefit is Speculative.
 
@@ -15,7 +15,7 @@ Both modes compare a proposed deepening with the smallest adequate alternative, 
 
 Type `/improve-codebase-architecture`, or the agent can invoke it when the task fits.
 
-The owning implementation coordinator invokes automatic mode after every completed clean code review, unless a verified completed baseline covers the scope and no nontrivial code has changed since it. You can also request that mode explicitly. Each mode's edits, commits, and external actions follow its own decision checkpoints under the agent's autonomy policy.
+The owning implementation coordinator invokes automatic mode after every completed clean code review, unless a verified completed baseline covers the scope and no nontrivial code has changed since it. You can also request that mode explicitly. Out-of-scope changes, consequential unresolved choices, and external actions follow their own decision checkpoints under the agent's autonomy policy.
 
 Interactive mode remains available for a wider survey:
 
@@ -39,7 +39,7 @@ Both modes use [codebase-design](https://aihero.dev/skills-codebase-design) for 
 | Mode | What must be available |
 | --- | --- |
 | Interactive | A codebase to inspect. The HTML report goes to `<tmpdir>/architecture-review-<timestamp>.html`, outside the repo. Grilling may update `GLOSSARY.md` and offer an ADR for a lasting decision. |
-| Automatic | The assigned behavioural surface, candidate identity, consumer behaviour and invariants, relevant verification evidence, and the completed clean review. Implementation, commits, and review follow their decision checkpoints under the agent's autonomy policy; final acceptance needs independent review. |
+| Automatic | The assigned behavioural surface, candidate identity, consumer behaviour and invariants, relevant verification evidence, and the completed clean review. Final acceptance needs independent review. |
 
 ## Depth, and the report that hunts for it
 
@@ -59,7 +59,7 @@ In interactive mode, each candidate is a card with the files involved, the frict
 | `Worth exploring` | The improvement depends on unresolved facts or a consequential tradeoff. |
 | `Speculative` | The benefit depends on a hypothetical future need. |
 
-The interactive report ends with a **Top recommendation**, the candidate it would do first. Then the skill stops and asks which candidate you want to explore. At that point you have decided nothing, and no code has changed. A strength badge does not resolve any selection or edit checkpoint.
+The interactive report ends with a **Top recommendation**, the candidate it would do first. Choosing which candidate to explore is a decision checkpoint before any interfaces are proposed (if the agent's autonomy policy already settles the choice, it carries on to grilling; otherwise it holds and reports the candidates and top recommendation). At that point no code has changed, and a strength badge does not settle selection or widen scope.
 
 ## What happens after you pick one in interactive mode
 
@@ -71,7 +71,7 @@ Automatic mode assesses the clean candidate and implements every eligible Strong
 
 The refactor preserves affected passing consumer assertions and invariants. Any implementation or correction that needs RED and GREEN uses [tdd](https://aihero.dev/skills-tdd), including quick cleanup after each stage. Changed code or relevant evidence inputs require fresh verification and review.
 
-An implemented recommendation is not yet a completed refactor. The final candidate and the assessment receive independent review together. The governing workflow selects that review. Where it is this collection's own [code-review](https://aihero.dev/skills-code-review) and the collection was installed as a plugin, the skill calls it by its plugin-qualified name, because a [harness](https://www.aihero.dev/ai-coding-dictionary/harness) built-in can share the bare name `code-review`. When the selected reviewer reads Git HEAD, committing the task-owned refactor and each later correction is a decision checkpoint under the agent's autonomy policy. Once resolved, the owning implementation coordinator commits before review; while unresolved, it leaves the work uncommitted and reports it as unreviewed. A clean result must cover that final checkpoint commit, and a local commit checkpoint does not resolve pushing or publication. Even an assessment that finds no eligible Strong work needs a clean independent review before it establishes a completed baseline.
+An implemented recommendation is not yet a completed refactor. The final candidate and the assessment receive independent review together. The governing workflow selects that review. Where it is this collection's own [code-review](https://aihero.dev/skills-code-review) and the collection was installed as a plugin, the skill calls it by its plugin-qualified name, because a [harness](https://www.aihero.dev/ai-coding-dictionary/harness) built-in can share the bare name `code-review`. When the selected reviewer reads Git HEAD, the owning implementation coordinator commits the task-owned refactor and each later correction before review; if the work stays uncommitted (for example, when the agent's autonomy policy holds commits), it reports the pending commit and says the work is unreviewed. A clean result must cover that final commit, and pushing or publication is a separate decision checkpoint. Even an assessment that finds no eligible Strong work needs a clean independent review before it establishes a completed baseline.
 
 That baseline records the covered scope, final candidate, assessment, verification inputs and results, and independent review. The owner records it before handling the refactor's own clean-review event, so that event finds an unchanged, already assessed scope and skips another run. Missing or uncertain evidence cannot justify a skip. Changed assessment inputs or relevant dependencies also invalidate the affected evidence, even when the code is unchanged. A new nontrivial implementation or fix invalidates a skip based on the old baseline.
 
@@ -79,7 +79,7 @@ That baseline records the covered scope, final candidate, assessment, verificati
 
 **It grilled me for an hour about one idea instead of showing me options. Can I turn that off?**
 
-Interactive mode presents the report before asking which candidate to discuss. You can ask for the report alone. Automatic mode is the non-interactive route for bounded implementation after a clean review: it uses textual evidence, implements eligible Strong recommendations, and opens no interview or HTML report. It leaves a consequential unresolved choice as a held checkpoint instead of deciding it silently.
+Interactive mode presents the report before asking which candidate to discuss. You can ask for the report alone. Automatic mode is the non-interactive route for bounded implementation after a clean review: it uses textual evidence, implements eligible Strong recommendations, and opens no interview or HTML report. It leaves a consequential choice open as a held checkpoint when the autonomy policy does not settle it, instead of deciding it silently.
 
 **The report opened as unstyled raw HTML with no diagrams. What happened?**
 
@@ -119,7 +119,7 @@ The skill does not ship a good answer. People often ask for a `TYPESCRIPT.md` wi
 
 - The candidates name your domain's concepts and cite present friction, rather than offering generic cleanup.
 - Each Strong recommendation explains the improvement in caller knowledge, duplicated invariants, a seam, locality, or leverage, and compares a smaller alternative.
-- Interactive mode presents the report before asking you to choose, and leaves code implementation to the subsequent build.
+- Interactive mode produces the report and settles which candidate to explore before proposing interfaces, leaving code implementation to the subsequent build.
 - Automatic mode stays within the assigned behavioural surface and produces no HTML, browser interaction, or routine selection interview.
 - Implemented Strong recommendations have passing verification and a separate independent review of the final candidate and assessment.
 - A no-op has an independently reviewed assessment; a skipped repeat names the verified completed baseline and unchanged scope.

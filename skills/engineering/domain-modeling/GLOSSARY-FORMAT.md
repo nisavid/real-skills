@@ -51,7 +51,7 @@ _Avoid_: Client, buyer, account
 - **Ordering ↔ Billing**: Shared types for `CustomerId` and `Money`
 ```
 
-Apply [the skill's destination checks](./SKILL.md#validate-destinations-before-writing) before creating or updating any glossary. The map describes candidate locations, not a resolved write checkpoint. Reject unsafe entries rather than substituting another destination.
+Apply [the skill's destination checks](./SKILL.md#validate-destinations-before-writing) before creating or updating any glossary. The map describes candidate locations, not a resolved checkpoint. Reject unsafe entries rather than substituting another destination.
 
 The skill infers which structure applies, subject to those checks:
 
@@ -59,4 +59,4 @@ The skill infers which structure applies, subject to those checks:
 - If only a root `GLOSSARY.md` exists, single context
 - If neither exists, create a root `GLOSSARY.md` lazily when the first term is resolved
 
-Establish the relevant context from the task or independently verified project structure, independently of the map. Use the root glossary when the task selects the repository root, even when a map exists. If the context is unclear, hold writing and report the ambiguous context as a decision checkpoint.
+Establish the relevant context from the task or independently verified project structure, independently of the map. Use the root glossary when the task selects the repository root, even when a map exists. If the context is unclear, resolving it is a decision checkpoint under the agent's autonomy policy: if it is already settled, carry on; otherwise hold writing and report the ambiguous context.

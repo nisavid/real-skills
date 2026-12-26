@@ -7,7 +7,7 @@ description: Diagnosis loop for hard bugs and performance regressions. Use when 
 
 A discipline for hard bugs. Skip phases only when explicitly justified.
 
-Reproducing the bug in the target environment (naming the target, requests, load, captures, and credentials or data touched), editing or instrumenting the worktree, running tests or fixes, cleaning up, and recording the cause in a commit or PR are decision checkpoints. Reproducing or fixing locally does not resolve committing or opening a PR. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and report the proposed operation, target, and what is waiting.
+Reproducing the bug against an external or credentialed target (naming the target, requests, load, and credentials or data touched), adding temporary production instrumentation, and pushing or opening a PR are decision checkpoints beyond ordinary local work. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed operation, target, and what is waiting.
 
 When exploring the codebase, read `GLOSSARY.md` (if it exists) to get a clear mental model of the relevant modules, and check ADRs in the area you're touching.
 
@@ -54,7 +54,7 @@ The goal is not a clean repro but a **higher reproduction rate**. Loop the trigg
 
 ### When you genuinely cannot build a loop
 
-Stop and say so explicitly. List what you tried, and report what is waiting before Phase 2 can start: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) a resolved checkpoint to add temporary production instrumentation (naming the target environment and what it touches or could expose). Do **not** proceed to hypothesise without a loop.
+Stop and say so explicitly. List what you tried, and report what is waiting before Phase 2 can start: (a) access to whatever environment reproduces it, (b) a redacted captured artifact (HAR file, log dump, core dump, screen recording with timestamps), or (c) resolving the temporary production instrumentation checkpoint (naming the target environment and what it touches or could expose; if the agent's autonomy policy already settles it, carry on). Do **not** proceed to hypothesise without a loop.
 
 ### Completion criterion: a tight loop that goes red
 

@@ -3,8 +3,6 @@ name: research
 description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 ---
 
-Dispatching the background agent (naming its brief and project context), querying external or credentialed sources (naming the sources and credentials touched), and writing the Markdown note to its repository path (naming the target path) are decision checkpoints. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step, return any available findings, and report what is waiting.
-
 Spin up a **background agent** to do the research, so you keep working while it reads. Start it with a fresh context window.
 
 Its job:

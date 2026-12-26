@@ -7,7 +7,7 @@ description: Build a throwaway prototype to answer a design question. Use when t
 
 A prototype is **throwaway code that answers a question**. The question decides the shape.
 
-Writing or running the prototype (new throwaway demo files versus editing an existing host route, plus any scratch storage or data used), opening a local HTML demo, sharing or sending the demo to an external audience, folding a validated decision into product code, creating or committing to a throwaway prototype branch, and updating the implementation issue are decision checkpoints (each naming the operation, target files, branch, or recipient, and what existing code or data it touches). Building the throwaway demo does not resolve editing product code, committing to a branch, or updating the issue. The agent's autonomy policy decides how each checkpoint is resolved. While one is unresolved, hold the dependent step and return the proposed action and target.
+Sharing or sending the demo to an external audience, folding a validated decision into real product code, and updating a hosted implementation issue are decision checkpoints beyond building the local throwaway demo (each naming the operation, target files, issue, or recipient, and what existing code or data it touches). Building the demo does not settle those steps. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed action and target.
 
 ## Pick a branch
 

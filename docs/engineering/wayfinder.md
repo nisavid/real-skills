@@ -6,7 +6,7 @@ Assessment does not require a map. A bounded request can proceed with a short as
 
 ## When to reach for it
 
-Type `/wayfinder`, or let the agent invoke it on new intake, before work, and when a change or return could alter the route. The effort's planning owner owns the assessment: whoever the project's policy names, or the agent running the skill when it names no one. Wayfinder stays within planning; naming a change or clearing a map does not resolve execution checkpoints. Within planning, hosted reads, tracker writes, worker dispatch with project inputs, planning file writes, isolated prototype builds, research or prototype branch commits, research pushes, and prototype delivery are decision checkpoints resolved under the agent's autonomy policy. While one is unresolved, the agent holds the step and returns the draft, artifact, or proposed operation with its target.
+Type `/wayfinder`, or let the agent invoke it on new intake, before work, and when a change or return could alter the route. The effort's planning owner owns the assessment: whoever the project's policy names, or the agent running the skill when it names no one. Wayfinder stays within planning; naming a change or clearing a map does not resolve execution checkpoints. Within planning, ordinary local work proceeds directly; hosted tracker writes, pushing a research branch, and delivering a prototype to an external audience are decision checkpoints resolved under the agent's autonomy policy. If a checkpoint is already settled, carry on; hold only what it leaves open, returning the draft, artifact, or proposed operation with its target.
 
 | What you have in front of you | What happens next |
 | --- | --- |
@@ -21,7 +21,7 @@ A small task does not need a submap, and its progress does not wait for an asses
 
 ## Prerequisites
 
-Map and ticket operations follow the project's tracker instructions, reached through its `AGENTS.md` or `CLAUDE.md` pointer. The tracker policy decides where issues live and how to create, classify, claim, relate, and resolve them. Running [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) is a decision checkpoint under the agent's autonomy policy.
+Map and ticket operations follow the project's tracker instructions, reached through its `AGENTS.md` or `CLAUDE.md` pointer. The tracker policy decides where issues live and how to create, classify, claim, relate, and resolve them. Running [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) is a decision checkpoint under the agent's autonomy policy (carry on if already settled; otherwise hold tracker operations).
 
 If that policy is missing, Wayfinder can return an assessment or map draft and identify the missing setup. Local markdown is an option only when the repo's setup or a tracker-selection checkpoint picks it, not an automatic substitute for an unconfigured tracker. Tracker writes and research-branch pushes follow their own decision checkpoints for their operations and targets.
 
