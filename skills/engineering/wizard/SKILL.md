@@ -11,7 +11,7 @@ The delightful UX is already solved by [template.sh](template.sh): stage-by-stag
 
 Scoping the procedure and its human-run stages (URLs, account actions, costs, credentials, and value destinations), replacing or deleting an existing script file, and turning a wizard into a repeatable repo-tracked setup path (committing it and linking it from the README) are decision checkpoints (each naming the operation, target file, or destination, and what existing files or external accounts it touches). Writing a new ephemeral script does not settle replacing an existing file or editing the README. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed action and target.
 
-A wizard is ephemeral by default: built for one run, saved to a scratch or `scripts/` path, deleted when the job's done. Commit it only when the user wants a repeatable setup path that should live in the repo.
+A wizard is ephemeral by default: built for one run, saved to a scratch or `scripts/` path, deleted when the job's done. Commit it only when the checkpoint for keeping it as a repeatable repo-tracked setup path is settled.
 
 ## Process
 

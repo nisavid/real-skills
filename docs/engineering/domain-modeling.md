@@ -2,7 +2,7 @@
 
 `domain-modeling` builds and sharpens a project's **ubiquitous language** while you are designing. It challenges a term that conflicts with the glossary, asks for a precise word where you used a vague one, and tests a relationship against a concrete scenario until the boundaries are exact.
 
-It is the **active** discipline, not the passive one. Any skill can read `GLOSSARY.md` to borrow its vocabulary. This skill is for when you are *changing* the model, which is why it interrupts you. Once a term or accepted ADR is settled and its destination passes validation, the skill writes it inline (holding only on its unclear-context or new-mapped-location checkpoints if the agent's autonomy policy leaves them open). A glossary written at the end is a summary of a [session](https://www.aihero.dev/ai-coding-dictionary/session); the inline version is the session's output.
+It is the **active** discipline, not the passive one. Any skill can read `GLOSSARY.md` to borrow its vocabulary. This skill is for when you are *changing* the model, which is why it interrupts you. Once a term or accepted ADR is settled and its destination passes validation, the skill writes it inline (holding only on its unclear-context checkpoint if the agent's autonomy policy leaves it open). A glossary written at the end is a summary of a [session](https://www.aihero.dev/ai-coding-dictionary/session); the inline version is the session's output.
 
 ## When to reach for it
 
@@ -31,7 +31,7 @@ None up front. The skill writes into two places and creates both lazily:
 
 Nothing needs to exist before you start, and the skill creates nothing in advance.
 
-For a new mapped glossary location, first creation is a decision checkpoint showing the validated path under the agent's autonomy policy: if already settled, the skill carries on; otherwise it holds directory creation and file writes while reporting the validated path. Existing valid glossaries and absent default root or ADR paths update inline with no extra creation checkpoint. It checks destinations and their ancestors before writing, refuses symlinks and other unsafe paths, and leaves the proposed text in the conversation if it cannot establish a safe destination. The same checks cover context-derived ADRs. These checks guide the agent; host filesystem confinement is needed when another process can replace paths during a write.
+Once the context is established and the destination passes validation, the skill creates missing directories and writes the glossary or ADR inline, whether the path is the root default, a mapped context glossary, or `docs/adr/`. It checks destinations and their ancestors before writing, refuses symlinks and other unsafe paths, and leaves the proposed text in the conversation if it cannot establish a safe destination. The same checks cover context-derived ADRs. These checks guide the agent; host filesystem confinement is needed when another process can replace paths during a write.
 
 ## Two artifacts, two bars
 

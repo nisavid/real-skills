@@ -22,7 +22,7 @@ File issues only into the user's own repo. Never file into `mattpocock/skills` (
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
 
-This flag controls discovery only. Selecting or explicitly naming a PR never satisfies the checkout or execution checkpoint and never permits running PR code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
+This flag controls discovery only. Selecting or explicitly naming a PR never satisfies the verification boundary and never permits running PR code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
 
 When set to `yes`, PRs run through the same labels and states as issues, using the `gh pr` equivalents:
 

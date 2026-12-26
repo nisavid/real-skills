@@ -71,7 +71,7 @@ Return a textual handoff containing the assessment, implemented Strong recommend
 
 ## Interactive process
 
-Opening the HTML report in a browser (which loads Tailwind and Mermaid scripts from external CDNs) and choosing which candidate to explore are decision checkpoints. The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the file path, candidates, or what is waiting.
+Choosing which candidate to explore is a decision checkpoint. The agent's autonomy policy decides how it is resolved. If it is already settled, carry on; hold only what it leaves open, and report the candidates, report path, and top recommendation.
 
 ### 1. Explore
 

@@ -19,7 +19,7 @@ Type its plugin-qualified name, such as `/real-skills-leashed:code-review`, or t
 | The whole codebase has drifted, not one diff | [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) |
 | Something is broken and you do not know why | [diagnosing-bugs](https://aihero.dev/skills-diagnosing-bugs) |
 
-You must supply the fixed point. If you do not, the skill asks for one rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff is not empty, so a mistyped branch name fails in front of you instead of inside two sub-agents.
+The diff needs a fixed point. If none is supplied (and the invoking workflow or autonomy policy does not already settle one), the skill asks for it rather than guessing. Before it spawns anything, it checks that the ref resolves and that the diff is not empty, so a mistyped branch name fails immediately instead of inside two sub-agents.
 
 ## Prerequisites
 

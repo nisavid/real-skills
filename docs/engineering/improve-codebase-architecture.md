@@ -7,7 +7,7 @@
 | Interactive | A self-contained HTML report, followed by [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) on the candidate you choose. Code changes happen later through the normal build flow. |
 | Automatic | A textual assessment, implemented in-scope Strong recommendations, verification, and independent review of the final candidate together with the assessment. It opens no HTML or browser and asks no routine selection questions. |
 
-In interactive mode, opening the temporary HTML report in a browser (where the standard report loads Tailwind and Mermaid scripts from external CDNs) and choosing which candidate to explore are decision checkpoints resolved under the agent's autonomy policy. If a checkpoint is already settled, the agent carries on; while left open, it reports the file path, candidates, or what is waiting without opening the browser or proposing interfaces.
+In interactive mode, the skill writes and opens the temporary HTML report (which loads Tailwind and Mermaid scripts from external CDNs). Choosing which candidate to explore is a decision checkpoint resolved under the agent's autonomy policy: if it is already settled, the agent carries on; while left open, it reports the file path, candidates, and top recommendation without proposing interfaces.
 
 Both modes compare a proposed deepening with the smallest adequate alternative, including deletion or inlining. A Strong recommendation needs a demonstrated present design problem and a concrete improvement; a possible future benefit is Speculative.
 

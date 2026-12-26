@@ -50,7 +50,7 @@ If you choose GitHub or GitLab, the agent asks for the exact project and checks 
 
 If a legacy context map exists, setup can offer a migration of the map and its mapped context glossaries. It presents every literal source, destination, and reference update as a decision checkpoint before moving anything (carrying on if already settled, and leaving files untouched while open), and stops on unsafe paths or destination conflicts instead of overwriting files.
 
-The GitHub and GitLab templates keep PR/MR discovery off by default. Enabling discovery does not satisfy the checkout or execution checkpoint: `triage` requires disposable isolation before checking out or running contributed code, and records checks as not run when isolation is unavailable. Existing tracker configs can carry the same reminder when you refresh them.
+The GitHub and GitLab templates keep PR/MR discovery off by default. Enabling discovery does not satisfy the verification boundary and never permits running PR or MR code in the maintainer environment: `triage` requires disposable isolation before checking out or running contributed code, and records checks as not run when isolation is unavailable. Existing tracker configs can carry the same reminder when you refresh them.
 
 "Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
 

@@ -4,11 +4,11 @@
 
 It reads the tickets as a **task graph**, not a list. Blocking edges decide what can start, so at any moment there is a **frontier** of tickets whose blockers have all landed, and every ticket on the frontier runs at once. That is the difference from working the tickets one by one. The graph's shape sets the pace, not the tickets' order on the tracker.
 
-Once every ticket has merged, the integration branch tip contains the candidate for the HEAD-based review. Before re-review, each correction or refactor is committed on the fixer's own branch and lands through the merger. This includes automatic refactoring and corrections from its review. The completed refactor baseline names the independently reviewed final revision and assessment. Pushing, opening or readying a PR, and closing tickets are separate decision checkpoints beyond local commits.
+Once every ticket has merged, the integration branch tip contains the candidate for the HEAD-based review. Before re-review, each correction or refactor is committed on the fixer's own branch and lands through the merger. This includes automatic refactoring and corrections from its review. The completed refactor baseline names the independently reviewed final revision and assessment. Pushing, opening or readying a PR, and closing tickets on a hosted tracker are separate decision checkpoints beyond local commits.
 
 ## When to reach for it
 
-Type `/implement-spec`, or the agent can invoke it when the task fits. Pushing, opening or readying a PR, and closing tickets are decision checkpoints for their operations and targets under the agent's autonomy policy: if already settled, the agent carries on; while left open, it stops at the integration branch and reports the pending operations.
+Type `/implement-spec`, or the agent can invoke it when the task fits. Pushing, opening or readying a PR, and closing tickets on a hosted tracker are decision checkpoints for their operations and targets under the agent's autonomy policy (local markdown tickets are resolved directly): if already settled, the agent carries on; while left open, it stops at the integration branch and reports the pending operations.
 
 | Your situation | Reach for |
 | --- | --- |
@@ -33,7 +33,7 @@ The integration branch holds the tickets and review fixes that have merged. The 
 
 Each fixer follows steps 1 and 3.
 
-The tracker and the remote and tracker checkpoints decide whether a pull request exists at all. If your tracker closes work through PRs, or a PR was requested, the skill opens a draft PR after the first merge when its push and draft-PR checkpoint is settled. Once all tickets and review fixes have landed and the final push and ready-PR checkpoints are settled, it pushes the independently reviewed final commit to the PR branch and verifies that the remote branch head is that commit before marking it ready. Without a draft PR, the run stops on the integration branch with each fully merged ticket resolved and any unmerged work reported the way your tracker closes work, which works fully offline against a local markdown tracker. When the checkpoints for pushing, opening or readying the PR, or closing tickets are left open, the run stops on the integration branch and lists the pending operations.
+The tracker and the remote and hosted-tracker checkpoints decide whether a pull request exists at all. If your tracker closes work through PRs, or a PR was requested, the skill opens a draft PR after the first merge when its push and draft-PR checkpoint is settled. Once all tickets and review fixes have landed and the final push and ready-PR checkpoints are settled, it pushes the independently reviewed final commit to the PR branch and verifies that the remote branch head is that commit before marking it ready. Without a draft PR, the run stops on the integration branch with each fully merged ticket resolved and any unmerged work reported the way your tracker closes work, which works fully offline against a local markdown tracker. When the checkpoints for pushing, opening or readying the PR, or closing hosted tickets are left open, the run stops on the integration branch and lists the pending operations.
 
 Implementers talk to the orchestrator through [context pointers](https://www.aihero.dev/ai-coding-dictionary/context-pointer) (the spec, the ticket, shared exploration notes, earlier commits) rather than pasted summaries. This keeps each subagent's prompt small and leaves room in the orchestrator's window for the graph.
 
@@ -45,7 +45,7 @@ This is the question the skill exists to answer. Before it shipped, people kept 
 
 **Does it need GitHub? I want it to stop at the branch.**
 
-No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." The run now ends on the integration branch. A PR opens only when the configured tracker closes work through PRs or you ask for one, so on a local markdown tracker the run resolves the tickets whose work has merged and reports any still pending. Closing tickets, and any push or PR, remain decision checkpoints; carry on when settled, and list them as pending when left open.
+No, not any more. One user who liked the in-progress version had exactly this complaint: "it creates a PR at the end, which requires an online repository like GitHub. I wish it could do the same work offline and stop at the branch where all the work is merged." The run now ends on the integration branch. A PR opens only when the configured tracker closes work through PRs or you ask for one, so on a local markdown tracker the run resolves the tickets whose work has merged directly and reports any still pending. Closing hosted tickets, and any push or PR, remain decision checkpoints; carry on when settled, and list them as pending when left open.
 
 **Its review and fix loop ran for hours, or kept "fixing" tickets that hadn't been built yet.**
 
@@ -77,7 +77,7 @@ A worktree holds only what git tracks. Tests that read gitignored fixtures, loca
 - A ticket starts as soon as its last blocker lands on the integration branch, not when the whole run ends.
 - Every ticket's trace shows `tdd` running, with a failing test before the code.
 - Merges into the integration branch are fast-forwards, not conflict resolutions.
-- The run ends on one branch with every ticket resolved and a PR only if your tracker wanted one, or, when those checkpoints are left open, with the pending operations listed.
+- The run ends on one branch with every ticket resolved and a PR only if your tracker wanted one, or, when hosted push, PR, or ticket-closure checkpoints are left open, with the pending operations listed.
 
 ## Where it fits
 

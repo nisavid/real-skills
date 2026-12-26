@@ -15,7 +15,7 @@ This is a prompt-driven skill, not a deterministic script. Explore, present what
 
 ## Process
 
-Initializing Git, adding a remote, creating tracker labels, writing the generated configuration files, and migrating legacy glossary files are decision checkpoints (each naming the operation, target host, repository, or file paths, and what existing files or tracker state they touch). The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed operation and target. Include a note in generated tracker instructions that hosted tracker writes, label changes, and relationship updates remain decision checkpoints for the workflows that run them.
+Initializing Git, adding a remote, creating tracker labels, writing the generated configuration files, and migrating legacy glossary files are decision checkpoints (each naming the operation, target host, repository, or file paths, and what existing files or tracker state they touch). The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed operation and target.
 
 ### 1. Explore
 

@@ -18,7 +18,7 @@ The setup draft must record the selected host, project URL and numeric project I
 
 **MRs as a request surface: no.** _(Set to `yes` if this repo treats external merge requests as feature requests; `/triage` reads this flag.)_
 
-This flag controls discovery only. Selecting or explicitly naming an MR never satisfies the checkout or execution checkpoint and never permits running MR code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
+This flag controls discovery only. Selecting or explicitly naming an MR never satisfies the verification boundary and never permits running MR code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
 
 When set to `yes`, MRs run through the same labels and states as issues, using the `glab mr` equivalents:
 

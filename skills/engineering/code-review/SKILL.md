@@ -24,7 +24,7 @@ Apply the governing model eligibility rules before local work or delegation, and
 
 ### 1. Pin the fixed point
 
-Whatever fixed point was supplied (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.) pins the diff. If none was supplied, ask for it rather than guessing.
+Whatever fixed point was supplied (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.) pins the diff. If none was supplied, ask for it rather than guessing (unless the invoking workflow or autonomy policy already settles it).
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
