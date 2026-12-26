@@ -14,7 +14,7 @@ Choose the method by how you will answer the question, wherever the evidence liv
 
 ## Name the uncertainty
 
-Check model eligibility under the current task's policy before local work, and again when the scope materially changes. Invocation grants no additional action authority.
+Check model eligibility under the current task's policy before local work, and again when the scope materially changes.
 
 State the question, relevant conditions, and decision waiting on it. For open-ended discovery, name the behavior to observe. For a hypothesis, say what would confirm it, refute it, or leave it unknown.
 
@@ -29,7 +29,7 @@ State the question, relevant conditions, and decision waiting on it. For open-en
 | The open point is a preference or product decision | Use `grilling` with its decision owner. |
 | Existing behavior is broken and its cause is unknown | Use `diagnosing-bugs`; its investigation may call for a particular probe. |
 
-For an operative handoff, call the Skill tool with the named standing skill only when it is eligible and within the task's authority. Preserve the human's actual reactions and decisions. A technical observation does not supply missing design acceptance or turn an interactive prototype into unattended work.
+For an operative handoff, call the Skill tool with the named standing skill when it is eligible; its own decision checkpoints apply under the agent's autonomy policy. Preserve the human's actual reactions and decisions. A technical observation does not supply missing design acceptance or turn an interactive prototype into unattended work.
 
 ## Choose the smallest adequate observation
 
@@ -42,7 +42,7 @@ Use reading to prepare the trial, for example to find a version, entry point, or
 
 Use the earlier observation when its record shows the trial and its result and gives a matching value for every condition that could change the answer. Cite the record. Apply the same checks to a run log and a measurement report. Either can still establish what its author recorded.
 
-When the record is unavailable, the trial or result is unclear, or a material value is missing, inconsistent within the record, or different from the present conditions, run a new trial within your authority. If the trial is unavailable or unauthorized, report the present result unknown.
+When the record is unavailable, the trial or result is unclear, or a material value is missing, inconsistent within the record, or different from the present conditions, run a new trial (applying the execution checkpoint below if it reaches beyond ordinary local work). If the trial is unavailable or held on an open checkpoint, report the present result unknown.
 
 Elapsed time alone neither qualifies an observation nor rules it out. A specification, documentation lookup, or reading of source does not record a trial. If a source disagrees with an applicable observation, [report what each establishes](#compare-an-observation-with-a-source).
 
@@ -55,16 +55,16 @@ Keep instruments task-specific. Building a universal probing harness, a broader 
 For an observation that needs execution, establish:
 
 - The exact target, bounded inputs, expected effects, and limits on duration, attempts, or resource use.
-- The existing authority that covers those effects. Credentials, network access, installation, publication, and changes to live state are not granted by this skill.
-- The state to preserve, any isolation needed, and how authorized temporary changes will be restored and checked.
+- What the trial touches or could expose, including credentials, network access, installations, publication, or live state.
+- The state to preserve, any isolation needed, and how temporary changes will be restored and checked.
 
-Proceed within an existing grant without asking for it again. If the necessary effect is outside that grant, or the question needs a consequential decision, stop the dependent branch and return the specific need to its owner. Keep independent authorized work moving.
+If the trial stays within ordinary local, disposable work, run it. If it touches credentials, network access, installations, publication, live state, or shared targets, running it is a decision checkpoint under the agent's autonomy policy: if it is already settled, carry on; hold only what it leaves open, and report the bounded trial and what is waiting (keeping independent branches moving). Do the same if the question depends on an open design or scope decision.
 
-Run only the selected observation. Stop when it answers the question or reaches its bounds. A timeout or broken instrument is evidence about that attempt, not permission to widen access or keep retrying. Restore temporary state as planned; report what was verified and any remaining change or unknown restoration outcome.
+Run only the selected observation. Stop when it answers the question or reaches its bounds. A timeout or broken instrument is evidence about that attempt; widening access, changing targets, or retrying past those bounds is a new decision checkpoint. Restore temporary state as planned; report what was verified and any remaining change or unknown restoration outcome.
 
 ## Record what the evidence establishes
 
-Keep a concise result in the task's existing authorized evidence location, or return it to the caller when writing there is outside scope. Retain enough for a consumer to judge and reproduce the observation:
+Keep a concise result in the task's evidence location, or return it to the caller when writing there is outside scope. Retain enough for a consumer to judge and reproduce the observation:
 
 - The question, the decision waiting on it, and the behavior sought. For a hypothesis test, include the hypothesis and what would confirm it, refute it, or leave it unknown.
 - The observed version, inputs, environment, setup, date, and method.
@@ -77,7 +77,7 @@ Keep secrets out of the record. If redaction or an unavailable artifact removes 
 | --- | --- |
 | **Confirmed within scope** | For discovery, state the behavior you observed under the recorded conditions. For a hypothesis test, say how the observation supports the hypothesis under those conditions. |
 | **Refuted within scope** | Adequate evidence contradicts the hypothesis under the named conditions. State the observed counterexample. |
-| **Unknown** | The observation was unavailable, inconclusive, contradictory, or insufficient for the claim. Identify the gap and the smallest next observation or owner decision. |
+| **Unknown** | The observation was unavailable, inconclusive, contradictory, or insufficient for the claim. Identify the gap and the smallest next observation or unresolved decision. |
 
 Confirmation is not general qualification. A local fixture does not qualify production behavior, a source inspection does not qualify an installation, and one successful case does not establish every supported input.
 
@@ -90,7 +90,7 @@ Hand the source question and any supplied excerpt to research under the handoff 
 Explain what changes in the work that asked the question:
 
 - **Discovery:** replace the named assumption with the supported fact and its limits; keep unanswered questions explicit.
-- **Design:** identify which option or contract the evidence supports or rules out. Preserve recorded human decisions and bring any newly consequential choice back to its owner. If the domain model needs active revision, call the Skill tool with "domain-modeling" within that authority.
+- **Design:** identify which option or contract the evidence supports or rules out. Preserve recorded decisions and surface any newly consequential choice as a decision checkpoint under the agent's autonomy policy (if already settled, carry on; hold only what it leaves open). If the domain model needs active revision, call the Skill tool with "domain-modeling".
 - **TDD:** supply the established behavior and evidence to the owning `tdd` work. Preserve its agreed seam (the public boundary selected for testing) and its red-before-green requirements. A probe's output is not automatically a regression test or an independently justified expected value.
 
 Link the result where the consumer will find it before dependent work. Before later work reuses it, check its record against the present question as [Choose the smallest adequate observation](#choose-the-smallest-adequate-observation) describes.
