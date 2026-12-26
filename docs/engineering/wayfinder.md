@@ -6,7 +6,7 @@ Assessment does not require a map. A bounded request can proceed with a short as
 
 ## When to reach for it
 
-Type `/wayfinder`, or let the agent invoke it on new intake, before work, and when a change or return could alter the route. The effort's planning owner owns the assessment: whoever the project's policy names, or the agent running the skill when it names no one. Wayfinder stays within planning; naming a change or clearing a map does not resolve execution checkpoints. Within planning, ordinary local work (including local markdown tracker files) proceeds directly. On a hosted tracker, creating maps and tickets (including creating any missing `wayfinder:` label they need), wiring blocking links, claiming, posting resolution comments, closing, updating the map for decisions, fog, or scope, and pushing a research branch (subject to repository publication rules) also proceed unless the agent's autonomy policy holds hosted writes or pushes (when held, holding only the hosted write or push and returning the draft, artifact, or pending operation with its target, except that when a ticket's claim is held, dispatching or resolving that ticket waits for the claim too while the pending claim is reported and independent work continues). Writing an assessment or hold record on a hosted issue or map, hosted probing-only writes (replacing `wayfinder:probing` with `wayfinder:research`, interim mixed-ticket records, failed-attempt comments, and claim release), and delivering a prototype to an external audience are decision checkpoints under the agent's autonomy policy: carry on if already settled, or return the pending write or delivery to the caller with its full text, if any, and target without holding probe or research work.
+Type `/wayfinder`, or let the agent invoke it on new intake, before work, and when a change or return could alter the route. The effort's planning owner owns the assessment: whoever the project's policy names, or the agent running the skill when it names no one. Wayfinder stays within planning; naming a change or clearing a map does not resolve execution checkpoints or start execution.
 
 | What you have in front of you | What happens next |
 | --- | --- |
@@ -23,7 +23,11 @@ A small task does not need a submap, and its progress does not wait for an asses
 
 Map and ticket operations follow the project's tracker instructions, reached through its `AGENTS.md` or `CLAUDE.md` pointer. The tracker policy decides where issues live and how to create, classify, claim, relate, and resolve them. Running [setup-matt-pocock-skills](https://aihero.dev/skills-setup-matt-pocock-skills) is a decision checkpoint under the agent's autonomy policy (carry on if already settled; otherwise hold tracker operations).
 
-If that policy is missing, Wayfinder can return an assessment or map draft and identify the missing setup. Local markdown is an option only when the repo's setup or a tracker-selection checkpoint picks it, not an automatic substitute for an unconfigured tracker. Ordinary map and ticket writes and research-branch pushes proceed unless the agent's autonomy policy holds them (leaving pending hosted operations reported when held), while hosted assessment-record writes and hosted probing-only writes follow their own decision checkpoints.
+If that policy is missing, Wayfinder can return an assessment or map draft and identify the missing setup. Local markdown is an option only when the repo's setup or a tracker-selection checkpoint picks it, not an automatic substitute for an unconfigured tracker. Within planning, how operations proceed depends on what they touch:
+
+- **Local planning work** (including local markdown trackers) goes ahead directly.
+- **Ordinary hosted map and ticket writes and research-branch pushes** go ahead unless the agent's autonomy policy holds them; a held write is reported, and whatever depends on it waits (work on an unclaimed ticket is one example).
+- **Hosted assessment and hold records, hosted probing bookkeeping (including claim release), and showing a prototype to outsiders** wait until the agent's autonomy policy settles them; while open, the agent returns what is pending, and probe or research work continues.
 
 ## The map, the fog, and the frontier
 
