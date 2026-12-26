@@ -72,7 +72,7 @@ This is a known gap, and still open. The file-selection rule is "edit `CLAUDE.md
 
 When `triage` is installed and you choose GitHub or GitLab, setup records the selected triage-label mapping and creates any configured labels missing from the tracker once the label choice and config writes are settled, unless the agent's autonomy policy holds hosted tracker writes (when held, setup still writes the config files and reports the missing labels as pending). If `triage` is not installed, setup skips the mapping and label creation.
 
-Wayfinder's `wayfinder:map` and `wayfinder:<type>` labels are separate; setup does not create them. Create those labels before using wayfinder with a tracker that requires labels to exist first.
+Wayfinder's `wayfinder:map` and `wayfinder:<type>` labels are separate; setup does not create them. Wayfinder creates a missing one when it creates the map or ticket that needs it, unless the agent's autonomy policy holds that write.
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 
