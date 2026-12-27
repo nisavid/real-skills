@@ -22,7 +22,7 @@
   <a href="https://github.com/nisavid/real-skills/issues/152"><img alt="[Unleashed] is in qualification" src="https://img.shields.io/badge/%5BUnleashed%5D-In%20qualification-88500d"></a>
 </p>
 
-Real Skills is an independent fork of [Matt Pocock's Skills for Real Engineers](https://github.com/mattpocock/skills), which we keep packaged and installable. Beyond that, we're adding workflows where the collection has gaps and refining how they fit together as your agent takes a task from first question through planning, implementation, and follow-up. You keep the decisions that matter, and the collection keeps its [MIT license](LICENSE).
+Real Skills is an independent fork of [Matt Pocock's Skills for Real Engineers](https://github.com/mattpocock/skills), which we keep packaged and installable. Beyond that, we're adding workflows where the collection has gaps and refining how they fit together as your agent takes a task from first question through planning, implementation, and follow-up. The collection keeps its [MIT license](LICENSE).
 
 ## Choose an edition
 
