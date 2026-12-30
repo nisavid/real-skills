@@ -51,7 +51,7 @@ This works when the upload option is available to you. In a managed workspace, y
 **Claude**
 
 1. Select **Plugins** in the sidebar. If your sidebar shows **Customize**, select it, then **Plugins**.
-2. Choose **Add**, then **Upload plugin**.
+2. Choose **Add** (or **New**), then **Upload plugin**.
 3. Select the Claude ZIP and choose **Upload**.
 
 These steps come from Anthropic's [plugins overview](https://claude.com/docs/plugins/overview), and this project has not checked the menu and button names in Claude.
