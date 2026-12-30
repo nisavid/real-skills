@@ -17,8 +17,10 @@ This works when the upload option is available to you. In a managed workspace, y
 **Claude**
 
 1. Select **Plugins** in the sidebar. If your sidebar shows **Customize**, select it, then **Plugins**.
-2. Choose **Add**, then **Upload plugin**.
+2. Choose **Add** (or **New**), then **Upload plugin**.
 3. Select the Claude ZIP and choose **Upload**.
+
+These steps come from Anthropic's [plugins overview](https://claude.com/docs/plugins/overview), and this project has not checked the menu and button names in Claude.
 
 If you already have an earlier installation, keep it until you have verified the replacement. During verification, disable other active providers of the same skills if the provider supports it; overlapping providers can make it unclear which instructions were used. Each harness needs one selected provider for these skill names at all times, not only during verification, because the skills call each other by bare name. Otherwise a chain can continue in another provider's version of a skill, or be refused by it. This release uses a different plugin identity, and update or coexistence behavior depends on the provider.
 
