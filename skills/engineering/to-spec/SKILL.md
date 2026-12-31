@@ -5,7 +5,7 @@ description: "Turn the current conversation into a spec and publish it to the pr
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-Settling the proposed test seams is a decision checkpoint. The agent's autonomy policy decides how it is resolved: if it is already settled, carry on; hold only what it leaves open, and report the proposed seams. Once the seams are settled, local markdown tracker files are written directly, and hosted publishing with the `ready-for-agent` label goes ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the draft with its proposed target).
+Settle the test seams before writing the spec. Step 2 says which ones to choose yourself and when the choice is a decision checkpoint. Once the seams are settled, local markdown tracker files are written directly, and hosted publishing with the `ready-for-agent` label goes ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the draft with its proposed target).
 
 The issue tracker and triage label vocabulary should have been provided to you. If not, configuring them with `setup-matt-pocock-skills` is a decision checkpoint under the agent's autonomy policy. If it is already settled, call the Skill tool with "setup-matt-pocock-skills"; otherwise hold tracker operations and report the missing setup.
 
@@ -15,7 +15,9 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Present these proposed seams as a decision checkpoint before writing the spec (they also feed `tdd` downstream). If the agent's autonomy policy already settles them, carry on; otherwise hold writing the spec and report the proposed seams.
+Reuse the seams already settled in the conversation, a ticket, or a parent spec. Write down each proposed seam with a one-line note on what it catches and what it misses before writing the spec (they also feed `tdd` downstream).
+
+If the agent's autonomy policy does not cover choosing seams, settle the routine ones yourself and carry on. Choosing a seam is a decision checkpoint when the autonomy policy covers that choice, or when the choice has real consequences: it would settle a product or design question that is still open, or the test would have effects beyond ordinary local work. The agent's autonomy policy decides how this checkpoint is resolved: if the seams are already settled, carry on; otherwise hold writing the spec and report the proposed seams.
 
 3. Write the spec using the template below, then publish it to the project issue tracker and apply the `ready-for-agent` triage label (no additional triage is needed). Local markdown tracker files are written directly; on a hosted tracker, if the agent's autonomy policy holds hosted publishing, hold the hosted write and return the draft with its proposed target.
 
@@ -63,6 +65,7 @@ A list of testing decisions that were made. Include:
 
 - A description of what makes a good test (only test external behavior, not implementation details)
 - Which modules will be tested
+- The seams under test, each with what it catches and what it misses
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 
 ## Out of Scope

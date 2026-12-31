@@ -6,7 +6,7 @@ It does not interview you. Apart from settling the test seams during the run, th
 
 ## When to reach for it
 
-Type `/to-spec`, or the agent can invoke it when the task fits. Configuring missing tracker setup and settling the proposed test seams are decision checkpoints resolved under the agent's autonomy policy (carry on if already settled; hold only what it leaves open while returning the missing setup or proposed seams). Once seams are settled, local markdown tracker files are written directly, and hosted publishing and labeling go ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the draft with its proposed target).
+Type `/to-spec`, or the agent can invoke it when the task fits. Configuring missing tracker setup is a decision checkpoint, and so is a test seam choice that has real consequences or that the agent's autonomy policy covers. The policy decides how each is resolved (carry on if already settled; hold only what it leaves open while returning the missing setup or proposed seams). When the policy does not cover choosing seams, the agent settles the routine ones itself. Once seams are settled, local markdown tracker files are written directly, and hosted publishing and labeling go ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the draft with its proposed target).
 
 Reach for it when the build is too big for one agent [session](https://www.aihero.dev/ai-coding-dictionary/session) and must be split across several. That is the whole trigger:
 
@@ -25,13 +25,18 @@ Reach for it when the build is too big for one agent [session](https://www.aiher
 
 The spec exists because context windows end. You settled many things while [grilling](https://www.aihero.dev/ai-coding-dictionary/grilling): the shape of the solution, the choices you argued through, and what you deliberately refused. All of that is in one conversation that you are about to clear. The spec keeps it.
 
-So the spec does not invent new decisions. It records what was settled (by the user or at a checkpoint the autonomy policy settles, such as the test seams), in your project's own vocabulary, so a fresh session can pick up the work without re-explaining it. If the spec states something nobody settled, that is a defect.
+So the spec does not invent new decisions. It records what was settled (by the user, at a checkpoint the autonomy policy settles, or by the agent for routine test seams), in your project's own vocabulary, so a fresh session can pick up the work without re-explaining it. If the spec states something nobody settled, that is a defect.
 
 ## Seams before prose
 
-Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested as a decision checkpoint. It prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one.
+Before it writes anything, `to-spec` sketches the **seams** where the feature will be tested. It reuses the ones already settled in the conversation, a ticket, or a parent spec, prefers existing seams to new ones, and picks the highest seam it can. The ideal number of seams for a change is one. The spec records each seam with what it catches and what it misses.
 
-Other skills use those settled seams later. [tdd](https://aihero.dev/skills-tdd) works only at settled seams. [code-review](https://aihero.dev/skills-code-review) reviews the diff against the spec, so a seam nobody settled shows up as a review finding. Both connections go through this document. That is why you should take the seam checkpoint seriously here, and not leave it for implementation.
+| The seam choice | What happens |
+| --- | --- |
+| Routine, and the agent's autonomy policy does not cover choosing seams | The agent chooses, writes it down, and carries on |
+| Covered by the autonomy policy, or has real consequences: it would settle a product or design question that is still open, or the test would have effects beyond ordinary local work | A decision checkpoint, resolved the way the policy says; while it is open, the agent holds the spec and reports the proposed seams |
+
+Other skills use those settled seams later. [tdd](https://aihero.dev/skills-tdd) works only at settled seams. [code-review](https://aihero.dev/skills-code-review) reviews the diff against the spec, so a seam nobody settled shows up as a review finding. Both connections go through this document. That is why you should take the seams seriously here, and not leave them for implementation.
 
 ## Common questions
 
@@ -67,7 +72,7 @@ A tracker issue may not return a very large spec in full, and there is no local 
 - It starts writing instead of asking you a new round of questions.
 - It shows you the seams before it writes, and proposes as few as it can.
 - It uses your project's nouns, not generic product-management boilerplate.
-- Every decision in it was settled (by you or at a checkpoint the autonomy policy settled, such as the seams). It invented nothing to fill a section.
+- Every decision in it was settled (by you, at a checkpoint the autonomy policy settled, or by the agent for routine test seams). It invented nothing to fill a section.
 - The out-of-scope section lists real things. The things you refused are usually the most useful lines on the page.
 
 ## Where it fits
