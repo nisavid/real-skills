@@ -64,7 +64,7 @@ No. Finding the word that packs the most behaviour into the fewest [tokens](http
 - You can point at a leading word and see it change the agent's behaviour in more than one place.
 - Nothing is stated twice, in any form. Duplication is the most reliable sign a document was never tested.
 - Reference that only one branch needs sits behind a pointer rather than in the main file.
-- Specs, tests, docs, comments, and agent instructions describe how the system works now rather than narrating what changed.
+- Specs, tests, docs, comments, and agent instructions describe current desired behaviour and source shape rather than narrating what changed.
 - Durable instruction files (`AGENTS.md`, `CLAUDE.md`, shared skills) hold only settled, active conventions, while open proposals stay in task notes or issue trackers.
 
 ## Where it fits
