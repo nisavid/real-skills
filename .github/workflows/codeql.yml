@@ -1,0 +1,90 @@
+name: CodeQL
+
+# This workflow replaces CodeQL default setup, which must stay off: GitHub
+# refuses the results of a CodeQL workflow while default setup is on.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+    branches:
+      - main
+      - leashed
+  push:
+    branches:
+      - main
+      - leashed
+  schedule:
+    # GitHub starts scheduled runs from the default branch only, so the weekly
+    # run scans each branch in the matrix itself.
+    - cron: "43 11 * * 2"
+
+permissions: {}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }}, ${{ matrix.branch }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      security-events: write
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [actions, javascript-typescript, python]
+        # The branch a run is about: both branches on the schedule, the target
+        # of a pull request, or the branch that was pushed.
+        branch: ${{ fromJSON(github.event_name == 'schedule' && '["main", "leashed"]' || format('["{0}"]', github.base_ref || github.ref_name)) }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          # Empty outside the schedule, which checks out the event's own commit.
+          ref: ${{ github.event_name == 'schedule' && format('refs/heads/{0}', matrix.branch) || '' }}
+      - name: Name the branch and commit of a scheduled scan
+        id: target
+        if: ${{ github.event_name == 'schedule' }}
+        shell: bash
+        env:
+          BRANCH: ${{ matrix.branch }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          printf 'ref=refs/heads/%s\nsha=%s\n' "$BRANCH" "$sha" >> "$GITHUB_OUTPUT"
+      # No queries input: that keeps the default query suite.
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          # The category default setup used, so results stay comparable.
+          category: /language:${{ matrix.language }}
+          # Both are empty outside the schedule, and the action then uses the
+          # event's own ref and commit.
+          ref: ${{ steps.target.outputs.ref }}
+          sha: ${{ steps.target.outputs.sha }}
+
+  required:
+    name: CodeQL gate
+    needs: [analyze]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions: {}
+    steps:
+      - name: Check required job results
+        if: ${{ always() }}
+        shell: sh
+        working-directory: .
+        env:
+          NEEDS_RESULTS: ${{ join(needs.*.result, ',') }}
+        run: |
+          printf 'Needed job results: %s\n' "$NEEDS_RESULTS"
+          remaining=$NEEDS_RESULTS
+          while :; do
+            case "$remaining" in
+              success) exit 0 ;;
+              success,*) remaining=${remaining#*,} ;;
+              *) exit 1 ;;
+            esac
+          done
