@@ -9,7 +9,7 @@
   "fixed": [],
   "linked": [],
   "access": "restricted",
-  "baseBranch": "main",
+  "baseBranch": "leashed",
   "updateInternalDependencies": "patch",
   "ignore": []
 }
