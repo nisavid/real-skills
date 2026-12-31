@@ -81,13 +81,15 @@ A pull request into a long-lived branch is one of two kinds, and its kind decide
 
 - **Hop PR:** a pull request that carries a sync hop. A sync hop is one step of a sync: a merge commit that brings a parent branch's changes into the maintained branch derived from it. This repository's sync hops are upstream into `leashed`, and `leashed` into `main`. Merge a hop PR with a merge commit, so that every commit keeps its identity. Never squash a hop PR.
 
+A pull request that brings one long-lived branch's history into another without carrying either of the two sync hops above is not a hop PR. Merge it with a merge commit and never squash it. Before it merges, compare the merge result with the target branch and list in its description the differences that matter: what the merge brings back that the target removed, and what it undoes that the target changed. Unlike a hop PR, put nothing back unasked. Apart from that, treat it like one.
+
 Do not use rebase merging for either kind.
 
 A pull request is one kind or the other, and the test is ancestry, not branch names. In a locally developed pull request, every commit it adds to its base is its own work, apart from merge commits that bring in only commits the base already has, whatever branch their message names. A hop PR adds only commits that are already on the source branch, the merge commits that join the two branches and resolve their conflicts, and fixes of three kinds: for what the merge itself broke, to keep something that works on the target, and any the maintainer asks for. When a pull request is both, land the other branch's history first by a hop PR of its own. The pull request then adds only its own work.
 
 Open a hop PR from a short-lived branch cut at the exact commit being brought over, never from the source branch itself. The hop PR then brings what was reviewed even if the source branch moves on, and resolving a conflict adds commits to the short-lived branch, not to the source.
 
-Open and merge a hop PR without asking the maintainer first, unless another rule requires approval. Before a hop PR merges, compare the merge result with the target branch, and compare again if the target moves. Where the merge brings back something the target removed, or undoes a change the target made, put the target's version back in the hop PR, and list each such item in its description. When it is unclear which version should stand and the difference matters, hold the merge until that is settled.
+For either of the two sync hops named above (upstream into `leashed`, and `leashed` into `main`), open and merge a hop PR without asking the maintainer first, unless another rule requires approval. Before a hop PR merges, compare the merge result with the target branch, and compare again if the target moves. Where the merge brings back something the target removed, or undoes a change the target made, put the target's version back in the hop PR, and list each such item in its description. When it is unclear which version should stand and the difference matters, hold the merge until that is settled.
 
 The repository cannot enforce this choice, because its branch rules allow both methods for every pull request. State the method when authorizing or performing a merge.
 
