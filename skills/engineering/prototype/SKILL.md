@@ -7,6 +7,8 @@ description: Build a throwaway prototype to answer a design question. Use when t
 
 A prototype is **throwaway code that answers a question**. The question decides the shape.
 
+Sharing or sending the demo to an external audience is a decision checkpoint beyond building the local throwaway demo (naming the artifact, recipient, and what could be exposed). The agent's autonomy policy decides how it is resolved: if it is already settled, carry on; hold only what it leaves open, and report the proposed action and target. Leaving the context pointer and answer on the implementation issue proceeds unless the agent's autonomy policy holds hosted tracker writes (when held, leave the issue unchanged and report the pending update and target issue).
+
 ## Pick a branch
 
 Identify which question is being answered, using the user's prompt, the surrounding code, or by asking if the user is around:
