@@ -4,11 +4,11 @@
 
 Those files hold each repo's skill configuration. The skills themselves are identical everywhere. They read `docs/agents/issue-tracker.md` at run time and do what it says. That is why the set is not tied to GitHub, and why you never edit a skill file to point it at another tracker. Invoking it with "link the skills to a custom issue tracker" works with anything you can connect to programmatically, with no changes to the skills.
 
-It is a prompt-driven skill, not a deterministic script. It reads your `git remote`, `CLAUDE.md` and `GLOSSARY.md`, proposes what it found, and confirms the setup choices with you.
+It is a prompt-driven skill, not a deterministic script. Git initialization, remote setup, legacy-file migration, and writing the generated configuration files are decision checkpoints resolved under the agent's autonomy policy; if a checkpoint is already settled, carry on, and hold only what it leaves open while reporting the proposed step and target. Once the label choice and config writes are settled, creating missing configured labels on GitHub or GitLab goes ahead unless the agent's autonomy policy holds hosted tracker writes (when held, config files still write and missing labels are reported as pending). It reads your `git remote`, `CLAUDE.md` and `GLOSSARY.md`, proposes what it found, and collects the setup choices from you.
 
 ## When to reach for it
 
-You invoke this by typing `/setup-matt-pocock-skills`; the [agent](https://www.aihero.dev/ai-coding-dictionary/agent) won't reach for it on its own. Its metadata marks it non-invokable on purpose, so no other skill can fire it for you.
+Type `/setup-matt-pocock-skills`, or the agent can invoke it when the task fits.
 
 Reach for it once per repo, before the first use of any other engineering skill. If [triage](https://aihero.dev/skills-triage), [to-spec](https://aihero.dev/skills-to-spec), [to-tickets](https://aihero.dev/skills-to-tickets) or [wayfinder](https://aihero.dev/skills-wayfinder) start guessing where your issues go, or apply labels your tracker doesn't have, this repo has not been set up yet. You can run it in a repo halfway through a project. The skill reads what is already there, so no earlier work is lost.
 
@@ -46,11 +46,11 @@ The tracker options:
 
 The first three ship as templates in the skill and work out of the box. Local markdown is a full option, not a fallback. The skill supports a solo project with no remote. One caveat: don't use local markdown if you use GitHub. They are alternatives, so pick one.
 
-If you choose GitHub or GitLab, the agent confirms the exact project and checks that `gh` or `glab` can resolve it. If no remote points to that host, it asks for the repository URL, initializes Git if needed, and adds a remote under an unused name. Existing remotes are preserved. The tracker instructions then target the confirmed project explicitly. If the check fails, setup stops and explains what is missing.
+If you choose GitHub or GitLab, the agent asks for the exact project and checks that `gh` or `glab` can resolve it. If no remote points to that host, it asks for the repository URL, initializes Git if needed, and adds a remote under an unused name. Existing remotes are preserved. The tracker instructions then target the selected project explicitly. If the check fails, setup stops and explains what is missing.
 
-If a legacy context map exists, setup can offer a migration of the map and its mapped context glossaries. It shows the proposed file moves and reference updates for your confirmation, and stops on unsafe paths or destination conflicts instead of overwriting files.
+If a legacy context map exists, setup can offer a migration of the map and its mapped context glossaries. It presents every literal source, destination, and reference update as a decision checkpoint before moving anything (carrying on if already settled, and leaving files untouched while open), and stops on unsafe paths or destination conflicts instead of overwriting files.
 
-The GitHub and GitLab templates keep PR/MR discovery off by default. Enabling discovery does not authorize execution: `triage` requires disposable isolation before checking out or running contributed code, and records checks as not run when isolation is unavailable. Existing tracker configs can carry the same reminder when you refresh them.
+The GitHub and GitLab templates keep PR/MR discovery off by default. Enabling discovery does not satisfy the verification boundary and never permits running PR or MR code in the maintainer environment: `triage` requires disposable isolation before checking out or running contributed code, and records checks as not run when isolation is unavailable. Existing tracker configs can carry the same reminder when you refresh them.
 
 "Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
 
@@ -70,9 +70,9 @@ This is a known gap, and still open. The file-selection rule is "edit `CLAUDE.md
 
 **It didn't create my triage labels.**
 
-When `triage` is installed and you choose GitHub or GitLab, setup records the selected triage-label mapping and creates any configured labels missing from the tracker. If `triage` is not installed, setup skips the mapping and label creation.
+When `triage` is installed and you choose GitHub or GitLab, setup records the selected triage-label mapping and creates any configured labels missing from the tracker once the label choice and config writes are settled, unless the agent's autonomy policy holds hosted tracker writes (when held, setup still writes the config files and reports the missing labels as pending). If `triage` is not installed, setup skips the mapping and label creation.
 
-Wayfinder's `wayfinder:map` and `wayfinder:<type>` labels are separate; setup does not create them. Create those labels before using wayfinder with a tracker that requires labels to exist first.
+Wayfinder's `wayfinder:map` and `wayfinder:<type>` labels are separate; setup does not create them. Wayfinder creates a missing one when it creates the map or ticket that needs it, unless the agent's autonomy policy holds that write.
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 
@@ -90,7 +90,7 @@ One long-standing complaint says yes, in these words: *"having a skill to set up
 
 - `docs/agents/issue-tracker.md` and `docs/agents/domain.md` exist, plus `triage-labels.md` if `triage` is installed.
 - An `## Agent skills` section appears in the instruction file your harness reads, with a one-line summary pointing at each of those files.
-- The tracker it proposed matches the remote you use, and the label strings match labels that exist in your tracker.
+- The tracker it proposed matches the remote you use, and any missing configured labels are created once label choices and config writes are settled (or reported as pending if the autonomy policy holds hosted tracker writes).
 - Afterwards, `/to-tickets` publishes without asking you where issues live, and `/triage` applies labels rather than inventing them.
 - Nothing in the skill files themselves changed. If setup edited a `SKILL.md`, something went wrong.
 

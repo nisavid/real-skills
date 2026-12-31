@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { chmodSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, readlinkSync, lstatSync, rmSync, writeFileSync, copyFileSync, symlinkSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, readlinkSync, lstatSync, rmSync, writeFileSync, copyFileSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -24,7 +24,7 @@ function putCatalogs(f, claude, codex = claude) {
   for (const [index, catalog] of [claude, codex].entries()) f.put(catalogPaths[index], JSON.stringify(catalog));
 }
 
-function fixture(t) {
+function fixture(t, name = "real-skills-leashed") {
   const root = mkdtempSync(join(tmpdir(), "plugin-package-test-"));
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const put = (path, bytes) => {
@@ -32,7 +32,7 @@ function fixture(t) {
     writeFileSync(join(root, path), bytes);
   };
   const manifest = {
-    name: "real-skills-leashed", version: "1.3.1", author: { name: "Matt Pocock" },
+    name, version: "1.3.1", author: { name: "Matt Pocock" },
     license: "MIT", skills: ["./skills/engineering/tdd", "./skills/productivity/handoff"],
   };
   put("package.json", JSON.stringify({ version: "1.3.1" }));
@@ -69,6 +69,41 @@ test("build selects original promoted directories from the repository root witho
   assert.equal(codex.interface.displayName, "Real Skills [Leashed]");
   assert.equal(codex.interface.developerName, "Ivan D Vasin");
   assert.equal(readFileSync(join(f.root, "skills/misc/secret-draft/SKILL.md"), "utf8"), "Excluded draft\n");
+});
+
+test("build emits a separately named Unleashed package and preserves the selected skill files", (t) => {
+  const f = fixture(t, "real-skills-unleashed");
+  f.put("package.json", JSON.stringify({ name: "real-skills-unleashed", version: "1.3.1" }));
+  f.put("skills/engineering/tdd/agents/openai.yaml", "{}\n");
+  f.put("skills/productivity/handoff/SKILL.md", "---\nname: handoff\n---\n# Handoff\n");
+  f.put("skills/productivity/handoff/agents/openai.yaml", "{}\n");
+  const source = snapshot(join(f.root, "skills"));
+
+  const result = f.run();
+  assert.equal(result.status, 0, result.stderr);
+  const manifest = JSON.parse(readFileSync(join(f.root, ".codex-plugin/plugin.json")));
+  assert.equal(manifest.name, "real-skills-unleashed");
+  assert.equal(manifest.interface.displayName, "Real Skills [Unleashed]");
+  assert.deepEqual(manifest.skills, ["./skills/engineering/tdd", "./skills/productivity/handoff"]);
+  assert.deepEqual(snapshot(join(f.root, "skills")), source);
+  assert.equal(f.run("--check").status, 0);
+});
+
+test("build and check reject a conflicting package identity before writing", (t) => {
+  const f = fixture(t, "real-skills-unleashed");
+  f.put("package.json", JSON.stringify({ name: "real-skills-unleashed", version: "1.3.1" }));
+  assert.equal(f.run().status, 0);
+  f.manifest.description = "changed manifest content";
+  f.put(".claude-plugin/plugin.json", JSON.stringify(f.manifest));
+  f.put("package.json", JSON.stringify({ name: "real-skills-leashed", version: "1.3.1" }));
+  const before = snapshot(f.root);
+
+  for (const args of [[], ["--check"]]) {
+    const result = f.run(...args);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Source plugin identity or version does not match package.json/);
+    assert.deepEqual(snapshot(f.root), before);
+  }
 });
 
 function snapshot(root) {
@@ -239,19 +274,23 @@ test("build and check accept catalogs that pin one or more editions to full comm
   const leashed = pinnedEntry("real-skills-leashed", leashedPin);
   const unleashed = pinnedEntry("real-skills-unleashed", unleashedPin);
   const cases = {
-    "the edition built here": [pinnedCatalog(leashed)],
-    "only the other edition": [pinnedCatalog(unleashed)],
+    "only Leashed": [pinnedCatalog(leashed)],
+    "only Unleashed": [pinnedCatalog(unleashed)],
     "both editions": [pinnedCatalog(leashed, unleashed)],
     "both editions in a different order per catalog": [pinnedCatalog(leashed, unleashed), pinnedCatalog(unleashed, leashed)],
   };
-  for (const [name, catalogs] of Object.entries(cases)) await t.test(name, (t) => {
-    const f = fixture(t);
-    putCatalogs(f, ...catalogs);
-    for (const args of [[], ["--check"]]) {
-      const result = f.run(...args);
-      assert.equal(result.status, 0, result.stderr);
-    }
-  });
+  for (const edition of ["real-skills-leashed", "real-skills-unleashed"]) {
+    for (const [name, catalogs] of Object.entries(cases)) await t.test(`${edition} package, ${name}`, (t) => {
+      const f = fixture(t, edition);
+      f.put("package.json", JSON.stringify({ name: edition, version: "1.3.1" }));
+      putCatalogs(f, ...catalogs);
+      for (const args of [[], ["--check"]]) {
+        const result = f.run(...args);
+        assert.equal(result.status, 0, result.stderr);
+      }
+      assert.equal(JSON.parse(readFileSync(join(f.root, ".codex-plugin/plugin.json"))).name, edition);
+    });
+  }
 });
 
 test("build and check reject catalog pins that are not one full commit ID, without writes", async (t) => {
@@ -397,12 +436,19 @@ test("native manifests identify the fork repository and credit the original auth
   }
 });
 
-test("native manifests retain the Wayfinder icon", () => {
+test("native manifests declare the selected variant's icon", () => {
   const claude = JSON.parse(readFileSync(join(repo, ".claude-plugin/plugin.json")));
   const codex = JSON.parse(readFileSync(join(repo, ".codex-plugin/plugin.json")));
-  assert.equal(claude.icon, "./assets/windflower-nocturne.svg");
-  assert.equal(codex.interface.logo, "./assets/windflower-nocturne.svg");
-  assert.equal(codex.interface.composerIcon, "./assets/windflower-wake.svg");
+  assert.equal(codex.name, claude.name);
+  if (claude.name === "real-skills-leashed") {
+    assert.equal(claude.icon, "./assets/windflower-nocturne.svg");
+    assert.equal(codex.icon, claude.icon);
+    assert.equal(codex.interface.logo, "./assets/windflower-nocturne.svg");
+    assert.equal(codex.interface.composerIcon, "./assets/windflower-wake.svg");
+  } else {
+    for (const value of [claude.icon, codex.icon, codex.interface.logo, codex.interface.composerIcon]) assert.equal(value, undefined);
+    assert.equal(existsSync(join(repo, "assets/icon-placements.json")), false);
+  }
 });
 
 
