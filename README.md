@@ -58,7 +58,7 @@ These steps come from Anthropic's [plugins overview](https://claude.com/docs/plu
 
 If you already have an earlier installation, keep it until you have verified the replacement. During verification, disable other active providers of the same skills if the provider supports it; overlapping providers can make it unclear which instructions were used. Each harness needs one selected provider for these skill names at all times, not only during verification, because the skills call each other by bare name. Otherwise a chain can continue in another provider's version of a skill, or be refused by it. This release uses a different plugin identity, and update or coexistence behavior depends on the provider.
 
-This repository is also a plugin marketplace named `real-skills`. It offers [Leashed] alone, at its latest release. In Claude Code, one command installs [Leashed] from the marketplace:
+This repository is also a plugin marketplace named `real-skills`. It offers [Leashed] alone, at its latest release. In Claude Code 2.1.275 or later, one command installs [Leashed] from the marketplace:
 
 ```bash
 claude plugin install real-skills-leashed --marketplace nisavid/real-skills
