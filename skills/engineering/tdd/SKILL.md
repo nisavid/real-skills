@@ -9,8 +9,6 @@ TDD is the red → quick refactor → green → quick refactor loop. This skill 
 
 Apply the governing model eligibility rules before local work or delegation, and reassess them when the scope changes materially.
 
-Invocation grants no authority, so reuse the user's grant for test and implementation edits in the selected checkout and test runs against the selected environment, including database or filesystem writes, and if an operation or target is outside that grant, return the proposed slice and ask before acting.
-
 When exploring the codebase, read `GLOSSARY.md` (if it exists) so test names and interface vocabulary match the project's domain language, and respect ADRs in the area you're touching.
 
 ## What a good test is
@@ -23,13 +21,13 @@ See [tests.md](tests.md) for examples and [mocking.md](mocking.md) for mocking g
 
 A **seam** is the public boundary you test at: the interface where you observe behavior without reaching inside. Tests live at seams, never against internals.
 
-**Choose the consumer boundary deliberately.** Reuse applicable decisions in the request, the ticket, and its parent spec when one exists. Choose any remaining boundaries from the task context: prefer existing seams and the highest public boundary that establishes the behavior, use as few seams as the behavior requires, and spend testing effort on critical paths and complex logic rather than every edge case. Ask the user only when a consequential product or design choice remains unresolved or when the intended effects lack authority. When you ask, give each alternative a one-line note on what it catches and what it misses. For each selected boundary, name the consumer and the limits of the observation as described under Consumer contract and evidence.
+**Test only at pre-agreed seams.** Before writing any test, write down the proposed seams under test (each with the public interface it uses and a one-line note on what it catches and what it misses) as a decision checkpoint. The agent's autonomy policy decides how this checkpoint is resolved. If the seams are already settled (for example upstream in `to-spec` or by the autonomy policy), carry on; hold test writing only for seams left open, and report the proposed seams. You can't test everything, so settling the seams up front is how testing effort lands on the critical paths and complex logic instead of every edge case.
 
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the Skill tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
 ## Consumer contract and evidence
 
-Before choosing an example, name the consumer, the outcome they need, supported inputs, and what failure means. At the selected seam, state which real behavior executes, which effects are replaced, and what the observation cannot prove. Keep semantic assertions separate from driver or adapter details, with expected outcomes specified independently of the implementation.
+Before choosing an example, name the consumer, the outcome they need, supported inputs, and what failure means. At the agreed seam, state which real behavior executes, which effects are replaced, and what the observation cannot prove. Keep semantic assertions separate from driver or adapter details, with expected outcomes specified independently of the implementation.
 
 Use the smallest existing specification language that expresses those distinctions. Qualify a new driver for the claim it makes: deliberately wrong expected outcomes must fail, and refusal must remain distinguishable from successful operation entry. A mocked successful subprocess does not establish that the real consumer accepts its command.
 
@@ -47,7 +45,7 @@ This applies the consumer-specification method from `nisavid/provingkit` at `c80
 
 - **RED before GREEN.** Write one failing test and witness it fail for the intended unmet requirement. An import error or unavailable environment is not that RED. Only then write enough code to pass it.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle. Don't anticipate future tests or add speculative features.
-- **Quick refactor after every RED and every GREEN.** Inspect the slice for a concrete simplification, then make the warranted cleanup within its authorized behavioral surface. If nothing warrants refactoring, say so for that stage. This applies to review corrections as well as initial implementation.
+- **Quick refactor after every RED and every GREEN.** Inspect the slice for a concrete simplification, then make the warranted cleanup within the assigned behavioral surface. If nothing warrants refactoring, say so for that stage. This applies to review corrections as well as initial implementation.
 - **Keep RED meaningful.** Cleanup after RED preserves the unmet requirement and prior passing behavior. It must not implement the missing behavior or weaken the assertion. If cleanup changes relevant inputs, witness the intended RED again before implementation.
 - **Keep GREEN meaningful.** Cleanup after GREEN preserves affected passing behavior and invariants. Rerun the affected assertions; never weaken one to keep the result green.
 - **Keep deeper work with its owner.** Quick cleanup does not expand the assigned scope. Return wider design choices to the owning workflow. After every completed clean code review, the owning implementation coordinator calls the Skill tool with "improve-codebase-architecture" in automatic mode, subject only to its verified completed-baseline exception. Leaf reviewers do not run it.

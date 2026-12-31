@@ -1,38 +1,74 @@
-<p>
-  <a href="https://www.aihero.dev/s/skills-newsletter">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skills-repo-dark_2x.png">
-      <source media="(prefers-color-scheme: light)" srcset="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png">
-      <img alt="Skills" src="https://res.cloudinary.com/total-typescript/image/upload/v1777382277/skill-repo-light_2x.png" width="369">
-    </picture>
-  </a>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/nocturne/windflower.dark.svg">
+    <img alt="[Leashed]" src="assets/real-skills-editions/nocturne/windflower.light.svg" width="120" height="120">
+  </picture>
+  &nbsp;
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/nocturne/nested-bloom.dark.svg">
+    <img alt="[Unleashed]" src="assets/real-skills-editions/nocturne/nested-bloom.light.svg" width="120" height="120">
+  </picture>
 </p>
 
-# Real Skills [Unleashed]
+<h1 align="center">Real Skills</h1>
 
-[Matt Pocock's Skills for Real Engineers](https://github.com/mattpocock/skills) is a collection of agent skills for planning, building, debugging, reviewing, and documenting software. Real Skills [Unleashed] (RSU) is a variant of Matt's collection with promoted skills available to agents as well as people, alongside focused packaging, safety, and reliability fixes.
+<p align="center">
+  <strong>A maintained package of Matt Pocock's skills.</strong><br>
+  Call a workflow by name, or let your agent pick it up mid-task.
+</p>
 
-Agents can invoke the promoted skills when the task fits. The user remains responsible for consequential decisions and approvals, and invocation does not grant authority for effects.
+<p align="center">
+  <a href="https://github.com/nisavid/real-skills/releases"><img alt="[Leashed] available for ChatGPT and Claude" src="https://img.shields.io/badge/%5BLeashed%5D-ChatGPT%20%2B%20Claude-24664a"></a>
+  <a href="https://github.com/nisavid/real-skills/issues/152"><img alt="[Unleashed] is in qualification" src="https://img.shields.io/badge/%5BUnleashed%5D-In%20qualification-88500d"></a>
+</p>
 
-This checkout contains the Unleashed development package. The Leashed release archives are distributed separately.
+Real Skills is an independent fork of [Matt Pocock's Skills for Real Engineers](https://github.com/mattpocock/skills), which we keep packaged and installable. Beyond that, we're adding workflows where the collection has gaps and refining how they fit together as your agent takes a task from first question through planning, implementation, and follow-up. The collection keeps its [MIT license](LICENSE).
 
-## Install Real Skills [Leashed]
+## Choose an edition
 
-When a Real Skills [Leashed] release is available, download the archive for your provider from the [Real Skills releases](https://github.com/nisavid/real-skills/releases) page and check its release notes for qualification. If no Leashed release is listed there, its release archives are not available there.
+**<picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Leashed]** packages the familiar workflows with Matt's invocation rules and the fork's fixes. Call `grill-with-docs` yourself when you're ready to pressure-test a design.
+
+**<picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Unleashed]** lets your agent select any active skill during a task. We're also refining how its planning and triage skills track decisions and next steps, so another session can see what to pick up.
+
+This branch, `main`, carries <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Unleashed]. <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Leashed] is on the `leashed` branch. Skill links on this page open the [Unleashed] versions; for the [Leashed] versions, see the `leashed` branch. `main` carried [Leashed] before, so if you cloned this repository or linked its skills from a clone, following `main` now gives you [Unleashed]. To stay on [Leashed], follow `leashed` instead.
+
+The [changelog](CHANGELOG.md) tracks the fork's changes by release.
+
+The plugin IDs are `real-skills-leashed` and `real-skills-unleashed`. Skills call each other by name, so keep one provider active for this collection in each harness, including any standalone copies.
+
+## Install <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/1f9537c4-b869-4b75-9965-d077385a8418"><img alt="" src="https://github.com/user-attachments/assets/83129a26-06af-41a2-bfc7-9f2b1d0af0fe" width="32" height="32" align="absmiddle"></picture>&nbsp;Real Skills [Leashed]
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e4e4f5c3-9a39-4bc1-9571-2d0d2deac8e7"><img alt="" src="https://github.com/user-attachments/assets/93a83815-c2b0-4b03-8e85-f3a66c993c7b" width="18" height="18" align="absmiddle"></picture>&nbsp;Real Skills [Leashed] is released as two plugin archives, one for ChatGPT and one for Claude. Download the archive for your provider from the latest [Leashed] release on the [Real Skills releases](https://github.com/nisavid/real-skills/releases) page. Its release notes say how the archives were tested and what that testing does not cover.
 
 **ChatGPT**
 
-1. Open your profile menu, then choose **Settings** and **Plugins**.
-2. Choose **Browse directory**, **Add**, and **Upload plugin archive**.
-3. Select the Agent Plugins ZIP, choose **Add plugin**, then **Install plugin**.
+1. Open **Plugins** in ChatGPT on the web.
+2. Select **Add ZIP file**.
+3. Choose the Agent Plugins ZIP.
+
+This works when the upload option is available to you. In a managed workspace, you also need upload permission. These steps come from OpenAI's [Plugins in ChatGPT](https://help.openai.com/en/articles/20001256-plugins-in-chatgpt) page, and this project has not checked them in ChatGPT.
 
 **Claude**
 
-1. Open your profile menu, then choose **Settings**, **Customize**, and **Plugins**.
-2. Choose **Add**, then **Upload plugin**.
+1. Select **Plugins** in the sidebar. If your sidebar shows **Customize**, select it, then **Plugins**.
+2. Choose **Add** (or **New**), then **Upload plugin**.
 3. Select the Claude ZIP and choose **Upload**.
 
+These steps come from Anthropic's [plugins overview](https://claude.com/docs/plugins/overview), and this project has not checked the menu and button names in Claude.
+
 If you already have an earlier installation, keep it until you have verified the replacement. During verification, disable other active providers of the same skills if the provider supports it; overlapping providers can make it unclear which instructions were used. Each harness needs one selected provider for these skill names at all times, not only during verification, because the skills call each other by bare name. Otherwise a chain can continue in another provider's version of a skill, or be refused by it. This release uses a different plugin identity, and update or coexistence behavior depends on the provider.
+
+This repository is also a plugin marketplace named `real-skills`. It offers [Leashed] alone, at its latest release. Installing through the marketplace is not yet verified, so use the archives above.
+
+## Install <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/28ca4da0-b526-43bd-915b-acf057232709"><img alt="" src="https://github.com/user-attachments/assets/f45398b0-0999-4ea0-9a95-2f769a1027e8" width="32" height="32" align="absmiddle"></picture>&nbsp;Real Skills [Unleashed]
+
+<picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/ec8dfd7c-1d34-4dbc-a75d-c9285a284930"><img alt="" src="https://github.com/user-attachments/assets/d3d4c3be-8071-400f-b3d6-4b03d4047448" width="18" height="18" align="absmiddle"></picture>&nbsp;Real Skills [Unleashed] has no release yet, and the `real-skills` marketplace does not list it. When an [Unleashed] release appears on the [Real Skills releases](https://github.com/nisavid/real-skills/releases) page, check its release notes for the install routes it supports and how they were tested.
+
+## Start here
+
+Once an edition is installed, run [`setup-matt-pocock-skills`](skills/engineering/setup-matt-pocock-skills/SKILL.md) once in each repository where you want the engineering workflows. It asks where you track issues, which labels you use for triage, and where your project's domain docs live.
+
+Not sure which skill fits a task? Invoke [`ask-matt`](skills/engineering/ask-matt/SKILL.md).
 
 The sections below retain Matt's introduction, installation guidance, and descriptions of the original collection. First-person references in that material refer to Matt. The installation commands are for upstream, not this fork. This fork adds the `probing` skill and its description and drops "user-invoked" from the upstream `ask-matt` description. The descriptions of `improve-codebase-architecture`, `implement`, `wayfinder`, and `tdd` are also this fork's. The remaining descriptions are upstream's. The Reference introduction and its ungrouped lists reflect that every promoted skill here is agent-reachable. Where the `implement-spec` summary closes out with `/code-review`, this fork's skills call this collection's own `code-review` skill. Where it was installed as a plugin, they use the plugin-qualified name the skill was loaded under (`<plugin>:code-review`), because a harness built-in that shares the bare name is a different review.
 
@@ -50,7 +86,7 @@ If you want to keep up with changes to these skills, and any new ones I create, 
 
 [Sign Up To The Newsletter](https://www.aihero.dev/s/skills-newsletter)
 
-The installation instructions below install Matt Pocock's upstream [Skills for Real Engineers](https://github.com/mattpocock/skills). The release notes describe qualification of any available Real Skills [Leashed] release.
+The installation instructions below install Matt Pocock's upstream [Skills for Real Engineers](https://github.com/mattpocock/skills). See [Matt's skill documentation](https://www.aihero.dev/skills) for guides to the original workflows. The release notes describe qualification of any available <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/e4e4f5c3-9a39-4bc1-9571-2d0d2deac8e7"><img alt="" src="https://github.com/user-attachments/assets/93a83815-c2b0-4b03-8e85-f3a66c993c7b" width="18" height="18" align="absmiddle"></picture>&nbsp;Real Skills [Leashed] release.
 
 ## Installation (30-second setup)
 
@@ -232,7 +268,7 @@ For debugging, I've also built a **[`/diagnosing-bugs`](./skills/engineering/dia
 
 This is built in to every layer of these skills:
 
-- [`/to-spec`](./skills/engineering/to-spec/SKILL.md) quizzes you about which modules you're touching before creating a spec
+- [`/to-spec`](./skills/engineering/to-spec/SKILL.md) settles the test seams before writing the spec
 
 And crucially, [`/improve-codebase-architecture`](./skills/engineering/improve-codebase-architecture/SKILL.md) surveys a codebase for deepening opportunities and hands you the candidates. I recommend running it on your codebase once every few days. It is a survey, not a rescue: on a genuinely old codebase it will find real candidates, but it won't untangle the mud for you.
 
@@ -242,7 +278,7 @@ Software engineering fundamentals matter more than ever. These skills are my bes
 
 ## Reference
 
-You or the agent can invoke each promoted skill when the task fits. Skill invocation does not grant authority for effects or decide questions that require a human.
+This reference describes [Unleashed], the edition on this branch. In it, you or the agent can invoke each promoted skill when the task fits. Where a skill defines a decision checkpoint, the agent's autonomy policy decides how it is resolved.
 
 ### Engineering
 
@@ -255,12 +291,12 @@ Skills I use daily for code work.
 - **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo before using the other engineering skills.
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the current conversation into a spec and publish it to the issue tracker. No interview, just synthesizes what you've already discussed.
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
-- **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at public consumer boundaries and independently reviewing each checkpointed candidate.
+- **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and independently reviewing each committed candidate.
 - **[implement-spec](./skills/engineering/implement-spec/SKILL.md)**: Implement a whole spec on one integration branch. Works the tickets as a task graph, running implementer subagents across the ready frontier for maximum concurrency, then closes out with `/code-review`.
 - **[wayfinder](./skills/engineering/wayfinder/SKILL.md)**: Assess intake and keep the route current before work and after changes or returns; chart a shared decision map where warranted.
 - **[retro](./skills/engineering/retro/SKILL.md)**: Suggest improvements to the coding agent's environment (navigation, automated checks, coding standards, steering files, tooling) after a session, most severe first.
 - **[prototype](./skills/engineering/prototype/SKILL.md)**: Build a throwaway prototype to answer a design question, either a single shareable HTML file for state/logic questions, or several radically different UI variations toggleable from one route.
-- **[probing](./skills/engineering/probing/SKILL.md)**: Settle a named factual uncertainty with the smallest adequate evidence and apply the result to discovery, design, or TDD.
+- **[probing](./skills/engineering/probing/SKILL.md)**: Discover behavior or test a hypothesis through direct observation and return the result to discovery, design, or TDD.
 - **[diagnosing-bugs](./skills/engineering/diagnosing-bugs/SKILL.md)**: Disciplined diagnosis loop for hard bugs and performance regressions: build a feedback loop that goes red on this bug → minimise → hypothesise → instrument → fix → regression-test.
 - **[research](./skills/engineering/research/SKILL.md)**: Investigate a question against high-trust primary sources and capture the findings as a cited Markdown file in the repo, run as a background agent.
 - **[tdd](./skills/engineering/tdd/SKILL.md)**: Build one test-first vertical slice at a time, with a quick refactor after each RED and each GREEN.
@@ -281,3 +317,7 @@ General workflow tools, not code-specific.
 - **[wait-what](./skills/productivity/wait-what/SKILL.md)**: Fire this the moment a message doesn't land. The agent re-pitches it with the context you're missing, in plain English, using your `GLOSSARY.md` vocabulary.
 - **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved. The reusable interview primitive behind `grill-me`, `grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`.
 - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md/CLAUDE.md, and any doc an agent reaches by a pointer.
+
+## Artwork credits
+
+**Windflower**, the <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/windflower.dark.svg"><img alt="" src="assets/real-skills-editions/wake/windflower.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Leashed] mark, and **Nested Bloom**, the <picture><source media="(prefers-color-scheme: dark)" srcset="assets/real-skills-editions/wake/nested-bloom.dark.svg"><img alt="" src="assets/real-skills-editions/wake/nested-bloom.light.svg" width="18" height="18" align="absmiddle"></picture>&nbsp;[Unleashed] mark, are by Ivan D Vasin. See the [CC BY 4.0 artwork notice](assets/real-skills-editions/ARTWORK-NOTICE.md) for attribution and reuse terms.

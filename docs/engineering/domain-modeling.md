@@ -2,7 +2,7 @@
 
 `domain-modeling` builds and sharpens a project's **ubiquitous language** while you are designing. It challenges a term that conflicts with the glossary, asks for a precise word where you used a vague one, and tests a relationship against a concrete scenario until the boundaries are exact.
 
-It is the **active** discipline, not the passive one. Any skill can read `GLOSSARY.md` to borrow its vocabulary. This skill is for when you are *changing* the model, which is why it interrupts you. Asking for a glossary entry or an accepted ADR, including by invoking the skill yourself, covers writing it at its validated path once the term or decision is settled, and an agent without permission for the edit returns the proposed text and path and asks first. A glossary written at the end is a summary of a [session](https://www.aihero.dev/ai-coding-dictionary/session); the inline version is the session's output.
+It is the **active** discipline, not the passive one. Any skill can read `GLOSSARY.md` to borrow its vocabulary. This skill is for when you are *changing* the model, which is why it interrupts you. Once a term or accepted ADR is settled and its destination passes validation, the skill writes it inline (holding only on its unclear-context checkpoint if the agent's autonomy policy leaves it open). A glossary written at the end is a summary of a [session](https://www.aihero.dev/ai-coding-dictionary/session); the inline version is the session's output.
 
 ## When to reach for it
 
@@ -23,15 +23,15 @@ Reach for it when the *words* are the problem:
 
 None up front. The skill writes into two places and creates both lazily:
 
-- **`GLOSSARY.md`**. The skill creates it when you settle the first term. A `GLOSSARY-MAP.md` proposes locations; it cannot grant permission to write outside the repository or the relevant context.
+- **`GLOSSARY.md`**. The skill creates it when you settle the first term. A `GLOSSARY-MAP.md` proposes locations; it never resolves checkpoints or selects a path outside the repository or the relevant context.
   - For an independently established context, use its validated `GLOSSARY.md`.
   - For a task that selects the repository root, use root `GLOSSARY.md`, even when a map exists.
-  - If the context is unclear, ask before writing.
+  - If the context is unclear, resolving it is a decision checkpoint under the agent's autonomy policy (carry on if already settled; otherwise hold writing and report the ambiguous context).
 - **`docs/adr/`**. The skill creates it with the first ADR that clears the bar.
 
 Nothing needs to exist before you start, and the skill creates nothing in advance.
 
-For a new mapped glossary location, the skill shows you the validated path and asks for confirmation before creating it. Existing valid glossaries still update inline. It checks destinations and their ancestors before writing, refuses symlinks and other unsafe paths, and leaves the proposed text in the conversation if it cannot establish a safe destination. The same checks cover context-derived ADRs. These checks guide the agent; host filesystem confinement is needed when another process can replace paths during a write.
+Once the context is established and the destination passes validation, the skill creates missing directories and writes the glossary or ADR inline, whether the path is the root default, a mapped context glossary, or `docs/adr/`. It checks destinations and their ancestors before writing, refuses symlinks and other unsafe paths, and leaves the proposed text in the conversation if it cannot establish a safe destination. The same checks cover context-derived ADRs. These checks guide the agent; host filesystem confinement is needed when another process can replace paths during a write.
 
 ## Two artifacts, two bars
 

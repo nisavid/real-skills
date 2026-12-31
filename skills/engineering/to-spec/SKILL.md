@@ -5,19 +5,19 @@ description: "Turn the current conversation into a spec and publish it to the pr
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-Invocation grants no authority to fetch a hosted map or its linked decisions, so reuse an applicable user grant for those tracker reads, working from supplied material and asking before fetching any missing reference outside the grant.
+Settling the proposed test seams is a decision checkpoint. The agent's autonomy policy decides how it is resolved: if it is already settled, carry on; hold only what it leaves open, and report the proposed seams. Once the seams are settled, local markdown tracker files are written directly, and hosted publishing with the `ready-for-agent` label goes ahead unless the agent's autonomy policy holds hosted publishing (when held, hold the hosted write and return the draft with its proposed target).
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, call the Skill tool with "setup-matt-pocock-skills" when governing instructions permit; otherwise tell the user to run `/setup-matt-pocock-skills`.
+The issue tracker and triage label vocabulary should have been provided to you. If not, configuring them with `setup-matt-pocock-skills` is a decision checkpoint under the agent's autonomy policy. If it is already settled, call the Skill tool with "setup-matt-pocock-skills"; otherwise hold tracker operations and report the missing setup.
 
 ## Process
 
 1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
 
-2. Select the public consumer boundaries at which to test the feature. Prefer existing seams and the highest boundary that can establish the required behavior. Use as few seams as the behavior requires.
+2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Record which consumer behavior each seam observes and what it cannot establish. Reuse decisions already made; ask only when an unresolved consequential choice needs the user's direction or an intended effect lacks authority.
+Present these proposed seams as a decision checkpoint before writing the spec (they also feed `tdd` downstream). If the agent's autonomy policy already settles them, carry on; otherwise hold writing the spec and report the proposed seams.
 
-3. Write the spec using the template below. Before publishing it or applying a triage label, check that the active request and governing instructions authorize those tracker operations and the selected target. Reuse an applicable user grant for the scoped workflow; do not require another confirmation just because the agent invoked this skill. If authority is absent, return the draft and proposed target and seek it before writing. Once authorized, publish the spec and apply the `ready-for-agent` triage label; no additional triage is needed.
+3. Write the spec using the template below, then publish it to the project issue tracker and apply the `ready-for-agent` triage label (no additional triage is needed). Local markdown tracker files are written directly; on a hosted tracker, if the agent's autonomy policy holds hosted publishing, hold the hosted write and return the draft with its proposed target.
 
 <spec-template>
 
@@ -63,7 +63,6 @@ A list of testing decisions that were made. Include:
 
 - A description of what makes a good test (only test external behavior, not implementation details)
 - Which modules will be tested
-- The seams under test, the consumer behavior each observes, and what it cannot establish
 - Prior art for the tests (i.e. similar types of tests in the codebase)
 
 ## Out of Scope

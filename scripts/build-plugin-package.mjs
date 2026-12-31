@@ -32,10 +32,21 @@ if (manifest.icon !== undefined) {
   if (typeof manifest.icon !== "string" || !/^\.\/assets\/[a-zA-Z0-9_-]+\.(?:svg|png|jpg|jpeg|webp)$/.test(manifest.icon)) throw new Error("Invalid plugin icon path.");
   requirePath(manifest.icon.slice(2), false);
 }
+let composerIcon = manifest.icon;
+if (requirePath("assets/icon-placements.json", false, true)) {
+  const rawPlacements = readFileSync(join(repo, "assets/icon-placements.json"), "utf8");
+  const singleEntry = /^\s*\{\s*("(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")\s*:\s*("(?:[^"\\\x00-\x1f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")\s*\}\s*$/.exec(rawPlacements);
+  if (!singleEntry || JSON.parse(singleEntry[1]) !== "composerIcon") throw new Error("Invalid icon placements.");
+  const placements = JSON.parse(rawPlacements);
+  if (!manifest.icon || !placements || typeof placements !== "object" || Array.isArray(placements) || Object.keys(placements).length !== 1 || typeof placements.composerIcon !== "string" || !/^\.\/assets\/[a-zA-Z0-9_-]+\.(?:svg|png|jpg|jpeg|webp)$/.test(placements.composerIcon)) throw new Error("Invalid icon placements.");
+  requirePath(placements.composerIcon.slice(2), false);
+  requirePath("assets/ICON-CREDITS.md", false);
+  composerIcon = placements.composerIcon;
+}
 const { name: packageName = "real-skills-leashed", version } = JSON.parse(readFileSync(join(repo, "package.json")));
 const variants = new Map([
-  ["real-skills-leashed", { displayName: "Real Skills [Leashed]", ref: "stable-vanilla-plus" }],
-  ["real-skills-unleashed", { displayName: "Real Skills [Unleashed]", ref: "stable" }],
+  ["real-skills-leashed", { displayName: "Real Skills [Leashed]" }],
+  ["real-skills-unleashed", { displayName: "Real Skills [Unleashed]" }],
 ]);
 const variant = variants.get(manifest.name);
 if (variant === undefined || manifest.name !== packageName || manifest.version !== version) {
@@ -73,29 +84,23 @@ for (const path of selected) {
   requirePath(`${root}/agents/openai.yaml`, false);
   validateSkillTree(root, root);
 }
-const catalogModes = new Set();
-for (const [path, source] of [
-  [".claude-plugin/marketplace.json", "claude"],
-  [".agents/plugins/marketplace.json", "codex"],
-]) {
+const catalogPins = new Set();
+for (const path of [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"]) {
   const catalog = JSON.parse(readFileSync(join(repo, path)));
-  const plugins = catalog?.plugins;
-  if (!Array.isArray(plugins)) throw new Error(`Invalid marketplace plugins: ${path}`);
-  const route = plugins[0]?.source;
-  const local = plugins.length === 1 && plugins[0]?.name === manifest.name &&
-    (source === "claude" ? route === "./" : route?.source === "local" && route.path === "./");
-  const shared = catalog.name === "real-skills" && plugins.length === variants.size &&
-    [...variants].every(([name, { ref }]) => {
-      const route = plugins.find((plugin) => plugin?.name === name)?.source;
-      return route?.source === "url" && route.url === "https://github.com/nisavid/real-skills" &&
-        route.ref === ref && Object.keys(route).length === 3;
+  const plugins = Array.isArray(catalog?.plugins) ? catalog.plugins : [];
+  const pins = new Map(plugins.map((plugin) => [plugin?.name, plugin?.source?.sha]));
+  // Clients document `ref` as a branch or tag, so only `sha` pins a commit.
+  const pinned = catalog?.name === "real-skills" && plugins.length > 0 &&
+    pins.size === plugins.length && new Set(pins.values()).size === plugins.length &&
+    plugins.every((plugin) => {
+      const pin = plugin?.source;
+      return variants.has(plugin?.name) && pin?.source === "url" && pin.url === "https://github.com/nisavid/real-skills" &&
+        typeof pin.sha === "string" && /^[0-9a-f]{40}$/.test(pin.sha) && Object.keys(pin).length === 3;
     });
-  if (!local && !shared) {
-    throw new Error(`Marketplace must select the native root or the two shared variant sources: ${path}`);
-  }
-  catalogModes.add(local ? "local" : "shared");
+  if (!pinned) throw new Error(`Marketplace must pin each edition to a full commit ID in sha: ${path}`);
+  catalogPins.add(JSON.stringify([...pins].sort()));
 }
-if (catalogModes.size !== 1) throw new Error("Marketplace catalogs disagree on local or shared routing.");
+if (catalogPins.size !== 1) throw new Error("Marketplace catalogs disagree on edition pins.");
 try {
   lstatSync(join(repo, "plugin.json"));
   throw new Error("Root plugin.json would override native discovery. Use the native manifests.");
@@ -110,7 +115,7 @@ const expected = Buffer.from(JSON.stringify({
     developerName: "Ivan D Vasin",
     category: "Developer Tools",
     capabilities: ["Interactive"],
-    ...(manifest.icon ? { logo: manifest.icon, composerIcon: manifest.icon } : {}),
+    ...(manifest.icon ? { logo: manifest.icon, composerIcon } : {}),
   },
 }, null, 2) + "\n");
 const exists = requirePath(outputPath, false, true);
