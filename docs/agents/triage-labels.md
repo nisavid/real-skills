@@ -24,3 +24,7 @@ Every triaged implementation issue carries exactly one category role and one sta
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
 Judge every issue against [`SCOPE.md`](../../SCOPE.md) before picking a state. Rejections close as "not planned".
+
+## Waiting label
+
+`awaits-chatgpt-access` means the issue's work waits for ChatGPT access, and it is added beside an implementation issue's category and state labels. It is neither a category role nor a state role and replaces neither. While an issue carries it, the work is not ready to pick up, whatever the state label says. Remove it once ChatGPT access is available; the state label alone then applies.
