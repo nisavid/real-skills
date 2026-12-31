@@ -24,13 +24,15 @@ These steps come from Anthropic's [plugins overview](https://claude.com/docs/plu
 
 If you already have an earlier installation, keep it until you have verified the replacement. During verification, disable other active providers of the same skills if the provider supports it; overlapping providers can make it unclear which instructions were used. Each harness needs one selected provider for these skill names at all times, not only during verification, because the skills call each other by bare name. Otherwise a chain can continue in another provider's version of a skill, or be refused by it. This release uses a different plugin identity, and update or coexistence behavior depends on the provider.
 
-This repository is also a plugin marketplace named `real-skills`. It offers [Leashed] alone, at its latest release. In Claude Code 2.1.292 or later, one command installs [Leashed] from the marketplace:
+This repository is also a plugin marketplace named `real-skills`. It offers [Leashed] alone, at the release its catalog points to, which can briefly be older than the latest [Leashed] release on the releases page. In Claude Code 2.1.292 or later, one command installs [Leashed] from the marketplace:
 
 ```bash
 claude plugin install real-skills-leashed --marketplace nisavid/real-skills
 ```
 
-This project has installed [Leashed] this way in a fresh Claude Code profile. This project has not checked using the skills from that installation or updating it to a later release.
+To see which version of [Leashed] you have, run `claude plugin list`. Claude Code leaves auto-update off by default for third-party marketplaces like this one. To turn it on, run `/plugin` in a Claude Code session, open the **Marketplaces** tab, select `real-skills`, and turn on auto-update, as Anthropic's [Keep plugins updated](https://code.claude.com/docs/en/plugins/install#keep-plugins-updated) section describes.
+
+This project has installed [Leashed] this way in a fresh Claude Code profile. This project has not checked using the skills from that installation, turning on auto-update, or updating [Leashed] to a later release.
 
 ## Install <picture><source media="(prefers-color-scheme: dark)" srcset="https://github.com/user-attachments/assets/28ca4da0-b526-43bd-915b-acf057232709"><img alt="" src="https://github.com/user-attachments/assets/f45398b0-0999-4ea0-9a95-2f769a1027e8" width="32" height="32" align="absmiddle"></picture>&nbsp;Real Skills [Unleashed]
 
