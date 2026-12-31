@@ -7,7 +7,7 @@
   "policy": [
     {
       "path": "docs/agents/issue-tracker.md",
-      "sha256": "7038011b59bf56b15cc8d4f783ce08a0efbff0c8f2e39cf9e1620ca717fcfbfd"
+      "sha256": "890d0165f8a989fecb82ffd9c366873aedc5bc1a4c61fdd1688a20a774cc6107"
     },
     {
       "path": "docs/agents/triage-labels.md",
