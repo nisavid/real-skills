@@ -14,15 +14,15 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: post the explanation with `gh issue comment <number> --body "..."`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
 
-The setup draft must record the confirmed `[HOST/]OWNER/REPO` here. Set `GH_REPO` to that exact value for every `gh` command in this document, including `gh api` placeholder expansion. For API requests on a non-default host, also pass `--hostname <confirmed-host>`. Verify `gh repo view "$GH_REPO" --json nameWithOwner` resolves the intended repository before any mutation; never infer the target from remote order.
+The setup draft must record the selected `[HOST/]OWNER/REPO` here. Set `GH_REPO` to that exact value for every `gh` command in this document, including `gh api` placeholder expansion. For API requests on a non-default host, also pass `--hostname <selected-host>`. Verify `gh repo view "$GH_REPO" --json nameWithOwner` resolves the intended repository before any mutation; never infer the target from remote order.
 
-File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, verify the confirmed target with `gh repo view "$GH_REPO" --json nameWithOwner` before the first `gh issue create` of a session and confirm it with the user if it is not their repo.
+File issues only into the user's own repo. Never file into `mattpocock/skills` (the repo these skills come from) unless the user owns it. In a fork, verify the recorded target with `gh repo view "$GH_REPO" --json nameWithOwner` before the first `gh issue create` of a session; if the target is not the user's repo, filing there is a decision checkpoint under the agent's autonomy policy (if it is already settled, carry on; otherwise hold filing and report the target).
 
 ## Pull requests as a triage surface
 
 **PRs as a request surface: no.** _(Set to `yes` if this repo treats external PRs as feature requests; `/triage` reads this flag.)_
 
-This flag controls discovery only. Selecting or explicitly naming a PR does not authorize checking out or executing its code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
+This flag controls discovery only. Selecting or explicitly naming a PR never satisfies the verification boundary and never permits running PR code in the maintainer environment. Follow the installed `triage` skill's verification boundary before checkout, dependency setup, or tests; without suitable isolation, review the diff and report execution as not run.
 
 When set to `yes`, PRs run through the same labels and states as issues, using the `gh pr` equivalents:
 
@@ -45,7 +45,7 @@ Read it as in **Read an issue** above.
 Used by `/wayfinder`. The **map** is a single issue with **child** issues as tickets.
 
 - **Map**: a single issue labelled `wayfinder:map`, holding the Notes / Decisions-so-far / Fog body. `gh issue create --label wayfinder:map`.
-- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`/`probing`). Before labelling a probing ticket, create the `wayfinder:probing` label with that exact name if it is missing. Once claimed, the ticket is assigned to the driving dev.
+- **Child ticket**: an issue linked to the map as a GitHub sub-issue (see **Make an issue a sub-issue of a parent**). Where sub-issues aren't enabled, add the child to a task list in the map body and put `Part of #<map>` at the top of the child body. Labels: `wayfinder:<type>` (`research`/`prototype`/`grilling`/`task`/`probing`). A probing ticket requires a label with the exact name `wayfinder:probing`. Once claimed, the ticket is assigned to the driving dev.
 - **Blocking**: see **Blocking** under Conventions.
 - **Frontier query**: list the map's open children (`gh issue list --state open`, scoped to the map's sub-issues / task list), drop any with an open blocker (see **Count open blockers**, or an open issue in the `Blocked by` line) or an assignee; first in map order wins.
 - **Claim**: `gh issue edit <n> --add-assignee @me`, the session's first write.
