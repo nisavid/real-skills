@@ -7,11 +7,11 @@
   "policy": [
     {
       "path": "docs/agents/issue-tracker.md",
-      "sha256": "1dd67bff056ce64efe1149a5ec0ba1227899e09faca8257ab94d4f5b4cbb4be7"
+      "sha256": "6553616a7a0ff4f168c13dd7f6af5b724a44ff11ec16707a3063a242472b71d1"
     },
     {
       "path": "docs/agents/triage-labels.md",
-      "sha256": "372f74da0ed11e511dc9e0c42c58583e64a37a96ee7796e43f22452dadd23004"
+      "sha256": "6fdccf3d69104a6064fc8ebd36bd89dcd07ea7e4b5a3952418cfbd9653907025"
     }
   ],
   "authorized_implementations": [],

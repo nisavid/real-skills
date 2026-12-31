@@ -27,4 +27,4 @@ Judge every issue against [`SCOPE.md`](../../SCOPE.md) before picking a state. R
 
 ## Waiting label
 
-`awaits-chatgpt-access` means the issue's work waits for ChatGPT access, and it is added beside an implementation issue's category and state labels. It is neither a category role nor a state role and replaces neither.
+`awaits-chatgpt-access` means the issue's work waits for ChatGPT access, and it is added beside an implementation issue's category and state labels. It is neither a category role nor a state role and replaces neither. While an issue carries it, the work is not ready to pick up, whatever the state label says. Remove it once ChatGPT access is available; the state label alone then applies.
