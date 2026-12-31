@@ -22,7 +22,7 @@ These sources resolve intent; the real Codex regression remains required.
 
 The check must exercise Codex's actual discovery route, not a local imitation of its parser:
 
-- The package in the checkout returns exactly the promoted inventory from `.claude-plugin/plugin.json`, with original bucket paths and no non-promoted skills. The regression copies the native manifests, assets, and skill trees to a temporary root and supplies a local catalog there, because Codex reads no skills through a pinned entry that is not installed. A fixture with declared roots and an undeclared default-root skill verifies that arrays control selection, rather than being ignored in favor of a fallback scan.
+- The Unleashed package returns exactly the promoted inventory from `.claude-plugin/plugin.json`, under the `real-skills-unleashed` namespace, with original bucket paths and no non-promoted skills. The regression copies the native manifest and skill trees into a temporary root and supplies a synthetic local catalog, because Codex reads no skills through a pinned entry that is not installed. A separate Leashed fixture with declared roots and an undeclared default-root skill verifies that arrays control selection.
 - A native fixture discovers a skill nested beneath a declared bucket root. A portable fixture discovers its direct child and excludes a deeper skill. A bucket name in an explicit per-skill path alone does not prove recursive descent.
 - A native manifest containing other interface metadata but omitting `longDescription` loads successfully and returns a null long description.
 
