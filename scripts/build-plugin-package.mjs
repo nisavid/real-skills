@@ -43,8 +43,15 @@ if (requirePath("assets/icon-placements.json", false, true)) {
   requirePath("assets/ICON-CREDITS.md", false);
   composerIcon = placements.composerIcon;
 }
-const { version } = JSON.parse(readFileSync(join(repo, "package.json")));
-if (manifest.name !== "real-skills-leashed" || manifest.version !== version) throw new Error("Source plugin identity or version does not match package.json.");
+const { name: packageName = "real-skills-leashed", version } = JSON.parse(readFileSync(join(repo, "package.json")));
+const variants = new Map([
+  ["real-skills-leashed", { displayName: "Real Skills [Leashed]" }],
+  ["real-skills-unleashed", { displayName: "Real Skills [Unleashed]" }],
+]);
+const variant = variants.get(manifest.name);
+if (variant === undefined || manifest.name !== packageName || manifest.version !== version) {
+  throw new Error("Source plugin identity or version does not match package.json.");
+}
 if (!Array.isArray(manifest.skills) || !manifest.skills.length) throw new Error("Source manifest must list promoted skills.");
 const selected = new Set();
 const names = new Set();
@@ -77,7 +84,6 @@ for (const path of selected) {
   requirePath(`${root}/agents/openai.yaml`, false);
   validateSkillTree(root, root);
 }
-const editions = new Set(["real-skills-leashed", "real-skills-unleashed"]);
 const catalogPins = new Set();
 for (const path of [".claude-plugin/marketplace.json", ".agents/plugins/marketplace.json"]) {
   const catalog = JSON.parse(readFileSync(join(repo, path)));
@@ -88,7 +94,7 @@ for (const path of [".claude-plugin/marketplace.json", ".agents/plugins/marketpl
     pins.size === plugins.length && new Set(pins.values()).size === plugins.length &&
     plugins.every((plugin) => {
       const pin = plugin?.source;
-      return editions.has(plugin?.name) && pin?.source === "url" && pin.url === "https://github.com/nisavid/real-skills" &&
+      return variants.has(plugin?.name) && pin?.source === "url" && pin.url === "https://github.com/nisavid/real-skills" &&
         typeof pin.sha === "string" && /^[0-9a-f]{40}$/.test(pin.sha) && Object.keys(pin).length === 3;
     });
   if (!pinned) throw new Error(`Marketplace must pin each edition to a full commit ID in sha: ${path}`);
@@ -104,7 +110,7 @@ try {
 const expected = Buffer.from(JSON.stringify({
   ...manifest,
   interface: {
-    displayName: "Real Skills [Leashed]",
+    displayName: variant.displayName,
     shortDescription: "Skills by Matt Pocock",
     developerName: "Ivan D Vasin",
     category: "Developer Tools",
