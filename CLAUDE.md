@@ -68,7 +68,7 @@ When a harness is left out, because it cannot carry its part or because its part
 
 ### Merge methods
 
-A pull request into a long-lived branch is one of two kinds, and its kind decides how it merges. This fork's long-lived branches are `main` and `unleashed`.
+A pull request into a long-lived branch is one of two kinds, and its kind decides how it merges. The long-lived branches are `main`, which holds the \[Unleashed\] edition, and `leashed`, which holds the \[Leashed\] edition. A third branch, `unleashed`, is no longer used. Removing it is a separate decision; until that is settled, leave the branch and its protection in place.
 
 - **Locally developed pull request:** work written for this fork. Squash it. Write the pull request title as a commit subject and keep the subject GitHub builds from it. The description stays on the pull request.
 
@@ -79,17 +79,19 @@ A pull request into a long-lived branch is one of two kinds, and its kind decide
   3. Run `gh pr merge <PR-number> --repo nisavid/real-skills --squash --match-head-commit <recorded-head-SHA> --body-file <verified-body-file>`. The command guards only the head SHA.
   4. Reread the pull request. Verify that it merged at the recorded head into the recorded base branch and that the landed commit's body matches the body file line by line, ignoring trailing whitespace. If any check fails, report the credits as unverified, stop, and escalate. If all match, report the match, cite the evidence for each credit, and name any writer omitted for lack of evidence.
 
-- **Hop:** a pull request that brings the history of one long-lived branch into another: upstream into this fork, `main` into `unleashed`, or a long-lived branch into a branch cut from it. Merge it with a merge commit, so that every commit keeps its identity. Never squash a hop.
+- **Hop PR:** a pull request that carries a sync hop. A sync hop is one step of a sync: a merge commit that brings a parent branch's changes into the maintained branch derived from it. This repository's sync hops are upstream into `leashed`, and `leashed` into `main`. Merge a hop PR with a merge commit, so that every commit keeps its identity. Never squash a hop PR.
 
 Do not use rebase merging for either kind.
 
-A pull request is one kind or the other, and the test is ancestry, not branch names. In a locally developed pull request, every commit it adds to its base is its own work, apart from merge commits that bring in only commits the base already has, whatever branch their message names. A hop adds only commits that are already on the source branch, plus the merge commit that joins the two branches and resolves their conflicts. When a pull request is both, land the other branch's history first by its own hop. The pull request then adds only its own work.
+A pull request is one kind or the other, and the test is ancestry, not branch names. In a locally developed pull request, every commit it adds to its base is its own work, apart from merge commits that bring in only commits the base already has, whatever branch their message names. A hop PR adds only commits that are already on the source branch, the merge commits that join the two branches and resolve their conflicts, and fixes of three kinds: for what the merge itself broke, to keep something that works on the target, and any the maintainer asks for. When a pull request is both, land the other branch's history first by a hop PR of its own. The pull request then adds only its own work.
 
-Open a hop from a short-lived branch cut at the exact commit being brought over, not from the source branch itself. The hop then brings what was reviewed even if the source branch moves on, and resolving a conflict adds commits to the short-lived branch, not to the source.
+Open a hop PR from a short-lived branch cut at the exact commit being brought over, never from the source branch itself. The hop PR then brings what was reviewed even if the source branch moves on, and resolving a conflict adds commits to the short-lived branch, not to the source.
+
+Open and merge a hop PR without asking the maintainer first, unless another rule requires approval. Before a hop PR merges, compare the merge result with the target branch, and compare again if the target moves. Where the merge brings back something the target removed, or undoes a change the target made, put the target's version back in the hop PR, and list each such item in its description. When it is unclear which version should stand and the difference matters, hold the merge until that is settled.
 
 The repository cannot enforce this choice, because its branch rules allow both methods for every pull request. State the method when authorizing or performing a merge.
 
-If a hop was squashed, do not rewrite history, and do not merge the source branch again as it stands. The squash left the merge base where it was before the hop, so a plain merge brings back whatever the target has removed or reverted since. Record the ancestry instead with a hop whose head is cut from the target's tip and merges the squashed pull request's head commit while keeping the target's files (`git merge -s ours <commit>`). Check that the head's tree equals the target's before it merges. Use that exact commit, not the source branch's tip: merged this way, newer source commits would count as merged without their content. Bring them in a later hop.
+An agent that finds a hop PR that was squashed asks the maintainer before doing anything about it.
 
 ### Operating prerequisites
 

@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "generation": 1,
+  "generation": 2,
   "mode": "inspect",
   "workflow_id": null,
   "writer_coverage": "unqualified",
   "policy": [
     {
       "path": "docs/agents/issue-tracker.md",
-      "sha256": "18016d0e813d69d5393e5e40bc812ddb2a5f0153986fd57a1bc1f050ad9a5e5c"
+      "sha256": "7038011b59bf56b15cc8d4f783ce08a0efbff0c8f2e39cf9e1620ca717fcfbfd"
     },
     {
       "path": "docs/agents/triage-labels.md",
-      "sha256": "4485f69166d55bdec0c9f5dfc5df44d7fd5225a346b9c85365a22c5ce45a87da"
+      "sha256": "372f74da0ed11e511dc9e0c42c58583e64a37a96ee7796e43f22452dadd23004"
     }
   ],
   "authorized_implementations": [],
