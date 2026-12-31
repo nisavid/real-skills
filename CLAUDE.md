@@ -68,7 +68,7 @@ When a harness is left out, because it cannot carry its part or because its part
 
 ### Merge methods
 
-A pull request into a long-lived branch is one of three kinds, and its kind decides how it merges. The long-lived branches are `main`, which holds the \[Unleashed\] edition, and `leashed`, which holds the \[Leashed\] edition. A third branch, `unleashed`, is no longer used. Removing it is a separate decision; until that is settled, leave the branch and its protection in place.
+A pull request into a long-lived branch is one of three kinds, and its kind decides how it merges. The long-lived branches are `main`, which holds the \[Unleashed\] edition, and `leashed`, which holds the \[Leashed\] edition.
 
 - **Locally developed pull request:** work written for this fork. Squash it. Write the pull request title as a commit subject and keep the subject GitHub builds from it. The description stays on the pull request.
 
@@ -83,6 +83,8 @@ A pull request into a long-lived branch is one of three kinds, and its kind deci
 - **Other history transfer:** a pull request that brings one long-lived branch's history into another without carrying either of the two sync hops above. It is not a hop PR. Merge it with a merge commit and never squash it. Before it merges, compare the merge result with the target branch and list in its description the differences that matter: what the merge brings back that the target removed, and what it undoes that the target changed. Treat it like a hop PR, with two exceptions: put nothing back unasked, and the permission below to open and merge without asking the maintainer first covers only the two sync hops.
 
 Do not use rebase merging for any kind.
+
+A pull request that brings a long-lived branch into a short-lived branch cut from it, to refresh that branch, is not one of these kinds. Merge it with a merge commit, and never squash or rebase it.
 
 A pull request is exactly one of these kinds, and the test is ancestry, not branch names. In a locally developed pull request, every commit it adds to its base is its own work, apart from merge commits that bring in only commits the base already has, whatever branch their message names. A hop PR adds only commits that are already on the source branch, the merge commits that join the two branches and resolve their conflicts, and fixes of three kinds: for what the merge itself broke, to keep something that works on the target, and any the maintainer asks for. Another history transfer may add the same kinds of commits, within the two exceptions above; what sets it apart from a hop PR is which branch's history it brings into which. When a pull request adds both its own work and another branch's history, keep the two apart. If the target is also meant to take that history, land it first by a pull request of its own; that pull request is a hop PR when it carries one of the two sync hops, and another history transfer otherwise. If the target is not meant to take that history, leave it out. Either way, the pull request then adds only its own work.
 
