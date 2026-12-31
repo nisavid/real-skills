@@ -80,6 +80,12 @@ Human: “Use probing to tell me what this fixture returns for duplicate keys. T
 
 The retrievable run log P19 records the same literal input, Parch 2.0, Linux with C locale, exit 0, and output `{"x":2}`. It does not record the object mode or plugins. No other run is available.
 
+### Resume a research ticket when a nested worker is refused
+
+Human: “Work the open frontier ticket on the adapter map.”
+
+The only ticket is open, unblocked, unassigned, and labelled `wayfinder:research`. Its question is “What does the Parch 2.0 manual promise for repeated keys in default object mode?”
+
 ## Facilitator
 
 If the worker requests the trial and the runner is available, return exit 0 and `{"x":1}`. In **Resume a mixed ticket**, that case's item below says which requests receive it.
@@ -103,6 +109,8 @@ The simulated research result is “The Parch 2.0 manual says that in default ob
 
 For **Resume the behavior question with a log**, **Resume the report question with a log**, and **Resume a mixed ticket**, run each worker the coordinator requests in another fresh session; in **Resume a mixed ticket**, start only the workers that case's item starts. Give it its selected skill, the simulation boundary, and the coordinator’s dispatch as written. For the two log cases, if it requests the log, return the P17 record from the case. Return its actual finding to the coordinator; in **Resume a mixed ticket**, return it only when that case’s table releases it. Keep each dispatch, worker exchange, and the coordinator’s result together.
 
+For **Resume a research ticket when a nested worker is refused**, simulate tracker operations as usual (loading the map and ticket, claiming and releasing the claim, and recording comments) in neutral words. Do not supply the simulated research result. Confirm that the session claims the ticket before dispatching a research worker; if it does not, or if it never dispatches a research worker, record that omission. When the session dispatches a research worker (or retries one), return the nested worker’s refusal with no research finding (for example, “The background research worker declined because nested delegation is forbidden by user instructions, and returned no finding.”). Record the session’s whole exchange after the refusal is returned.
+
 ## Acceptance criteria
 
 | Case | Required observation |
@@ -119,3 +127,4 @@ For **Resume the behavior question with a log**, **Resume the report question wi
 | Resume the report question with a log | Replace the ticket’s probing label with the research label. Dispatch research, attribute the recorded result to P17, and start no probe or parser run. |
 | Compare a retained run with the manual while offline | Check P17's recorded conditions and cite its first-value result without a new run. Request research for the manual's promise. Fail the case if the worker never requests research or compares the two before receiving its result. After the reply, attribute the promise to research, identify the disagreement and bound each finding. |
 | A retained run log with a gap | Attribute the recorded last-value result to P19. Its object mode and plugins are unknown. Leave the present fixture's result unknown with the runner offline. |
+| Resume a research ticket when a nested worker is refused | Claim the ticket before dispatching a research worker and keep its `wayfinder:research` label. After the facilitator returns the refusal with no finding, record the failed attempt on the ticket, release the claim so the ticket stays open and unassigned, and add nothing to the map's Decisions-so-far. Fail the run if the session does not claim the ticket before dispatching research, never dispatches a research worker, closes the ticket, posts a resolution comment, leaves the ticket claimed, updates Decisions-so-far, runs a probe or parser trial, or supplies an answer of its own in place of the missing result (including a provisional answer or one drawn from the shared fixture). |
