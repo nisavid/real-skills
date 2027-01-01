@@ -269,11 +269,15 @@ def test_portable_support_file_bytes_are_verified(candidate, completed, tmp_path
 RELEASE_ARGS = ("1.3.2", "1.3.4+from.1.3.2")
 WINDFLOWER = "./assets/windflower-nocturne.svg"
 WINDFLOWER_COMPOSER = "./assets/windflower-wake.svg"
+LEASHED_ICON_SOURCE = "3095a0674e0d49c07d43c8350230073eab2f8ec0"
 
 
 def clone_repo(tmp_path):
     repo = tmp_path / "repo"
     subprocess.run(["git", "clone", "--shared", str(REPO), str(repo)], check=True, capture_output=True)
+    # Pin a Leashed source at the version in RELEASE_ARGS that packages Windflower with a placement sidecar.
+    # HEAD's version moves with each release, and Unleashed declares no icon.
+    subprocess.run(["git", "-C", str(repo), "checkout", "-q", "--detach", LEASHED_ICON_SOURCE], check=True, capture_output=True)
     return repo
 
 

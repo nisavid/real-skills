@@ -17,7 +17,7 @@ from verify_release_archive import (
 )
 
 HERE = Path(__file__).resolve().parent
-# This commit is on `unleashed`: the builder on `main` packages only Leashed,
+# This commit is on `main`: the builder on `leashed` packages only Leashed,
 # and this runner qualifies both editions. Move the three pins together.
 BUILDER_REVISION = "c8332ef4c0e86f954e8e5afc6c4910ebbc2d137d"
 BUILDER_PATH = "scripts/build-release-archives.py"
