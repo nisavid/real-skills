@@ -2,7 +2,7 @@
 
 When applying `tdd` to a feature or bug, the agent writes one failing test, runs it, does a quick refactor, writes just enough code to pass, and does another quick refactor before the next behaviour. It carries the standards that make that loop produce tests worth keeping: what a good test is, where tests go, what mocks are for, and the three anti-patterns that make a suite worthless.
 
-It writes no test at an unsettled seam. Before any test exists, it writes down the proposed public boundaries (with what each catches and misses) as a decision checkpoint resolved under the agent's autonomy policy; if the seams are already settled (for example in [to-spec](https://aihero.dev/skills-to-spec) or by the autonomy policy), it carries on, and otherwise it holds test writing for seams left open and reports the proposed seams. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](https://aihero.dev/skills-implement)) runs the [session](https://www.aihero.dev/ai-coding-dictionary/session) that applies them.
+It writes no test at an unsettled seam. Before any test exists, it writes down the proposed public boundaries, with what each catches and misses. The agent settles routine seams itself unless its autonomy policy covers the choice; the rest are decision checkpoints, and it holds test writing for seams left open and reports the proposed seams. Testing effort is finite, and this step spends it on the critical paths instead of on every edge case. `tdd` is also a **reference**, not a driver. It contains the rules of the loop, and something else (you, or [implement](https://aihero.dev/skills-implement)) runs the [session](https://www.aihero.dev/ai-coding-dictionary/session) that applies them.
 
 ## When to reach for it
 
@@ -13,7 +13,7 @@ Reach for it when there is a concrete behaviour to build, with an input and an o
 | Your situation | Where to go |
 | --- | --- |
 | A behaviour with defined inputs and outputs (business logic, a request/response contract, a transformation, validation) | `tdd` |
-| The behaviour isn't pinned down yet | [to-spec](https://aihero.dev/skills-to-spec), which also agrees the test seams before any code is written |
+| The behaviour isn't pinned down yet | [to-spec](https://aihero.dev/skills-to-spec), which also settles the test seams before any code is written |
 | The question is really the shape of the interface, not the tests | [codebase-design](https://aihero.dev/skills-codebase-design) |
 | You have a [spec](https://www.aihero.dev/ai-coding-dictionary/spec) or [tickets](https://www.aihero.dev/ai-coding-dictionary/ticket) and want the whole build run for you | [implement](https://aihero.dev/skills-implement), which drives `tdd` per ticket |
 | Config, wiring, glue, type annotations, straight CRUD delegation | Nothing here fits well; see the open gap below |
@@ -32,7 +32,13 @@ The skill rests on three terms.
 
 **Vertical slice.** Write one test at one seam, then the minimal implementation, then repeat. The first cycle is a **tracer bullet** that proves a single path end to end. The opposite is horizontal slicing: all the tests first, then all the code. Tests written in bulk verify *imagined* behaviour. They check the shape of things rather than what a user does, and they commit you to a test structure before you understand the implementation.
 
-**Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unsettled seam. In the full chain the seams are settled earlier, during [to-spec](https://aihero.dev/skills-to-spec): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Invoked on its own, `tdd` raises the seam checkpoint directly.
+**Pre-agreed seam.** A seam is the public boundary you observe behaviour at without reaching inside. The rule has no exceptions. No test goes at an unsettled seam. In the full chain the seams are settled earlier, during [to-spec](https://aihero.dev/skills-to-spec): "`/tdd` is told to only work at pre-agreed test seams, `/code-review` checks that only agreed-upon test seams were used." Invoked on its own, `tdd` reaches that choice directly. It prefers existing seams to new ones, and the highest public boundary that establishes the behaviour.
+
+| The seam choice | What happens |
+| --- | --- |
+| Already settled in the request, the ticket, or its parent spec, or by the agent's autonomy policy | The agent reuses it and carries on |
+| Routine, and the autonomy policy does not cover choosing seams | The agent chooses, writes it down, and carries on |
+| Covered by the autonomy policy, or has real consequences: it would settle a product or design question that is still open, or the test would have effects beyond ordinary local work | A decision checkpoint, resolved the way the policy says; while it is open, the agent holds those tests and reports the proposed seams |
 
 The three anti-patterns it is written to prevent:
 
@@ -56,7 +62,7 @@ After every completed clean code review of work an implementation coordinator ow
 
 **It asked me to choose a test seam and I had no idea which to pick.**
 
-This is the most-reported friction with the skill ([issue #607](https://github.com/mattpocock/skills/issues/607)). The prompt lists candidate seams by name only, with nothing about what each one catches or misses, so you are choosing between labels. There is no fix shipped yet. The practical workaround is to ask the agent for the trade-offs before answering: what does the component-level seam miss that the integration seam catches, and how much slower is it. It is also why the chain agrees seams up front in `to-spec`, where you have the whole feature in view rather than one prompt.
+This was the most-reported friction with the skill ([issue #607](https://github.com/mattpocock/skills/issues/607)). Routine seams no longer raise a question unless the agent's autonomy policy covers the choice. A seam still comes up when choosing it would settle a product or design question that is open, or when its test would have effects beyond ordinary local work. Each proposed seam should then come with a one-line note on what it catches and what it misses. If you get names alone, ask for the trade-offs before answering: what does the component-level seam miss that the integration seam catches, and how much slower is it. It also helps to settle seams up front in `to-spec`, where you have the whole feature in view rather than one prompt.
 
 **It wrote the implementation before the test, even though the skill says red first.**
 
@@ -80,7 +86,7 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 
 ## It's working if
 
-- Before any test file exists, it names the proposed seams (and what each catches and misses), carries on for seams already settled, and holds test writing for any seam left open.
+- Before any test file exists, it names the proposed seams (and what each catches and misses), carries on for settled seams, and holds test writing for any seam left open.
 - One test appears and fails for the intended reason. Quick cleanup preserves that failure, the smallest implementation makes it pass, and another quick cleanup preserves GREEN before the next test appears.
 - Each RED and GREEN has a cleanup result, including an explicit statement when nothing warrants refactoring.
 - The original failure and later passing result identify the source and inputs they actually exercised.
@@ -97,4 +103,4 @@ No. Run against one ticket, it can propose work that belongs to a sibling ticket
 grill-with-docs → to-spec → to-tickets → implement → code-review → retro
 ```
 
-[to-spec](https://aihero.dev/skills-to-spec) agrees the test seams up front, [implement](https://aihero.dev/skills-implement) drives `tdd` per ticket, and [code-review](https://aihero.dev/skills-code-review) checks the resulting diff. Every clean review of coordinator-owned work sends the owning implementation coordinator to [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) for automatic deep refactoring, subject to its verified completed-baseline exception. Its other neighbour is [codebase-design](https://aihero.dev/skills-codebase-design), the shared source of the seam and deep-module vocabulary that `tdd` uses. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
+[to-spec](https://aihero.dev/skills-to-spec) settles the test seams up front, [implement](https://aihero.dev/skills-implement) drives `tdd` per ticket, and [code-review](https://aihero.dev/skills-code-review) checks the resulting diff. Every clean review of coordinator-owned work sends the owning implementation coordinator to [improve-codebase-architecture](https://aihero.dev/skills-improve-codebase-architecture) for automatic deep refactoring, subject to its verified completed-baseline exception. Its other neighbour is [codebase-design](https://aihero.dev/skills-codebase-design), the shared source of the seam and deep-module vocabulary that `tdd` uses. You can also reach for it on its own, whenever there is a concrete behaviour to build and no full spec in play. When you are unsure which skill fits your situation, [ask-matt](https://aihero.dev/skills-ask-matt) routes you.
