@@ -1,5 +1,8 @@
 # Issue tracker integrations: GitHub, GitLab and local markdown only
 
+> [!NOTE]
+> The rest of this page is unchanged from upstream. On 2027-01-02, this fork's maintainer decided to allow one exception in Real Skills [Unleashed]: GitHub with Linear, for repositories syncing GitHub issues to a Linear team. All other trackers remain out of scope.
+
 `setup-matt-pocock-skills` offers first-class support for exactly three issue trackers, one per seed template in `skills/engineering/setup-matt-pocock-skills/`:
 
 - **GitHub** (`issue-tracker-github.md`, via `gh`)

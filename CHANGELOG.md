@@ -6,6 +6,7 @@
 
 ### Unreleased
 
+- Add "GitHub with Linear" to `setup-matt-pocock-skills` for repositories that sync GitHub issues to Linear. For status, the sync carries only open and closed, so setup records your team's Linear statuses and when to use each. Agents with Linear access then update an issue's status on their own. To switch, re-run setup. [#242](https://github.com/nisavid/real-skills/issues/242)
 - Move [Leashed] to the `leashed` branch. `main` now carries [Unleashed], so if you follow a clone of `main`, switch to `leashed` to stay on [Leashed]. [#224](https://github.com/nisavid/real-skills/pull/224)
 - Pass issue text through a file in the GitHub and GitLab tracker templates. If your project already has a `docs/agents/issue-tracker.md` made from one of them, add the template's "Pass text through a file" rule to it and update its commands to match. [#240](https://github.com/nisavid/real-skills/pull/240)
 - Add `probing` to answer questions by trying things and observing what happens. Wayfinder gains a ticket type for probes. Re-run `setup-matt-pocock-skills` to add that type to your project's `docs/agents/issue-tracker.md`. [#131](https://github.com/nisavid/real-skills/pull/131)

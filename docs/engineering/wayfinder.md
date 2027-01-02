@@ -68,7 +68,7 @@ A probing ticket that involves a source follows one of two routes:
 
 Whenever a session leaves open a probing ticket it claimed, it records any blocker and releases its claim. An unblocked ticket returns to the frontier. A blocked ticket waits until its prerequisite closes.
 
-The type does not replace other applicable issue classifications. GitHub labels may carry independent axes under project policy. A Linear project using native Triage keeps that state instead of duplicating it with a `needs-triage` label. A map can be followed by [triage](https://aihero.dev/skills-triage): knowing the route does not settle an incoming issue's classification or readiness.
+The type does not replace other applicable issue classifications. GitHub labels may carry independent axes under project policy. Where Linear itself is the tracker, a project using native Triage keeps that state instead of duplicating it with a `needs-triage` label. A map can be followed by [triage](https://aihero.dev/skills-triage): knowing the route does not settle an incoming issue's classification or readiness.
 
 After a return, the planning owner checks what the result changes about the parent outcome. A proposed adapter or new dependency is not automatically necessary just because a worker supplied it. If an existing qualified route still meets the outcome, the extra work can remain follow-up.
 
@@ -121,7 +121,7 @@ It is this skill. v1.1 renamed it to `wayfinder`, and you invoke it as `/wayfind
 - Before work starts, the next step still fits the current inputs, claims, blockers, and holds.
 - Worker and supplier returns change only the parts of the route their evidence affects.
 - You can identify the next eligible decision, or see who owns the hold and exactly what permits work to resume.
-- Independent classifications coexist where useful, and Linear Triage is not duplicated by a label.
+- Independent classifications coexist where useful, and where Linear itself is the tracker, its Triage is not duplicated by a label.
 - Fog becomes precise questions as evidence arrives; unresolved human choices stay open.
 - A cleared map hands off to a separate execution workflow, and the next session receives a current frontier.
 

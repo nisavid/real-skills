@@ -40,11 +40,14 @@ The tracker options:
 | Option | Where issues live | Needs |
 | --- | --- | --- |
 | **GitHub** | the repo's GitHub Issues | the `gh` CLI |
+| **GitHub with Linear** | the repo's GitHub Issues, synced to a Linear team | the `gh` CLI; Linear access only if agents are to set statuses themselves |
 | **GitLab** | the repo's GitLab Issues | the `glab` CLI |
 | **Local markdown** | files under `.scratch/<feature>/` in this repo | nothing, not even a remote |
 | **Other** | wherever you say | one paragraph from you describing the workflow |
 
-The first three ship as templates in the skill and work out of the box. Local markdown is a full option, not a fallback. The skill supports a solo project with no remote. One caveat: don't use local markdown if you use GitHub. They are alternatives, so pick one.
+The first four come with built-in templates in the skill, ready to use. Local markdown is a full option, not a fallback. The skill supports a solo project with no remote. One caveat: don't use local markdown if you use GitHub. They are alternatives, so pick one.
+
+GitHub with Linear is an [Unleashed] option for repositories that already sync GitHub issues to a Linear team. For an issue's status, that sync carries only open and closed. So setup appends Linear status rules to the GitHub template in `docs/agents/issue-tracker.md`, showing which status fits each case and when to update it. It also puts the update rule in `CLAUDE.md` or `AGENTS.md`, so agents with Linear access update the status on their own, and agents without it report the change that is due. Setup asks for the team, reads its status names if it has Linear access or asks you for them otherwise, and leaves all Linear settings untouched. Linear syncs only issues created after the sync was set up; older ones have to be imported into Linear first.
 
 If you choose GitHub or GitLab, the agent asks for the exact project and checks that `gh` or `glab` can resolve it. If no remote points to that host, it asks for the repository URL, initializes Git if needed, and adds a remote under an unused name. Existing remotes are preserved. The tracker instructions then target the selected project explicitly. If the check fails, setup stops and explains what is missing.
 
@@ -54,13 +57,13 @@ The GitHub and GitLab templates keep PR/MR discovery off by default. Enabling di
 
 Both templates also have the agent pass issue text to `gh` or `glab` through a file. You don't need to re-run setup for this: in an older `docs/agents/issue-tracker.md`, add the template's "Pass text through a file" rule and update the create, comment, close and resolve lines (and GitLab's merge request line) to match.
 
-"Other" is a full option too. It is how Jira, Linear, Azure DevOps and Beads all work. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
+"Other" is a full option too. That covers Jira, Azure DevOps, Beads, and Linear used on its own without GitHub sync. You describe the workflow, the skill records your prose in `docs/agents/issue-tracker.md`, and the downstream skills follow the prose. Users have already built this: a Jira-over-[MCP](https://www.aihero.dev/ai-coding-dictionary/mcp) variant, a Gitea CLI shaped like `gh`, a hand-built local dashboard.
 
 ## Common questions
 
 **Do I have to use GitHub?**
 
-No. GitHub, GitLab and local markdown under `.scratch/` all ship as ready-made templates, and anything else works through the "other" path. This is the most-repeated question, in roughly these words: *"hard locked to github"*, *"can I use GitLab / Jira"*, *"what about Azure DevOps"*. The answer is always the same: setup chooses the tracker, not the skill.
+No. Built-in templates cover GitHub, GitHub with Linear, GitLab, and local markdown under `.scratch/`, and any other tracker goes through the "Other" option. This is the most-repeated question, in roughly these words: *"hard locked to github"*, *"can I use GitLab / Jira"*, *"what about Azure DevOps"*. The answer is always the same: setup chooses the tracker, not the skill.
 
 **Do I need to re-run it after updating the skills?**
 
