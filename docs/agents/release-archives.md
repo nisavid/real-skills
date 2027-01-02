@@ -230,7 +230,7 @@ Follow the standing Git publication workflow for authorized repository changes. 
 
 A harness built-in that shares a skill's bare name can take that name, so a bare call can reach the built-in instead of this collection's skill. Record each comparison here with the harness, the shared names, and the source. Only a reservation observed on a supported harness and recorded here makes a sibling call to that name plugin-qualified. A name that was reported but not observed is a lead to check, and sibling calls to it keep the bare name until the reservation is observed. Every other sibling call keeps its bare name.
 
-On 2026-12-28 (UTC), the 28 skill names of a Real Skills [Unleashed] snapshot (`1.3.5-0.snapshot.1+from.1.3.2`) were compared with the command names that Claude Code 2.1.358 listed and the skill names that Codex CLI 0.180.0 listed, each before the snapshot was installed ([source](https://github.com/nisavid/real-skills/issues/200#issuecomment-8234388107)). The bullets below call this the snapshot comparison. [Leashed] has the same 28 skill names, so its results apply to [Leashed] too.
+On 2026-12-28 (UTC), the 28 skill names of a Real Skills [Unleashed] snapshot (`1.3.5-0.snapshot.1+from.1.3.2`) were compared with the command names that Claude Code 2.1.358 listed and the skill names that Codex CLI 0.180.0 listed, each before the snapshot was installed ([source](https://github.com/nisavid/real-skills/issues/200#issuecomment-8234388107)). The bullets below call this the snapshot comparison. The `leashed` branch has the same 28 skill names, so its results apply to [Leashed] 1.3.5 too. The published 1.3.4 has 27: it lacks `probing`.
 
 Known so far:
 

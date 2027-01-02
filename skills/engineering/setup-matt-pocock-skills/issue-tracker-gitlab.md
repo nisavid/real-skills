@@ -4,13 +4,14 @@ Issues and specs for this repo live as GitLab issues. Use the [`glab`](https://g
 
 ## Conventions
 
-- **Create an issue**: `glab issue create --title "..." --description "..."`. Use a heredoc for multi-line descriptions. Pass `--description -` to open an editor.
+- **Pass text through a file**: write every title, description, and comment with your file tool, each to a new file at a path you choose, in a folder of your own (`mktemp -d` makes one). Give the command only that path, never the text itself, and keep the double quotes around `$(cat <file>)`. Write out the file's full path, in quotes if it has a space, and check that the file is there before you run the command. With `glab api`, pass a text field only as `-F <field>=@<file>`. This covers issues and merge requests, including commands named here without an example. The one exception is the fixed `/blocked_by` note under **Blocking**, which holds only an issue number. Put text you quote in a quote block (`> ` in front of each line), so that GitLab doesn't read a line starting with `/` as a quick action.
+- **Create an issue**: `glab issue create --title "$(cat <title-file>)" --description "$(cat <body-file>)"`. Pass `--description -` to open an editor.
 - **Read an issue**: `glab issue view <number> --comments`. Use `-F json` for machine-readable output.
 - **List issues**: `glab issue list -O json` with appropriate `--label` filters.
-- **Comment on an issue**: `glab issue note <number> --message "..."`. GitLab calls comments "notes".
+- **Comment on an issue**: `glab issue note <number> --message "$(cat <file>)"`. GitLab calls comments "notes".
 - **Apply / remove labels**: `glab issue update <number> --label "..."` / `--unlabel "..."`. Multiple labels can be comma-separated or by repeating the flag.
-- **Close**: `glab issue close <number>`. `glab issue close` does not accept a closing comment, so post the explanation first with `glab issue note <number> --message "..."`, then close.
-- **Merge requests**: GitLab calls PRs "merge requests". Use `glab mr create`, `glab mr view`, `glab mr note`, etc., the same shape as `gh pr ...` with `mr` in place of `pr` and `note`/`--message` in place of `comment`/`--body`.
+- **Close**: `glab issue close <number>`. `glab issue close` does not accept a closing comment, so post the explanation first with `glab issue note <number> --message "$(cat <file>)"`, then close.
+- **Merge requests**: GitLab calls PRs "merge requests". Use `glab mr create`, `glab mr view`, `glab mr note`, etc., the same shape as `gh pr ...` with `mr` in place of `pr`, `note` in place of `comment`, and `--description "$(cat <body-file>)"` (create) or `--message "$(cat <file>)"` (note) in place of `--body-file <file>`.
 
 The setup draft must record the selected host, project URL and numeric project ID here. Pass `--repo <selected-project-url>` to every supported `glab issue`, `glab mr`, and `glab label` command in this document. For `glab api`, pass `--hostname <selected-host>` and use the selected numeric project ID in place of `:id`; never rely on checkout-derived placeholders. Verify `glab repo view <selected-project-url>` resolves the intended project before any mutation. If a command cannot target the selected project explicitly, stop rather than infer another remote.
 
@@ -45,4 +46,4 @@ Used by `/wayfinder`. The **map** is a single issue with **child** issues as tic
 - **Blocking**: GitLab's **native blocking link**, the canonical, UI-visible representation. Add it with the `/blocked_by #<n>` quick action, posted as a note (`glab issue note <child> --message "/blocked_by #<blocker>"`). Native blocking links are a Premium/Ultimate feature; on the free tier (or where unavailable) fall back to a `Blocked by: #<n>, #<n>` line at the top of the description. A ticket is unblocked when every blocker is closed.
 - **Frontier query**: combine the map's linked issues from `glab api projects/:id/issues/<map>/links` with issues whose `Part of #<map>` marker names this map, including older marker-only children. Deduplicate by issue ID. A linked issue whose marker names another map is not a child of this map. Keep open issues carrying a `wayfinder:<type>` label; drop any with an open blocker: a native `blocked_by` link to an open issue (`glab api projects/:id/issues/<child-iid>/links`), or an open issue in the `Blocked by` line, or an assignee; first in map order wins.
 - **Claim**: `glab issue update <n> --assignee @me`, the session's first write.
-- **Resolve**: `glab issue note <n> --message "<answer>"`, then `glab issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
+- **Resolve**: `glab issue note <n> --message "$(cat <answer-file>)"`, then `glab issue close <n>`, then append a context pointer (gist + link) to the map's Decisions-so-far.
