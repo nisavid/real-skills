@@ -4,7 +4,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 
 ## Conventions
 
-- **Pass text through a file**: write every title, body, and comment with your file tool, each to a new file at a path you choose, in a folder of your own (`mktemp -d` makes one). Give the command only that path, never the text itself, and keep the double quotes around `$(cat <file>)`. With `gh api`, pass a text field only as `-F <field>=@<file>`. This covers issues and pull requests, including commands named here without an example.
+- **Pass text through a file**: write every title, body, and comment with your file tool, each to a new file at a path you choose, in a folder of your own (`mktemp -d` makes one). Give the command only that path, never the text itself, and keep the double quotes around `$(cat <file>)`. Write out the file's full path, in quotes if it has a space, and check that the file is there before you run the command. With `gh api`, pass a text field only as `-F <field>=@<file>`. This covers issues and pull requests, including commands named here without an example.
 - **Create an issue**: `gh issue create --title "$(cat <title-file>)" --body-file <body-file>`.
 - **Read an issue**: `gh issue view <number> --json number,title,body,labels,comments`.
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
