@@ -1,7 +1,6 @@
 ---
 name: setup-matt-pocock-skills
-description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills."
-disable-model-invocation: true
+description: "Configure this repo for the engineering skills: set up its issue tracker, triage label vocabulary, and domain doc layout. Run once before first use of the other engineering skills. Use when a repository needs issue tracker, triage label, or domain-document configuration for these skills."
 ---
 
 # Setup Matt Pocock's Skills
@@ -12,9 +11,11 @@ Scaffold the per-repo configuration that the engineering skills assume:
 - **Triage labels**: the strings used for the five canonical triage roles
 - **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
 
-This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
+This is a prompt-driven skill, not a deterministic script. Explore, present what you found, collect the setup choices and settle the write checkpoints, then write.
 
 ## Process
+
+Initializing Git, adding a remote, writing the generated configuration files, and migrating legacy glossary files are decision checkpoints (each naming the operation, target host, repository, or file paths, and what existing files or tracker state they touch). The agent's autonomy policy decides how each checkpoint is resolved. If a checkpoint is already settled, carry on; hold only what it leaves open, and report the proposed operation and target. Once the label choice and config writes are settled, creating missing configured labels on GitHub or GitLab goes ahead unless the agent's autonomy policy holds hosted tracker writes (when held, still write the config files, name the missing labels as pending, and note that skills applying them depend on their creation).
 
 ### 1. Explore
 
@@ -22,7 +23,7 @@ Look at the current repo to understand its starting state. Read whatever exists;
 
 - `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
 - `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
-- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. For a legacy map, inspect its entries and identify the existing, independently established context directories and their mapped `CONTEXT.md` files. Do not treat a map entry alone as permission to change a path. Offer a migration plan covering the root files, mapped glossary files, map references, and `docs/agents/domain.md`.
+- `GLOSSARY.md` and `GLOSSARY-MAP.md` at the repo root, and the legacy `CONTEXT.md` / `CONTEXT-MAP.md`. For a legacy map, inspect its entries and identify the existing, independently established context directories and their mapped `CONTEXT.md` files. Do not treat a map entry alone as a resolved migration decision. Offer a migration plan covering the root files, mapped glossary files, map references, and `docs/agents/domain.md`.
 - `docs/adr/` and any `src/*/docs/adr/` directories
 - `docs/agents/`: does this skill's prior output already exist?
 - `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
@@ -48,9 +49,9 @@ Default posture: these skills were designed for GitHub. If a `git remote` points
 
 Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
 
-A GitHub or GitLab tracker needs a reachable project. Ask the user to confirm the exact host and owner/project (including any GitLab subgroup); do not select a project by remote ordering. If no remote points to that host, ask for its URL, initialize Git if needed, and add it under an unused name (`origin` if free). Never replace an existing remote. Verify the selected project explicitly with `gh repo view <host/owner/repo>` or `glab repo view <project-url>`. If resolution fails, stop and explain what is missing.
+A GitHub or GitLab tracker needs a reachable project. Ask the user for the exact host and owner/project (including any GitLab subgroup); do not select a project by remote ordering. If no remote points to that host, ask for its URL, initialize Git if needed, and add it under an unused name (`origin` if free). Never replace an existing remote. Verify the selected project explicitly with `gh repo view <host/owner/repo>` or `glab repo view <project-url>`. If resolution fails, stop and explain what is missing.
 
-Record the confirmed host and project in `docs/agents/issue-tracker.md`, and specialize the chosen template so every tracker operation targets that project explicitly. For GitHub set `GH_REPO` to the confirmed `[HOST/]OWNER/REPO` for each `gh` command, including `gh api` placeholders, and specify `--hostname` for API calls when needed. For GitLab pass `--repo <project-url>` to supported issue, MR, and label commands; for API calls use the confirmed host and project ID or URL-encoded full project path, not `:id` inferred from the checkout. Verify the target on the hosting service before any label or issue mutation; if an operation cannot target it explicitly, stop rather than infer another remote.
+Record the selected host and project in `docs/agents/issue-tracker.md`, and specialize the chosen template so every tracker operation targets that project explicitly. For GitHub set `GH_REPO` to the selected `[HOST/]OWNER/REPO` for each `gh` command, including `gh api` placeholders, and specify `--hostname` for API calls when needed. For GitLab pass `--repo <project-url>` to supported issue, MR, and label commands; for API calls use the selected host and project ID or URL-encoded full project path, not `:id` inferred from the checkout. Verify the target on the hosting service before any label or issue mutation; if an operation cannot target it explicitly, stop rather than infer another remote.
 
 **Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
@@ -62,18 +63,18 @@ The defaults are the five canonical roles, each label string equal to its name: 
 
 **Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
 
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then confirm which layout they want.
+Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found monorepo signals. Then ask which layout they want.
 
-### 3. Confirm and edit
+### 3. Review drafts and settle write checkpoints
 
-Show the user a draft of:
+Present a draft of:
 
 - The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
 - The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
 
-Let them edit before writing.
+Writing these files is a decision checkpoint under the agent's autonomy policy: if it is already settled, carry on; otherwise hold writing and leave the draft open for edits.
 
-For legacy glossary migration, show every literal source and destination and the map and consumer-reference changes before asking for confirmation. Include each independently established context whose existing glossary is mapped by the legacy map. Resolve paths within the repository, reject absolute paths, traversal outside the repository, symlinks and ambiguous or duplicate mappings, and stop for missing sources or existing destinations; never overwrite or merge a destination. Do not follow an arbitrary map entry outside the confirmed contexts. After confirmation, use `git mv` for tracked files and a non-overwriting move for untracked files, preserving their contents. Rename approved root `CONTEXT.md` and `CONTEXT-MAP.md` files to `GLOSSARY.md` and `GLOSSARY-MAP.md`, rename mapped `CONTEXT.md` files to `GLOSSARY.md`, update only the matching entries in the root map, and update the confirmed consumer configuration. If validation fails, leave the files untouched and explain the conflict.
+For legacy glossary migration, present every literal source and destination and the map and consumer-reference changes as a decision checkpoint before moving any file. Include each independently established context whose existing glossary is mapped by the legacy map. Resolve paths within the repository, reject absolute paths, traversal outside the repository, symlinks and ambiguous or duplicate mappings, and stop for missing sources or existing destinations; never overwrite or merge a destination. Do not follow an arbitrary map entry outside the selected contexts. If this migration checkpoint is already settled by the agent's autonomy policy, carry on; while it is left open, leave all files untouched and report the proposed moves. When settled, use `git mv` for tracked files and a non-overwriting move for untracked files, preserving their contents. Rename selected root `CONTEXT.md` and `CONTEXT-MAP.md` files to `GLOSSARY.md` and `GLOSSARY-MAP.md`, rename mapped `CONTEXT.md` files to `GLOSSARY.md`, update only the matching entries in the root map, and update the selected consumer configuration. If validation fails, leave the files untouched and explain the conflict.
 
 ### 4. Write
 
@@ -107,7 +108,7 @@ The block:
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
-When Section B ran on GitHub or GitLab, create each configured label the confirmed tracker lacks (`gh label create` / `glab label create`), using the explicit target recorded above.
+When Section B ran on GitHub or GitLab and the label choice and config writes are settled, create each configured label the selected tracker lacks (`gh label create` / `glab label create`), using the explicit target recorded above, unless the agent's autonomy policy holds hosted tracker writes (when held, leave label creation pending without holding the config file writes below).
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
@@ -121,4 +122,4 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 ### 5. Done
 
-Tell the user the setup is complete and which engineering skills will now read from these files. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Report setup complete only when no checkpoint or hosted write is held. When complete, tell the user which engineering skills will now read from these files, and mention that `docs/agents/*.md` can be edited directly later (re-running this skill is only necessary to switch issue trackers or restart from scratch). If any checkpoint remains open or a hosted write is held, report what was written and what is still pending (such as Git initialization, remote setup, config file writes, legacy glossary migration, or label creation). When label creation is pending, name the missing labels and note that skills applying them depend on their creation.
