@@ -32,6 +32,8 @@ Every skill that dispatches a subagent says to start it with a fresh context win
 
 Track this fork's packaging and maintenance work in `nisavid/real-skills` GitHub Issues. Read `docs/agents/issue-tracker.md` before ticket operations.
 
+An issue's Linear status is part of the work. Update it in the same step when you mark an issue ready, start, stop, hand over, open a pull request, mark one ready for review, turn one back to draft, merge or close one, or finish, and when you find the issue blocked. `docs/agents/issue-tracker.md` says which status to set and how.
+
 ### Triage labels
 
 Canonical names, unchanged. See `docs/agents/triage-labels.md`. Use `SCOPE.md` for upstream skill changes; fork packaging and maintenance follow the fork operations guidance below.
