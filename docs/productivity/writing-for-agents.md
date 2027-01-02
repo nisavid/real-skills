@@ -27,7 +27,7 @@ Once you think in these two loads, most authoring decisions (split or don't, inl
 - **Information hierarchy**: the ladder from in-file step, to in-file reference, to disclosed reference behind a pointer. **[Progressive disclosure](https://www.aihero.dev/ai-coding-dictionary/progressive-disclosure)** is moving material down that ladder so the top stays easy to read.
 - **Completion criteria**: how clear and demanding each step's done-condition is, and the **legwork** that demand causes. They are the defence against **premature completion**.
 - **Leading words**: a compact concept already in the model's pretraining (*tight*, *red*, *tracer bullet*) that the agent thinks with while running the document. It works in two places. In the body it guides execution, and in the pointer it triggers invocation.
-- **Pruning**: single source of truth, relevance, and the no-op test applied sentence by sentence, against **duplication**, **sediment** and **sprawl**.
+- **Pruning**: single source of truth, relevance, present-tense authoring, settled active conventions, and the no-op test applied sentence by sentence, against **duplication**, **sediment** and **sprawl**.
 
 ## Common questions
 
@@ -64,6 +64,8 @@ No. Finding the word that packs the most behaviour into the fewest [tokens](http
 - You can point at a leading word and see it change the agent's behaviour in more than one place.
 - Nothing is stated twice, in any form. Duplication is the most reliable sign a document was never tested.
 - Reference that only one branch needs sits behind a pointer rather than in the main file.
+- Specs, tests, docs, comments, and agent instructions describe current desired behaviour and source shape rather than narrating what changed.
+- Durable instruction files (`AGENTS.md`, `CLAUDE.md`, shared skills) hold only settled, active conventions, while open proposals stay in task notes or issue trackers.
 
 ## Where it fits
 
