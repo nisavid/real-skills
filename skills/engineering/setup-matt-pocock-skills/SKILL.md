@@ -40,18 +40,32 @@ Lead each section with the recommended answer so the user can accept it in a wor
 
 > Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `triage`, and `to-spec` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
 
-Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
+Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that, and in the same proposal name GitHub with Linear for a repo whose issues sync to a Linear team; a plain yes means GitHub. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
 
 - **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
+- **GitHub with Linear**: issues live in the repo's GitHub Issues and sync to a Linear team, where people read their status
 - **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
 - **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
-- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
+- **Other** (Jira, Azure DevOps, Linear without GitHub issue sync, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
 
 Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off and don't raise it: a user who wants external PRs in the triage queue can flip the flag in the file later.
 
 A GitHub or GitLab tracker needs a reachable project. Ask the user for the exact host and owner/project (including any GitLab subgroup); do not select a project by remote ordering. If no remote points to that host, ask for its URL, initialize Git if needed, and add it under an unused name (`origin` if free). Never replace an existing remote. Verify the selected project explicitly with `gh repo view <host/owner/repo>` or `glab repo view <project-url>`. If resolution fails, stop and explain what is missing.
 
 Record the selected host and project in `docs/agents/issue-tracker.md`, and specialize the chosen template so every tracker operation targets that project explicitly. For GitHub set `GH_REPO` to the selected `[HOST/]OWNER/REPO` for each `gh` command, including `gh api` placeholders, and specify `--hostname` for API calls when needed. For GitLab pass `--repo <project-url>` to supported issue, MR, and label commands; for API calls use the selected host and project ID or URL-encoded full project path, not `:id` inferred from the checkout. Verify the target on the hosting service before any label or issue mutation; if an operation cannot target it explicitly, stop rather than infer another remote.
+
+GitHub with Linear is a GitHub tracker, so everything here about GitHub applies to it. It also needs the team's names filled in on [issue-tracker-linear.md](./issue-tracker-linear.md):
+
+1. Ask which Linear team the repository's issues sync to.
+2. Read that team's statuses with whatever Linear access you have. Ask which of them matches each status the page names, proposing the closest. Without Linear access, ask the user for the names and mark them on the page as unverified.
+3. Write the team's own names in place of the page's statuses, and the repository's own label names in place of `needs-triage` and `wontfix` (both from Section B's mapping, when that section runs).
+4. If the team lacks one of these statuses, settle it now, so that no agent has to work it out later:
+   - **No review status:** write the in-progress status wherever the page names the review status, the map row included. Where that row would then name it twice, name it once.
+   - **No backlog status:** settle this one first. Ask the user which of the team's statuses to use as the backlog status, here and below, and write it wherever the page names the backlog status. Add under "Where the rules meet this tracker": "This team has no backlog status: an issue that is on hold, or can't start or go on, goes to `<chosen status>`, with a comment that says what holds it. That status alone doesn't show that an issue can be started: read its comments first."
+   - **No triage status:** write the backlog status wherever the page names the triage status, but begin the "Assessing an issue" paragraph with "Assessing an issue can change its status." instead. Add one sentence under "Where the rules meet this tracker": "This team has no triage status: an issue that nobody has assessed goes to `<backlog status>`, with a comment that says it is still to be assessed."
+   - **Any other status missing:** ask the user which of the team's statuses to use, and write it wherever the page names the missing one.
+
+Change no Linear setting. If the repository's issues turn out not to sync to that team, report it and leave the sync to the user.
 
 **Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
 
@@ -108,11 +122,22 @@ The block:
 
 Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
 
+For GitHub with Linear, write this `### Issue tracker` sub-block instead. It puts the status rule where every agent reads it:
+
+```markdown
+### Issue tracker
+
+Issues are tracked in GitHub Issues and sync to Linear team `<team name and key>`.
+
+An issue's Linear status is part of the work. Update it in the same step when you mark an issue ready, start, stop, hand over, open a pull request, mark one ready for review, turn one back to draft, merge or close one, or finish, and when you find the issue blocked. `docs/agents/issue-tracker.md` says which status to set and how.
+```
+
 When Section B ran on GitHub or GitLab and the label choice and config writes are settled, create each configured label the selected tracker lacks (`gh label create` / `glab label create`), using the explicit target recorded above, unless the agent's autonomy policy holds hosted tracker writes (when held, leave label creation pending without holding the config file writes below).
 
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
+- [issue-tracker-linear.md](./issue-tracker-linear.md): GitHub with Linear only; append it to the GitHub template, with its names filled in as Section A says
 - [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
 - [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
 - [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)

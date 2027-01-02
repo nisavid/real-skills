@@ -13,7 +13,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 - **Count open blockers**: `gh api repos/<owner>/<repo>/issues/<n> --jq .issue_dependencies_summary.blocked_by` (open blockers only; 0 means startable). `gh issue view <n> --json blockedBy` also lists closed blockers, so filter it: `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'`.
 - **Comment on an issue**: `gh issue comment <number> --body-file <file>`
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
-- **Close**: post the explanation with `gh issue comment <number> --body-file <file>`, then `gh issue close <number>`. On an already-closed issue, `gh issue close --comment` drops the comment and still exits 0.
+- **Close**: post the explanation with `gh issue comment <number> --body-file <file>`, then `gh issue close <number>`. On an already-closed issue, `gh issue close` changes nothing and still exits 0, so it drops both `--comment` and `--reason`.
 
 The setup draft must record the selected `[HOST/]OWNER/REPO` here. Set `GH_REPO` to that exact value for every `gh` command in this document, including `gh api` placeholder expansion. For API requests on a non-default host, also pass `--hostname <selected-host>`. Verify `gh repo view "$GH_REPO" --json nameWithOwner` resolves the intended repository before any mutation; never infer the target from remote order.
 
