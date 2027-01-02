@@ -7,6 +7,7 @@
 ### [1.3.5+from.1.3.2](https://github.com/nisavid/real-skills/releases/tag/rsl-1.3.5%2Bfrom.1.3.2)
 
 - Move [Leashed] to the `leashed` branch. `main` now carries [Unleashed], so if you follow a clone of `main`, switch to `leashed` to stay on [Leashed]. [#224](https://github.com/nisavid/real-skills/pull/224)
+- Pass issue text through a file in the GitHub and GitLab tracker templates. If your project already has a `docs/agents/issue-tracker.md` made from one of them, add the template's "Pass text through a file" rule to it and update its commands to match. [#240](https://github.com/nisavid/real-skills/pull/240)
 - Add `probing` to answer questions by trying things and observing what happens. Wayfinder gains a ticket type for probes. Re-run `setup-matt-pocock-skills` to add that type to your project's `docs/agents/issue-tracker.md`. [#131](https://github.com/nisavid/real-skills/pull/131)
 - Make `probing` and Wayfinder send questions about what a source promises or reports to `research`, and compare its answer with an observation only once both are in. [#177](https://github.com/nisavid/real-skills/pull/177), [#192](https://github.com/nisavid/real-skills/pull/192)
 - Make `implement` and `implement-spec` call the Real Skills `code-review` skill. [#132](https://github.com/nisavid/real-skills/pull/132)
