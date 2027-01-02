@@ -4,15 +4,20 @@
 
 [@nisavid](https://github.com/nisavid) authored the Real Skills changes unless an entry credits another contributor.
 
-### Unreleased
+### [1.3.5+from.1.3.2](https://github.com/nisavid/real-skills/releases/tag/rsl-1.3.5%2Bfrom.1.3.2)
 
-- Preserve existing skill installations when `link-skills.sh` encounters a name conflict. [#162](https://github.com/nisavid/real-skills/pull/162)
-- Add `probing` to answer questions by trying things and observing what happens. Wayfinder gains a ticket type for probes. [#131](https://github.com/nisavid/real-skills/pull/131)
+- Move [Leashed] to the `leashed` branch. `main` now carries [Unleashed], so if you follow a clone of `main`, switch to `leashed` to stay on [Leashed]. [#224](https://github.com/nisavid/real-skills/pull/224)
+- Pass issue text through a file in the GitHub and GitLab tracker templates. If your project already has a `docs/agents/issue-tracker.md` made from one of them, add the template's "Pass text through a file" rule to it and update its commands to match. [#240](https://github.com/nisavid/real-skills/pull/240)
+- Add `probing` to answer questions by trying things and observing what happens. Wayfinder gains a ticket type for probes. Re-run `setup-matt-pocock-skills` to add that type to your project's `docs/agents/issue-tracker.md`. [#131](https://github.com/nisavid/real-skills/pull/131)
+- Make `probing` and Wayfinder send questions about what a source promises or reports to `research`, and compare its answer with an observation only once both are in. [#177](https://github.com/nisavid/real-skills/pull/177), [#192](https://github.com/nisavid/real-skills/pull/192)
 - Make `implement` and `implement-spec` call the Real Skills `code-review` skill. [#132](https://github.com/nisavid/real-skills/pull/132)
-- Add the Wayfinder package icon and preserve existing Codex manifests if generation fails. [#64](https://github.com/nisavid/real-skills/pull/64), [#77](https://github.com/nisavid/real-skills/pull/77)
-- Check archive provenance in CI and support rebuilding from retained source archives. [#103](https://github.com/nisavid/real-skills/pull/103), [#113](https://github.com/nisavid/real-skills/pull/113)
-- Prepare inspect-only checks for Wayfinder tracker labels. [#70](https://github.com/nisavid/real-skills/issues/70)
 - Fix the nested triage example and a lint warning in the wizard prompt. [#60](https://github.com/nisavid/real-skills/pull/60), [#61](https://github.com/nisavid/real-skills/pull/61)
+- Add the Windflower plugin icon, and include its artwork credit in the release archives. [#64](https://github.com/nisavid/real-skills/pull/64), [#156](https://github.com/nisavid/real-skills/pull/156), [#183](https://github.com/nisavid/real-skills/pull/183)
+- Offer only released editions in the plugin marketplace. Before, it offered whatever the repository's default branch held. [#204](https://github.com/nisavid/real-skills/pull/204)
+- Introduce both editions in the README, update the ChatGPT and Claude upload steps, and add a command that installs from the marketplace in Claude Code. [#206](https://github.com/nisavid/real-skills/pull/206)
+- Preserve existing skill installations when `link-skills.sh` encounters a name conflict. [#162](https://github.com/nisavid/real-skills/pull/162)
+- Preserve existing Codex manifests if generation fails. [#77](https://github.com/nisavid/real-skills/pull/77)
+- Check archive provenance in an opt-in CI run and support rebuilding from retained source archives. [#103](https://github.com/nisavid/real-skills/pull/103), [#113](https://github.com/nisavid/real-skills/pull/113)
 
 ### [1.3.4+from.1.3.2](https://github.com/nisavid/real-skills/releases/tag/v1.3.4%2Bfrom.1.3.2)
 
